@@ -168,10 +168,17 @@ check("no share asked for is the whole run, and git failing to answer is still '
 # The code to prove can be named (PROVING_CODE), and the ERP's prover held here as a copy is the file whose hash is written down (PV1).
 named = subprocess.run([sys.executable, "-c", "import proving; print(proving.HERE)"], capture_output=True, text=True, cwd=str(Path(__file__).resolve().parent),
                        env={**os.environ, "PROVING_CODE": str(Path(tempfile.gettempdir()))}).stdout.strip()
-check("PROVING_CODE names the code to prove; unset, it is this checkout", named == str(Path(tempfile.gettempdir()).resolve()) and pc.HERE == Path(__file__).resolve().parent.parent)
+# Asked with PROVING_CODE taken out: the prover runs these checks with it set to the code it proves (proving.yml).
+unset = subprocess.run([sys.executable, "-c", "import proving; print(proving.HERE)"], capture_output=True, text=True, cwd=str(Path(__file__).resolve().parent),
+                       env={k: v for k, v in os.environ.items() if k != "PROVING_CODE"}).stdout.strip()
+check("PROVING_CODE names the code to prove; unset, it is this checkout",
+      named == str(Path(tempfile.gettempdir()).resolve()) and unset == str(Path(__file__).resolve().parent.parent))
 _copy = pc.HERE / "vendor" / "kartaan-erp"
 _recorded = (_copy / "PROVER-SHA256.txt").read_text().split()
 _erp = os.environ.get("KARTAAN", "").strip()
+# On GitHub KARTAAN names a copy like this one (proving.yml), known by its hash file: no ERP file to compare with, only the hashes.
+if _erp and (Path(_erp) / "PROVER-SHA256.txt").is_file():
+    _erp = ""
 # The prover and the second file it imports (prove_cache.py), each with its hash on its own line of PROVER-SHA256.txt, in this order.
 for _at, _name in enumerate(("prove_checks.py", "prove_cache.py")):
     _body = (_copy / "tools" / _name).read_bytes().split(b"\n", 1)
