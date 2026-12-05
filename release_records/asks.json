@@ -1,0 +1,26 @@
+{
+  "record": "asks",
+  "product": "Kartaan AutoSync",
+  "round": "AS-R762-a",
+  "commit": "0f712aa8bf2ec3a9948bbac14c64ce794f384a35",
+  "run_at": "2026-12-05 (his real claims files of 3 Dec, read on a local copy, nothing written)",
+  "ran_by": "AS-R762-a run 1 (Sonnet 5.5, worker for Kartaan Control)",
+  "asks": [
+    {
+      "id": "1",
+      "ask": "D1494/D1500, plan C-3/C-4: claims carry the platform's own reopen / appeal date",
+      "expected": "Meesho Reopen Validity and Amazon Appeal by/ Respond by date read into reopenBy; Meesho null or empty = no date; any other unreadable value refuses the row",
+      "status": "works",
+      "seen_how": "His real meesho_me_claims_2026-12-03.csv (183 rows) and amazon_az_claims_2026-12-03.csv (3 rows) read by the new readers on a local copy: Meesho 175 claims with reopenBy, the 8 null rows kept with no reopenBy, 0 refused; Amazon 3 of 3 with reopenBy (e.g. Denied claim appeal by 2026-12-08). Nothing written to the live database; the first night run after release is looked at through the ERP's data (C15).",
+      "planned_check": "Real files on a local copy now; one real night run on the HP after release"
+    },
+    {
+      "id": "2",
+      "ask": "D1494/D1500, plan A2: a claim remembers when it was decided",
+      "expected": "decidedOn = the file day the claim was first seen decided (Meesho Approved/Rejected, Amazon Granted/Denied), carried forward by merge so a later or older re-read never wipes or moves it",
+      "status": "works",
+      "seen_how": "Same real files: 176 Meesho claims (126 Approved, 50 Rejected) and 3 Amazon claims (2 Granted, 1 Denied) get decidedOn 2026-12-03, the 7 Open none; the same files read again as the next day's file and merged with the first reading keep decidedOn and give the same fingerprint, so nothing would be rewritten.",
+      "planned_check": "Real files on a local copy now; one real night run on the HP after release"
+    }
+  ]
+}
