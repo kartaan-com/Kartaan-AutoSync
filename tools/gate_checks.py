@@ -1255,7 +1255,49 @@ check("A CODE FILE RENAMED INTO release_records IS STILL LISTED BY ITS OLD NAME,
       "autosync/ledger.py" in _listed and tool.code_among(_listed) == ["autosync/ledger.py"])
 shutil.rmtree(_repo, ignore_errors=True)
 
-EXPECTED = 132
+# **A CHECKS FILE THE GATE RUNS NEVER REACHES THE REPOSITORY BEING COMMITTED (R818, D277).** The commit hook hands the gate git's own
+# GIT_DIR / GIT_INDEX_FILE / GIT_WORK_TREE, and they beat `cwd`: passed on to a checks file, its throwaway repository is the REAL one.
+# From a worktree the "base" commit above landed in the real repository, deleting 200 files, and was pushed. So a checks file that
+# builds a throwaway repository with plain git is run through the gate's own runner with those pointers aimed at a decoy, which must
+# come out untouched: the same commit, nothing staged.
+_decoy = Path(tempfile.mkdtemp())
+_in(_decoy, "git", "init", "-q", ".")
+(_decoy / "kept.txt").write_text("kept\n", encoding="utf-8")
+_in(_decoy, "git", "add", "-A")
+_in(_decoy, "git", "-c", "user.email=a@b", "-c", "user.name=t", "commit", "-q", "-m", "decoy")
+_decoy_head = _in(_decoy, "git", "rev-parse", "HEAD").stdout.strip()
+_careless = _decoy.parent / f"{_decoy.name}_careless_checks.py"
+_careless.write_text(
+    "import pathlib, subprocess, tempfile\n"
+    "with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:\n"
+    "    where = pathlib.Path(folder)\n"
+    "    (where / 'a.txt').write_text('a', encoding='utf-8')\n"
+    "    for argv in (['init', '-q'], ['add', '-A'], ['-c', 'user.email=a@b', '-c', 'user.name=t', 'commit', '-q', '-m', 'base']):\n"
+    "        subprocess.run(['git', *argv], cwd=where, check=True)\n",
+    encoding="utf-8")
+_aimed = {"GIT_DIR": str(_decoy / ".git"), "GIT_INDEX_FILE": str(_decoy / ".git" / "index"), "GIT_WORK_TREE": str(_decoy)}
+_was_env = {name: os.environ.get(name) for name in _aimed}
+try:
+    try:
+        os.environ.update(_aimed)
+        _careless_said = tool.run_one(_careless)
+    finally:
+        for name, before in _was_env.items():
+            if before is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = before
+    check("A CHECKS FILE THE GATE RUNS NEVER REACHES THE REPOSITORY BEING COMMITTED: with git's pointers aimed at another repository, "
+          "as the commit hook aims them, a checks file building its own throwaway repository runs clean and that repository keeps its "
+          "commit with nothing staged",
+          bool(_decoy_head) and _careless_said is None
+          and _in(_decoy, "git", "rev-parse", "HEAD").stdout.strip() == _decoy_head
+          and _in(_decoy, "git", "status", "--porcelain").stdout.strip() == "")
+finally:
+    _careless.unlink(missing_ok=True)
+    shutil.rmtree(_decoy, ignore_errors=True)
+
+EXPECTED = 133
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")

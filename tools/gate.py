@@ -518,10 +518,16 @@ def how_to_run(where):
 
 
 def run_one(where):
-    """One checks file. Answers its output if it failed, or None."""
+    """One checks file. Answers its output if it failed, or None.
+
+    **RUN WITHOUT ANY OF GIT'S OWN SETTINGS (R818, D277).** The commit hook hands this gate GIT_DIR / GIT_INDEX_FILE /
+    GIT_WORK_TREE for the repository being committed, and they beat `cwd`: passed on, a checks file's throwaway repository IS
+    that repository. From a worktree a checks file's "base" commit landed in the real one, deleting 200 files, and was pushed.
+    """
     try:
         done = subprocess.run(
             how_to_run(where), cwd=ROOT, capture_output=True, text=True, check=False,
+            env={name: value for name, value in os.environ.items() if not name.startswith("GIT_")},
         )
     except OSError as wrong:
         # **A RUNNER THAT IS NOT THERE IS A REFUSAL.** No node on the machine
