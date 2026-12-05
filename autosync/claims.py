@@ -43,8 +43,11 @@ class WhatClaimsSaid:
 
 # What a claim's record holds, in the order it is written (a field outside this list is refused by the writer). **The platform's own long message is
 # not kept** -- it can be a page of HTML; what it says about being paid is the amount, taken by `the_amount_paid`.
-CLAIM_FIELDS = ("platform", "report", "claimKey", "orderId", "status", "raisedOn", "issue", "recovered", "recoveredWas", "fileDay", "digest")
-KIND = shared.RecordKind(firestore.CLAIMS, CLAIM_FIELDS, "claim", days=("raisedOn", "fileDay"))
+CLAIM_FIELDS = ("platform", "report", "claimKey", "orderId", "status", "raisedOn", "issue", "recovered", "recoveredWas", "reopenBy", "decidedOn", "fileDay",
+                "digest")
+KIND = shared.RecordKind(firestore.CLAIMS, CLAIM_FIELDS, "claim", days=("raisedOn", "reopenBy", "decidedOn", "fileDay"))
+# A claim in one of these states has been decided by the platform (Meesho Approved/Rejected, Amazon Granted/Denied); `decidedOn` keeps the first day seen so.
+DECIDED = ("approved", "rejected", "granted", "denied")
 
 
 def the_amount_paid(message: str, status: str) -> str:
@@ -191,6 +194,20 @@ def read_flipkart_claims(seller: Optional[Table], auto: Optional[Table], file_da
     return WhatClaimsSaid(tuple(out), tuple(not_read), count)
 
 
+def _reopen_by(rows: Table, row, claim: str, column: str, not_read: List[str]) -> Tuple[bool, Optional[str]]:
+    """`(row kept?, day)`: the platform's last day to reopen or appeal. No column, empty or `null` is no day; anything else not a day refuses the row."""
+    if column not in rows.columns:
+        return True, None
+    value = row[column].strip()
+    if not value or value.lower() == "null":
+        return True, None
+    day = returns.a_day(value)
+    if day is None:
+        not_read.append(f"line {row.line}: claim {claim}'s {column} {value!r} is not a day")
+        return False, None
+    return True, day
+
+
 def read_claim_records(report_id: str, platform: str, rows: Table, file_day: str, context=None):
     """`(records, rows refused)`: every claim a file names, as a record each, by record name `<platform>__<claim id>` (D459).
 
@@ -205,6 +222,9 @@ def read_claim_records(report_id: str, platform: str, rows: Table, file_day: str
         order, claim = row["Suborder Number"].strip(), row["Ticket ID"].strip()
         if not order or not shared.a_safe_name(claim):
             not_read.append(f"line {row.line}: no order, or a claim id that cannot name a record, so the claim belongs to nothing")
+            continue
+        ok, reopen_by = _reopen_by(rows, row, claim, "Reopen Validity", not_read)
+        if not ok:
             continue
         record: Dict[str, object] = {
             "platform": platform, "report": report_id, "claimKey": claim, "orderId": order, "fileDay": file_day,
@@ -221,6 +241,10 @@ def read_claim_records(report_id: str, platform: str, rows: Table, file_day: str
         paid = the_amount_paid(row["Last Update"], status)
         if paid:
             record["recovered"] = paid
+        if reopen_by:
+            record["reopenBy"] = reopen_by
+        if status.lower() in DECIDED:
+            record["decidedOn"] = file_day
         record["digest"] = shared.the_digest(record)
         records[f"{platform}__{claim}"] = record
     return records, tuple(not_read)
@@ -245,6 +269,9 @@ def read_safet_records(report_id: str, platform: str, rows: Table, file_day: str
         if not order or not shared.a_safe_name(claim):
             not_read.append(f"line {row.line}: no order, or a claim id that cannot name a record, so the claim belongs to nothing")
             continue
+        ok, reopen_by = _reopen_by(rows, row, claim, "Appeal by/ Respond by date", not_read)
+        if not ok:
+            continue
         record: Dict[str, object] = {"platform": platform, "report": report_id, "claimKey": claim, "orderId": order, "fileDay": file_day}
         status = row["SAFE-T claim state"].strip()
         if status:
@@ -263,6 +290,10 @@ def read_safet_records(report_id: str, platform: str, rows: Table, file_day: str
                 continue
             if paid is not None and paid > 0:
                 record["recovered"] = str(paid)
+        if reopen_by:
+            record["reopenBy"] = reopen_by
+        if status.lower() in DECIDED:
+            record["decidedOn"] = file_day
         record["digest"] = shared.the_digest(record)
         made[f"{platform}__{claim}"] = record
     return made, tuple(not_read)
@@ -271,7 +302,15 @@ def read_safet_records(report_id: str, platform: str, rows: Table, file_day: str
 def merge(record: Dict[str, object], held) -> Dict[str, object]:
     """The record with the rupees already held for this claim kept (`held` is the record in the database, or nothing)."""
     held = held or {}
-    return keeping_what_was_paid(record, str(held.get("recovered") or ""), str(held.get("recoveredWas") or ""))
+    kept = record
+    decided = held.get("decidedOn")
+    if not decided and str(held.get("status") or "").strip().lower() in DECIDED and held.get("fileDay"):
+        decided = held.get("fileDay")
+    if decided and kept.get("decidedOn") != decided:
+        kept = dict(kept)
+        kept["decidedOn"] = decided
+        kept["digest"] = shared.the_digest(kept)
+    return keeping_what_was_paid(kept, str(held.get("recovered") or ""), str(held.get("recoveredWas") or ""))
 
 
 def keeping_what_was_paid(record: Dict[str, object], recovered_before: str, was_before: str = "") -> Dict[str, object]:

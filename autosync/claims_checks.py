@@ -220,7 +220,7 @@ _G = (
 )
 _gm, _gr = answered(lambda: claims.read_claim_records("me_claims", "meesho", file_of(*_G), "2026-10-14")) or ({}, ())
 _want = {"platform": "meesho", "report": "me_claims", "claimKey": "T21", "orderId": "21_1", "fileDay": "2026-10-14", "status": "approved",
-         "raisedOn": "2026-09-22", "issue": "Item missing", "recovered": "1234.50"}
+         "raisedOn": "2026-09-22", "issue": "Item missing", "recovered": "1234.50", "decidedOn": "2026-10-14"}
 check("A CLAIM RECORD HOLDS EXACTLY ITS OWN FIELDS: the claim id, the trimmed status and issue, the rupees with the thousands comma taken out, "
       "whatever the case of Approved, and the fingerprint of all of it (R20 proving)",
       _gm.get("meesho__T21") == dict(_want, digest=records.the_digest(_want)))
@@ -514,7 +514,7 @@ check("EVERY SAFE-T CLAIM IS A RECORD OF ITS OWN named by Amazon's claim id and 
       and _az_made["amazon__10000-20000-0000002"]["orderId"] == "403-2" and _az_made["amazon__10000-20000-0000001"]["raisedOn"] == "2026-10-05")
 _azg = _az_made.get("amazon__10000-20000-0000001", {})
 _azw = {"platform": "amazon", "report": "az_claims", "claimKey": "10000-20000-0000001", "orderId": "403-1", "fileDay": "2026-10-26", "status": "Granted",
-        "raisedOn": "2026-10-05", "issue": "I received damaged/ used item", "recovered": "55.50"}
+        "raisedOn": "2026-10-05", "issue": "I received damaged/ used item", "recovered": "55.50", "reopenBy": "2026-10-13", "decidedOn": "2026-10-26"}
 check("A GRANTED CLAIM HOLDS EXACTLY ITS OWN FIELDS: the state as Amazon says it, Amazon's own filing reason, the total reimbursement as the rupees recovered, and the fingerprint of all of it",
       _azg == dict(_azw, digest=records.the_digest(_azw)))
 check("a claim still under investigation or denied recovers nothing: no rupees are written for it",
@@ -548,9 +548,60 @@ check("only a Granted claim recovers rupees, whatever the others carry in the am
 check("a Granted claim whose amount is not a figure is refused by name, with the amount column and the reason, and no record is made for it",
       "amazon__10000-6" not in _az_pay and len(_az_pay_not) == 1 and "Total Reimbursement amount" in _az_pay_not[0] and "claim 10000-6" in _az_pay_not[0])
 
+# ---------------------------------------------------------------- THE PLATFORM'S OWN REOPEN / APPEAL DATE, AND THE DAY A CLAIM WAS DECIDED (AS-R762-a, plan C-3/C-4/A2)
+
+def _reopen(sub, ticket, status, reopen):
+    return f'"1","","","","","","{sub.split("_")[0]}","{sub}","{ticket}","{status}","2026-11-20T10:00:00","x","msg","{reopen}",""'
+
+
+_rm, _rr = answered(lambda: claims.read_claim_records("me_claims", "meesho", file_of(
+    _reopen("41_1", "T41", "Rejected", "2026-12-04"), _reopen("42_1", "T42", "Approved", "null"), _reopen("43_1", "T43", "Open", "NULL"),
+    _reopen("44_1", "T44", "Open", ""), _reopen("45_1", "T45", "Open", "   "), _reopen("46_1", "T46", "Open", "soon")), "2026-12-03")) or ({}, ())
+check("MEESHO'S REOPEN VALIDITY IS THE CLAIM'S reopenBy, as a day", _rm.get("meesho__T41", {}).get("reopenBy") == "2026-12-04")
+check("a Reopen Validity of null, NULL, empty or spaces is no date: the row is kept and has no reopenBy",
+      all(f"meesho__T{n}" in _rm and "reopenBy" not in _rm[f"meesho__T{n}"] for n in (42, 43, 44, 45)))
+check("any other Reopen Validity that is not a day refuses the row by name, the column and the claim named, and leaves no record",
+      "meesho__T46" not in _rm and len(_rr) == 1 and "Reopen Validity" in _rr[0] and "T46" in _rr[0])
+check("A MEESHO CLAIM APPROVED OR REJECTED IS decidedOn THE FILE'S DAY; an open one is not decided",
+      _rm.get("meesho__T41", {}).get("decidedOn") == "2026-12-03" and _rm.get("meesho__T42", {}).get("decidedOn") == "2026-12-03"
+      and all("decidedOn" not in _rm.get(f"meesho__T{n}", {"decidedOn": 1}) for n in (43, 44, 45)))
+_old_head = table.read(('"Suborder Number","Ticket ID","Ticket Status","Created Date","Last Update"\n"47_1","T47","Open","2026-11-20T10:00:00","m"\n').encode("utf-8"))
+_om, _or = answered(lambda: claims.read_claim_records("me_claims", "meesho", _old_head, "2026-12-03")) or ({}, ())
+check("a Meesho file without a Reopen Validity column still reads, with no reopenBy", "meesho__T47" in _om and "reopenBy" not in _om["meesho__T47"] and _or == ())
+check("the two new fields are the claim record's own fields, and are days", {"reopenBy", "decidedOn"} <= set(claims.CLAIM_FIELDS)
+      and {"reopenBy", "decidedOn"} <= set(claims.KIND.days))
+
+_am, _ar = answered(lambda: claims.read_safet_records("az_claims", "amazon", az_safet(
+    az_claim("403-7", "10000-7", "2026-10-05", "x", "Denied", "0.0"), az_claim("403-8", "10000-8", "2026-10-05", "x", "Under Investigation", "0.0"),
+    az_claim("403-9", "10000-9", "2026-10-05", "x", "Granted", "1").replace('"2026-10-13"', '"later"')), "2026-10-26")) or ({}, ())
+check("AMAZON'S APPEAL BY / RESPOND BY DATE IS THE CLAIM'S reopenBy; Granted and Denied are decided on the file's day, Under Investigation is not",
+      _am.get("amazon__10000-7", {}).get("reopenBy") == "2026-10-13" and _am["amazon__10000-7"].get("decidedOn") == "2026-10-26"
+      and _am.get("amazon__10000-8", {}).get("reopenBy") == "2026-10-13" and "decidedOn" not in _am["amazon__10000-8"])
+check("an Appeal by date that is not a day refuses the row by name, the column and the claim named",
+      "amazon__10000-9" not in _am and len(_ar) == 1 and "Appeal by/ Respond by date" in _ar[0] and "10000-9" in _ar[0])
+_az_old = table.read((",".join(f'"{c}"' for c in claims.AMAZON_SAFET_COLUMNS) + '\n"403-10","10000-10","2026-10-05","Denied","x",""\n').encode("utf-8"))
+_aom, _aor = answered(lambda: claims.read_safet_records("az_claims", "amazon", _az_old, "2026-10-26")) or ({}, ())
+check("an Amazon file without the Appeal by column still reads, with no reopenBy", "amazon__10000-10" in _aom and "reopenBy" not in _aom["amazon__10000-10"] and _aor == ())
+
+_dec = _rm.get("meesho__T41", {})
+_held_dec = dict(_dec, decidedOn="2026-11-30", fileDay="2026-11-30")
+_held_dec["digest"] = records.the_digest(_held_dec)
+_handed = dict(_dec)
+_mk = claims.merge(_handed, _held_dec)
+check("A CLAIM REMEMBERS WHEN IT WAS DECIDED: a later file keeps the day already held, and the fingerprint is the held one, so nothing is rewritten",
+      _mk.get("decidedOn") == "2026-11-30" and _mk["digest"] == _held_dec["digest"])
+check("and the record merge was handed is left as it was read: merge works on a copy (proving survivor)", _handed == _dec)
+_reopened = {k: v for k, v in _rm.get("meesho__T43", {}).items()}
+check("a decided claim seen open again keeps its first decided day",
+      claims.merge(dict(_reopened), _held_dec).get("decidedOn") == "2026-11-30")
+check("a claim held as decided before this field existed takes the held record's file day, not tonight's",
+      claims.merge(dict(_dec), {"status": "Rejected", "fileDay": "2026-11-28"}).get("decidedOn") == "2026-11-28")
+check("a claim held open and decided in tonight's file is decided on tonight's file day",
+      claims.merge(dict(_dec), {"status": "Open", "fileDay": "2026-11-28"}).get("decidedOn") == "2026-12-03")
+
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
-EXPECTED = 29 + 2 + 9 + 2 + 17 + 6 + 1 + 8 + 3
+EXPECTED = 29 + 2 + 9 + 2 + 17 + 6 + 1 + 8 + 3 + 14
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")
