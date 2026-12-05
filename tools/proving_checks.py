@@ -28,6 +28,14 @@ def check(name, passed):
         failures.append(name)
 
 
+# Every function and value of proving.py this file uses by name, asked for first: one the prover took out (its line deleted) must print a FAIL
+# line here, not make this file fall over, which the prover counts as a crash and not a check going red (proving run 47527283869).
+_gone = [name for name in ("also_proved_by", "_diff_args", "set_up", "a_check_went_red", "the_part_asked_for", "_changed_lines",
+                           "always_fresh") if not callable(getattr(pc, name, None))] + ([] if hasattr(pc, "NAME") else ["NAME"])
+if _gone:
+    print(f"FAIL  proving.py no longer has {', '.join(_gone)}")
+    sys.exit(1)
+
 found = pc.sources()
 check("every source with no checks of its own is written down as unproven, with a reason, or covered by named checks",
       all(checks is not None or rel in pc.NOT_PROVEN for rel, checks in found.items()))
