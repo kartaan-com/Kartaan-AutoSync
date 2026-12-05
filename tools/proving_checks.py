@@ -170,15 +170,26 @@ named = subprocess.run([sys.executable, "-c", "import proving; print(proving.HER
                        env={**os.environ, "PROVING_CODE": str(Path(tempfile.gettempdir()))}).stdout.strip()
 check("PROVING_CODE names the code to prove; unset, it is this checkout", named == str(Path(tempfile.gettempdir()).resolve()) and pc.HERE == Path(__file__).resolve().parent.parent)
 _copy = pc.HERE / "vendor" / "kartaan-erp"
-_body = (_copy / "tools" / "prove_checks.py").read_bytes().split(b"\n", 1)
-check("THE ERP PROVER COPY HAS ITS RECORDED HASH, and a first line naming the ERP file as its source",
-      hashlib.sha256(_body[1]).hexdigest() == (_copy / "PROVER-SHA256.txt").read_text().strip() and b"Kartaan-ERP/tools/prove_checks.py" in _body[0])
+_recorded = (_copy / "PROVER-SHA256.txt").read_text().split()
 _erp = os.environ.get("KARTAAN", "").strip()
-if _erp:
-    check("and it is the ERP's own file, line endings aside (KARTAAN is set, so the two can be compared)",
-          (Path(_erp) / "tools" / "prove_checks.py").read_bytes().replace(b"\r\n", b"\n") == _body[1])
+# The prover and the second file it imports (prove_cache.py), each with its hash on its own line of PROVER-SHA256.txt, in this order.
+for _at, _name in enumerate(("prove_checks.py", "prove_cache.py")):
+    _body = (_copy / "tools" / _name).read_bytes().split(b"\n", 1)
+    check(f"THE ERP'S {_name} COPY HAS ITS RECORDED HASH, and a first line naming the ERP file as its source",
+          len(_recorded) == 2 and hashlib.sha256(_body[1]).hexdigest() == _recorded[_at] and f"Kartaan-ERP/tools/{_name}".encode() in _body[0])
+    if _erp:
+        check(f"and {_name} is the ERP's own file, line endings aside (KARTAAN is set, so the two can be compared)",
+              (Path(_erp) / "tools" / _name).read_bytes().replace(b"\r\n", b"\n") == _body[1])
 
-EXPECTED = 14 + 4 + 4 + 2 + (1 if _erp else 0)
+_loads = subprocess.run([sys.executable, "-c", "import proving; proving.the_erps_prover()"], capture_output=True, text=True,
+                        cwd=str(Path(__file__).resolve().parent), env={**os.environ, "KARTAAN": str(_copy)})
+check("THE PROVER COPY LOADS THROUGH THE WRAPPER, the file it imports beside it found too", _loads.returncode == 0)
+check("the prover always runs without saved results, once, whatever it was asked",
+      pc.always_fresh(["--against", "x"]) == ["--against", "x", "--fresh"] and pc.always_fresh(["--fresh"]) == ["--fresh"])
+check("and the wrapper's run really hands the prover those arguments",
+      "sys.argv[1:] = always_fresh(sys.argv[1:])" in (Path(__file__).resolve().parent / "proving.py").read_text(encoding="utf-8"))
+
+EXPECTED = 14 + 4 + 4 + 2 + 1 + 3 + (2 if _erp else 0)
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")

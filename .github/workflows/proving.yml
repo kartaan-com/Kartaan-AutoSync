@@ -87,12 +87,17 @@ jobs:
       - name: The parser the gate's own checks need
         run: python -m pip install --quiet pyyaml
 
-      - name: The ERP's prover must be the file written down, byte for byte
+      # PROVER-SHA256.txt: line 1 is prove_checks.py's hash, line 2 prove_cache.py's (the second file the prover imports).
+      - name: The ERP's prover must be the files written down, byte for byte
         working-directory: tool/vendor/kartaan-erp
         run: |
-          got="$(tail -n +2 tools/prove_checks.py | sha256sum | cut -d" " -f1)"
-          want="$(cat PROVER-SHA256.txt)"
-          if [ "$got" != "$want" ]; then echo "prove_checks.py hash $got is not the recorded $want"; exit 1; fi
+          n=1
+          for one in prove_checks.py prove_cache.py; do
+            got="$(tail -n +2 "tools/$one" | sha256sum | cut -d" " -f1)"
+            want="$(sed -n "${n}p" PROVER-SHA256.txt)"
+            if [ "$got" != "$want" ]; then echo "$one hash $got is not the recorded $want"; exit 1; fi
+            n=$((n + 1))
+          done
 
       # A full commit id can name a commit that exists only in a fork: refuse anything not on one of this repository's own branches.
       - name: The commits must be this repository's own

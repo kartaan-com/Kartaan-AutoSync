@@ -64,6 +64,7 @@ KNOWN LIMITS, written down rather than left to be discovered:
 """
 
 import argparse
+import prove_cache
 import atexit
 import json
 import os
@@ -97,7 +98,30 @@ ROOT = Path(__file__).resolve().parent.parent
 # where the fixtures are, and both files are named by them directly -- 14 checks
 # call into `listing-files.js` by name and 20 into `listing-blocks.js`, not
 # merely through `readListingFile`.
+# **A SOURCE'S ENTRY HERE IS ONE CHECKS FILE'S NAME, OR A LIST OF THEM (D572).** A list is for code whose checks live in more
+# than one file -- job work's correction code is checked by its own files beside the old ones. A change is CAUGHT when any
+# of the files goes red, and SURVIVES only when all of them pass. A single name behaves exactly as it always did.
 COVERED_BY = {
+    # The Ads screen (ER4f): the detail figures (keywords, placements, products, wasted spend, incrementality) are checked in the figures file.
+    'src/modules/ads/ads-screen.js': ['src/modules/ads/ads-screen.test.js', 'src/modules/ads/ads-screen-views.test.js'],
+    'src/modules/ads/ads-detail.js': ['src/modules/ads/ads-detail.test.js', 'src/modules/ads/ads-figures.test.js'],
+    # The Data tab's map (DT1b, R203): the list-versus-board mismatches have a checks file of their own beside the old one,
+    # and the screen's checks draw every row the map builds.
+    'src/modules/autosync/data-map.js': ['src/modules/autosync/data-map.test.js', 'src/modules/autosync/data-map-list.test.js', 'src/modules/autosync/autosync-screens.test.js'],
+    # ER4a: the compact table's drawing is checked by the tab's own checks file (it draws on a stand-in page there).
+    'src/modules/listing-health/platform-says-rows.js': ['src/modules/listing-health/platform-says.test.js'],
+    # Packs by product type and the sheet's money columns (EJ3, N014/D801): the checks sit in files of their own beside the old ones.
+    'src/modules/packaging/packaging.js': ['src/modules/packaging/packaging.test.js', 'src/modules/packaging/pack-by-type.test.js'],
+    'src/shared/definitions/packaging.js': ['src/shared/definitions/packaging.test.js', 'src/modules/packaging/pack-by-type.test.js', 'src/modules/packaging/packaging-sale.test.js'],
+    'src/modules/packaging/packaging-screen.js': ['src/modules/packaging/packaging-screen.test.js', 'src/modules/packaging/pack-by-type-screen.test.js'],
+    'src/modules/orders/orders.js': ['src/modules/orders/orders.test.js', 'src/modules/packaging/packaging-sale.test.js', 'src/modules/orders/hb1-count.test.js'],
+    # Round HB1 (counting platform sales): each new piece is checked by a file of its own, named for the round.
+    'src/modules/orders/orders-screen.js': ['src/modules/orders/orders-screen.test.js', 'src/modules/orders/hb1-count-screen.test.js'],
+    'src/shared/definitions/orders.js': ['src/shared/definitions/orders.test.js', 'src/modules/orders/hb1-count.test.js', 'src/modules/orders/hb1-cancel.test.js', 'src/modules/orders/hb1-undo.test.js'],
+    'src/modules/orders/cancel-put-back.js': 'src/modules/orders/hb1-cancel.test.js',
+    'src/modules/orders/undo-month.js': 'src/modules/orders/hb1-undo.test.js',
+    'src/modules/returns/file-returns.js': 'src/modules/returns/file-returns.test.js',
+    'src/modules/returns/returns.js': ['src/modules/returns/returns.test.js', 'src/modules/orders/money-columns.test.js'],
     'src/shared/definitions/listing-files.js': 'src/modules/listings/reader.test.js',
     'src/shared/definitions/listing-blocks.js': 'src/modules/listings/reader.test.js',
     # Storing and reading who else may use a business. It has no checks file of
@@ -110,18 +134,44 @@ COVERED_BY = {
     'src/modules/cockpit/blocks.js': 'src/modules/cockpit/cockpit-screen.test.js',
     # The two panels that open over the job list. Same shape: the screen opens
     # them and its checks drive them through the screen.
-    'src/modules/jobwork/jobwork-panels.js': 'src/modules/jobwork/jobwork-screen.test.js',
+    'src/modules/jobwork/jobwork-panels.js': ['src/modules/jobwork/jobwork-screen.test.js', 'src/modules/jobwork/jobwork-screen-edit.test.js'],
+    # Correcting a job already sent out (P17 Track E): its checks live beside the older ones, in files of their own.
+    'src/modules/jobwork/jobwork.js': ['src/modules/jobwork/jobwork.test.js', 'src/modules/jobwork/jobwork-edit.test.js'],
+    'src/modules/jobwork/jobwork-screen.js': ['src/modules/jobwork/jobwork-screen.test.js', 'src/modules/jobwork/jobwork-screen-edit.test.js'],
+    'src/shared/definitions/jobwork.js': ['src/shared/definitions/jobwork.test.js', 'src/shared/definitions/jobwork-edit.test.js'],
+    'src/shared/definitions/stock-ledger.js': ['src/shared/definitions/stock-ledger.test.js', 'src/shared/definitions/stock-ledger-edit.test.js'],
+    # The shared ledger panel also draws the worker ledger, which job work's screen checks drive.
+    'src/shared/components/ledger-panel.js': ['src/shared/components/ledger-panel.test.js', 'src/modules/jobwork/jobwork-screen.test.js'],
     # Listing health's two pieces that draw or read, driven end to end by the screen's own checks: the numbers table is
     # opened through the tab and through Settings, and the loader is what the tab reads everything with.
     'src/modules/listing-health/limits-table.js': 'src/modules/listing-health/listing-health-screen.test.js',
     'src/modules/listing-health/load.js': 'src/modules/listing-health/listing-health-screen.test.js',
+    # The shared press-buttons a form offers as the field kind `buttons` (E87). It has no checks file of its own;
+    # form.js builds it and the form's checks press and read every one of its buttons.
+    'src/shared/components/choice-buttons.js': 'src/shared/components/form.test.js',
+    # The panel a sent-out job's entries are corrected in (JW4/JW6). It has no checks file of its own; the job work
+    # screen opens it for every kind of correction and the screen's edit checks press and read it.
+    'src/modules/jobwork/jobwork-correct-panel.js': ['src/modules/jobwork/jobwork-screen-edit.test.js', 'src/modules/jobwork/jobwork-screen.test.js'],
 }
+
+def checks_list(checks):
+    """The checks files named for a source, as a list: none, one name, or several (D572)."""
+    if checks is None:
+        return []
+    return [checks] if isinstance(checks, str) else list(checks)
+
 
 # Source files nothing can prove yet. Each one is a written admission, not an
 # exemption: an entry here says "no checks name this file", and that is a gap
 # somebody chose to leave open. Anything not listed here and with no sibling is
 # a failure, so a new file cannot slip through by having no checks at all.
 NOT_PROVEN = {
+    'tools/paperwork_skip_checks.py':
+        'A checks file for the pre-commit hook (D1017), not a source: it drives the real hook in a '
+        'throwaway repository. Nothing can be named for it in the sibling sense.',
+    'tools/make_readers_checks.py':
+        'The checks for tools/make_readers.mjs (R361): each builds a tiny product in a temporary folder and runs the real tool on it. '
+        'It is a checks file, not a source, and its tool is a .mjs this proof does not take; the tool was proven by deliberate faults, recorded in PROVING_R361.json.',
     'test/fake-browser.js':
         'The stand-in browser. Nothing names checks for it, and nothing can in '
         'the way the sibling rule means: it is not code that decides anything, '
@@ -135,6 +185,14 @@ NOT_PROVEN = {
         'into it. If a rule about what is refused, allowed or retried ever '
         'appears here, it belongs in the product and this entry has stopped '
         'being true.',
+    'src/modules/returns/fake-return-sheet.js':
+        'The stand-in Google the returns sheet checks run against (return-sheet.test.js, '
+        'returns-sheet-link.test.js). Like test/fake-browser.js it decides nothing: break it on '
+        'purpose and the answer is some other file going red for a reason that is not about this '
+        'one. WHAT HOLDS IT: its header names every way it is kept no kinder than Google (trailing '
+        'blanks trimmed, writes past the grid refused, another phone saving between two reads). '
+        'WHAT THIS EXEMPTION DOES NOT COVER: a rule about what is refused or retried drifting into '
+        'it -- that belongs in return-sheet.js.',
     'src/app/main.js':
         'The wiring that starts the app. It has no checks of its own; what it '
         'does is visible only by opening the product, and D86 names the one '
@@ -153,6 +211,13 @@ NOT_PROVEN = {
     'src/shared/components/alerts.js':
         'The notification centre. Driven by alerts-storage.test.js and by every '
         'screen, and named by none of them.',
+    'src/shared/data/seller-rules-text.js':
+        'GENERATED from firestore.rules by tools/make_seller_rules.mjs. '
+        'seller-rules.test.js compares it with a fresh generation, so any '
+        'change to it goes red there.',
+    'src/shared/definitions/data-readers.generated.js':
+        'GENERATED from the screens\' code by tools/make_readers.mjs (R361). sync.test.js and the '
+        'commit gate compare it with a fresh generation, so any change to it goes red there.',
     'src/shared/values.js':
         'The copy helper. Used everywhere, named by nothing.',
     # THE FOUR FILES OF THE RULES PROOF. They are checks themselves, and they run only
@@ -867,7 +932,12 @@ def parses(text):
 
 
 def _try_one(job):
-    """Put one change in, run the checks, put the file back."""
+    """Put one change in, run the checks, put the file back.
+
+    **WITH SEVERAL CHECKS FILES NAMED (D572) THE CHANGE IS CAUGHT BY THE FIRST THAT GOES RED**, and survives only when EVERY one
+    passes. A file that fell over has noticed the change, though not by a check going red, so it is a crash (which needs its
+    written reason) whatever the other files said -- a change one file could not even run with is not one nobody noticed.
+    """
     relpath, checks_rel, original, mutated, ident, line_number = job
     readable = python_parses if language_of(relpath) == 'python' else parses
     try:
@@ -878,35 +948,43 @@ def _try_one(job):
         return {'id': ident, 'verdict': 'unparseable', 'timed_out': False,
                 'line_number': line_number}
     stage(_TREE, relpath, mutated)
+    verdict = 'survived'
+    crashed_one = False
+    timed_out = False
     try:
-        finished = subprocess.run(
-            runner_for(checks_rel) + [str(_TREE / checks_rel)],
-            capture_output=True,
-            timeout=TIMEOUT_SECONDS,
-            cwd=str(_TREE),
-            env=away_from_the_real_repository(),
-        )
-        # WHETHER A CHECK WENT RED, not merely whether the run failed. Reading
-        # the exit code alone was the worst fault ever found in this gate, in
-        # its other half: a checks file can fail for a reason of its own -- a
-        # mutation that deletes an import, so the file dies before its first
-        # check -- and every one of those was being counted as a check doing
-        # its job. It is the same shape as a checks file printing FAIL and
-        # exiting 0, and it hides in the same place.
-        #
-        # A checks file here says PASS or FAIL on every line it checks. A run
-        # that failed with no FAIL in it did not catch anything; it fell over.
-        said = (finished.stdout or b'') + (finished.stderr or b'')
-        if finished.returncode == 0:
-            verdict = 'survived'
-        elif re.search(br'^FAIL', said, re.M):
-            verdict = 'caught'
+        for each in checks_list(checks_rel):
+            try:
+                finished = subprocess.run(
+                    runner_for(each) + [str(_TREE / each)],
+                    capture_output=True,
+                    timeout=TIMEOUT_SECONDS,
+                    cwd=str(_TREE),
+                    env=away_from_the_real_repository(),
+                )
+            except subprocess.TimeoutExpired:
+                verdict = 'caught'
+                timed_out = True
+                break
+            # WHETHER A CHECK WENT RED, not merely whether the run failed. Reading
+            # the exit code alone was the worst fault ever found in this gate, in
+            # its other half: a checks file can fail for a reason of its own -- a
+            # mutation that deletes an import, so the file dies before its first
+            # check -- and every one of those was being counted as a check doing
+            # its job. It is the same shape as a checks file printing FAIL and
+            # exiting 0, and it hides in the same place.
+            #
+            # A checks file here says PASS or FAIL on every line it checks. A run
+            # that failed with no FAIL in it did not catch anything; it fell over.
+            said = (finished.stdout or b'') + (finished.stderr or b'')
+            if finished.returncode == 0:
+                continue
+            if re.search(br'^FAIL', said, re.M):
+                verdict = 'caught'
+                break
+            crashed_one = True
         else:
-            verdict = 'crashed'
-        timed_out = False
-    except subprocess.TimeoutExpired:
-        verdict = 'caught'
-        timed_out = True
+            if crashed_one:
+                verdict = 'crashed'
     finally:
         stage(_TREE, relpath, original)
     return {'id': ident, 'verdict': verdict, 'timed_out': timed_out, 'line_number': line_number}
@@ -1288,6 +1366,9 @@ def main():
     parser.add_argument('--only', action='append', default=[],
                         help='one source file, whole, repeatable')
     parser.add_argument('--workers', type=int, default=0)
+    parser.add_argument('--fresh', action='store_true',
+                        help='ignore the saved results and try every change again (D1019); '
+                             'the new results are still saved')
     parser.add_argument('--json', default=None,
                         help='also write the survivors to this file, so a long '
                              'run does not have to be repeated to read it again')
@@ -1316,8 +1397,9 @@ def main():
             problems.append(
                 f'{rel} is listed in NOT_PROVEN and yet has checks named for '
                 'it. Two records of one fact, disagreeing. Remove the entry.')
-        if checks is not None and not (ROOT / checks).exists():
-            problems.append(f'{rel} is said to be covered by {checks}, which does not exist.')
+        for each in checks_list(checks):
+            if not (ROOT / each).exists():
+                problems.append(f'{rel} is said to be covered by {each}, which does not exist.')
 
     wanted = {rel: checks for rel, checks in covers.items() if checks is not None}
 
@@ -1333,7 +1415,7 @@ def main():
             print('prove_checks: could not ask git what changed.', file=sys.stderr)
             return 1
         wanted = {rel: checks for rel, checks in wanted.items()
-                  if rel in touched or checks in touched}
+                  if rel in touched or any(each in touched for each in checks_list(checks))}
 
     jobs = []
     # The source of every file this run actually read, so an accepted entry
@@ -1384,6 +1466,21 @@ def main():
     #     leaves. It is why a checks-only change still needs a reader.
     #
     # So it is allowed, and it says exactly what it did not do.
+    # D1019 / PLAN-FASTER-CHECKS A: a change already tried against EXACTLY the same files is not tried again.
+    # tools/prove_cache.py says what 'exactly the same' is; anything it cannot follow means 'try again'.
+    cache = prove_cache.Cache(ROOT, files_to_copy(str(ROOT)), ['tools/prove_checks.py', 'tools/prove_cache.py'])
+    prints = {}
+    to_run, saved = [], []
+    for job in jobs:
+        rel_of_job = job[0]
+        if rel_of_job not in prints:
+            prints[rel_of_job] = cache.fingerprint(rel_of_job, checks_list(job[1]))
+        hit = None if args.fresh else cache.lookup(rel_of_job, prints[rel_of_job], job[4])
+        if hit is None:
+            to_run.append(job)
+        else:
+            saved.append({'id': job[4], 'verdict': hit, 'timed_out': False, 'line_number': job[5]})
+
     checks_only = is_checks_only(wanted, jobs, scoped, touched)
     if checks_only:
         print()
@@ -1410,8 +1507,9 @@ def main():
     # is tried. Otherwise every mutant is "caught" for a reason that has nothing
     # to do with it, and a broken checks file scores a perfect hundred per cent.
     patience = TIMEOUT_SECONDS
-    if jobs:
-        broken, slowest = baseline_passes(str(ROOT), [job[1] for job in jobs])
+    if to_run:
+        broken, slowest = baseline_passes(
+            str(ROOT), [each for job in to_run for each in checks_list(job[1])])
         # Four times as long as the checks take when nothing is wrong, and never
         # less than the written-down limit. Anything slower than that is not
         # slow, it is stuck.
@@ -1428,17 +1526,25 @@ def main():
             return 1
 
     workers = args.workers or min(8, (os.cpu_count() or 2))
-    results = []
-    if jobs:
-        print(f'prove_checks: {len(jobs)} deliberate changes across '
+    results = list(saved)
+    if saved:
+        print(f'prove_checks: {len(saved)} change(s) reused from the last run -- the files they depend on '
+              f'are byte for byte the same (D1019). `--fresh` tries them all again.', flush=True)
+    if to_run:
+        print(f'prove_checks: {len(to_run)} deliberate changes across '
               f'{len(wanted)} file(s), {workers} at a time, stopping any that '
               f'takes longer than {patience}s. This takes a while.',
               flush=True)
         with ProcessPoolExecutor(max_workers=workers,
                                  initializer=_prepare,
                                  initargs=(str(ROOT), patience)) as pool:
-            for done in pool.map(_try_one, jobs):
+            for done in pool.map(_try_one, to_run):
                 results.append(done)
+        for rel_of_job in prints:
+            cache.store(rel_of_job, prints[rel_of_job],
+                        [(r['id'], r['verdict'], r['timed_out']) for r in results
+                         if r['id'].get('file') == rel_of_job])
+        cache.save()
 
     counted = tally(results)
     survivors = counted['survived']

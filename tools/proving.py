@@ -64,6 +64,9 @@ def the_erps_prover(where: Path = None):
     spec = importlib.util.spec_from_file_location(NAME, where)
     module = importlib.util.module_from_spec(spec)
     sys.modules[NAME] = module
+    # The prover imports the file beside it (`prove_cache`), which a load by file name does not find on its own.
+    if str(where.parent) not in sys.path:
+        sys.path.append(str(where.parent))
     spec.loader.exec_module(module)
     return module
 
@@ -256,9 +259,16 @@ def set_up(prover):
     return prover
 
 
+def always_fresh(argv):
+    """The prover's arguments with `--fresh`: **NO SAVED RESULTS HERE.** The prover's saved-results fingerprint reads its own tool files under
+    ROOT, which here is AutoSync's checkout where they do not sit, and leaves out the checks files `also_proved_by` adds, so a saved answer could be stale. (The prover still writes its saved results; they are never read.)"""
+    return list(argv) if "--fresh" in argv else [*argv, "--fresh"]
+
+
 if __name__ == "__main__" or __name__ == "__mp_main__":
     PROVER = set_up(the_erps_prover())
 
 if __name__ == "__main__":
     PART, sys.argv[1:] = the_part_asked_for(sys.argv[1:])
+    sys.argv[1:] = always_fresh(sys.argv[1:])
     sys.exit(PROVER.main())
