@@ -1,16 +1,66 @@
 {
  "record": "review",
- "commit": "8ddd642a908bc36d9ff183e4c652d0078d8a1240",
- "run_at": "8 Nov 2026 (R253 run 1).",
- "tool": "One fresh independent Opus sub-agent, read-only, on the whole diff against b671961 (v0.1.45) before the commit; the commit gate review_pass.json.",
- "invoked_as": "Agent (general-purpose, model opus), by R253 run 1; given the diff, the 0.1.44 commit 5f33ecb to compare with, and the job (the 4 pm pickup restored, fitted to the hourly retry, never past the Flipkart 20).",
- "ran_by": "A sub-agent that wrote none of the code.",
- "scope": "v0.1.45 (b671961) to 8ddd642: the failed-in-the-morning list restored (nightly.js, screen.js), the Evening-run words, the version 0.1.46.",
+ "commit": "259e245b2253ee30dd5955876cdb204f469604b7",
+ "run_at": "5 Dec 2026 (AS-R762-a runs 1 and 2).",
+ "tool": "Fresh independent Opus 5.5 sub-agents, read-only, each on its commit's staged diff before the commit; each recorded in the commit gate's review_pass.json.",
+ "invoked_as": "Agent (general-purpose, model opus), by AS-R762-a run 1: claims 0f712aa against d977ace; tooling 9fd5fa2; checks fix fb5b39d (two passes). Run 2: checks guard 259e245 (two passes).",
+ "ran_by": "Sub-agents that wrote none of the code. DeepSeek wrote the claims code; AS-R762-a runs 1 and 2 wrote the tooling and the checks.",
+ "scope": "v0.1.46 (d977ace) to 259e245: claims.py reopenBy + decidedOn and their checks; version 0.1.47 in manifest.json and bridge.js; the ERP prover copy refreshed with prove_cache.py, both hashes checked (proving.yml, proving_checks.py), the wrapper's import path and always-fresh run; proving_checks.py passing where GitHub runs it. Run 2: proving_checks.py asks first for every name of proving.py it uses.",
  "found": [
-  {"severity": "HIGH", "finding": "A morning report still failed after the three hourly tries was never kept for 4 pm: the last hourly re-check runs with no run name, so the keep line (which needed the morning run) never fired. The test that passed had preset 'tries 3' by hand. Fixed: the retry record carries the run the report first failed in and the keep line reads it; the tests now walk the real road (morning failure, then three unnamed hourly re-check runs) and fail without the fix.", "fixed": true},
-  {"severity": "MED", "finding": "A report kept after a morning sign-in wall that then fails again after Resume can be on both the hourly list and the 4 pm list and be fetched twice; the Flipkart 20 still holds (also true in 0.1.44). Left.", "fixed": false},
-  {"severity": "LOW", "finding": "Only 'landed' takes a report off the 4 pm list; a later 'nothing to fetch' leaves it there for one harmless extra walk. Left.", "fixed": false},
-  {"severity": "none", "finding": "The restored lines are word for word the 0.1.44 ones; the 4 pm run goes through the same start as every run (capped at what is left of the day's 20); landed reports come off the list; a stale day and unknown ids are not taken; own-time runs do not touch the list.", "fixed": true},
-  {"severity": "answer to R254", "finding": "A Flipkart orders or payments report that failed before its ask was placed is not retried hourly and, in a morning run, is kept by this list for the 4 pm run (shown by a trial).", "fixed": true}
+  {
+   "severity": "MED",
+   "finding": "A reopen or appeal date that is not a day refuses the whole claim row, as the plan says. His real 3 Dec files (read on a local copy): Meesho 183 rows, 175 days and 8 null; Amazon 3 rows of days; 0 refused. Kept.",
+   "fixed": false
+  },
+  {
+   "severity": "LOW",
+   "finding": "A claim held as decided before this field existed takes the held fileDay, the day of its last change rather than always the first decided day. An approximation Control agreed; the first night rewrites each such claim once.",
+   "fixed": false
+  },
+  {
+   "severity": "LOW",
+   "finding": "Only approved, rejected, granted and denied count as decided; the real files show no other final word. 'First' means first in reading order (the writer never writes an older file over a newer one).",
+   "fixed": false
+  },
+  {
+   "severity": "LOW",
+   "finding": "Tooling: the source check for the wrapper's argument line was missing. Added.",
+   "fixed": true
+  },
+  {
+   "severity": "HIGH",
+   "finding": "Checks fix, pass 1: skipping by path never fired on GitHub (the prover runs the checks in a temporary copy with PROVING_CODE set), and 'unset, it is this checkout' was tested with PROVING_CODE set. Both fixed: the copy is known by its PROVER-SHA256.txt, and the unset case is asked with PROVING_CODE removed. Both were already broken at base.",
+   "fixed": true
+  },
+  {
+   "severity": "MED",
+   "finding": "Checks fix: the copy read is the one in the commit being proved. Every commit proved since PV1 carries vendor/, and the 'against' commit is never run. Left.",
+   "fixed": false
+  },
+  {
+   "severity": "LOW",
+   "finding": "Checks fix: if the ERP ever adds its own PROVER-SHA256.txt, the ERP comparison would skip quietly. Left.",
+   "fixed": false
+  },
+  {
+   "severity": "none",
+   "finding": "merge copies the record it is handed and recomputes the digest; no dead code; no check that cannot fail; CLAIM_FIELDS and KIND have no other users that change; no ERP field allow-list for platform claims.",
+   "fixed": true
+  },
+  {
+   "severity": "MED",
+   "finding": "Checks guard, pass 1: proving run 47527283869 found the checks file crashing (not going red) when always_fresh's def line was taken out; six more functions were called the same way. Fixed in 259e245: one guard before the first call prints a FAIL line and exits 1 for any of them gone.",
+   "fixed": true
+  },
+  {
+   "severity": "MED",
+   "finding": "Checks guard, pass 2: the guard left out the value NAME, which crashed the same way. Fixed in 259e245.",
+   "fixed": true
+  },
+  {
+   "severity": "LOW",
+   "finding": "Checks guard, pass 2: taking out HERE makes proving.py's own sources() fail, which no guard can catch. Left: that line is not changed in this round, so the prover does not try it.",
+   "fixed": false
+  }
  ]
 }

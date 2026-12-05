@@ -1,17 +1,15 @@
 {
  "record": "proving",
- "commit": "8ddd642a908bc36d9ff183e4c652d0078d8a1240",
- "run_at": "8 Nov 2026 (R253 run 1).",
- "tool": "GitHub Proving workflow (tools/proving.py), run 42462897967 on 8ddd642 against v0.1.45 (b671961), 2 parts. 58 changes tried, 46 caught by a check, 2 survived.",
- "invoked_as": "gh workflow run proving.yml --ref r253 -f prove=8ddd642a908bc36d9ff183e4c652d0078d8a1240 -f against=b6719613698d73f23830bd9b193107ecacf10e42 -f parts=2",
- "ran_by": "R253 run 1 (Sonnet 5.5, worker for Kartaan Control).",
- "scope": "Every changed line between v0.1.45 (b671961) and 8ddd642.",
+ "commit": "259e245b2253ee30dd5955876cdb204f469604b7",
+ "run_at": "5 Dec 2026 (AS-R762-a run 2).",
+ "tool": "GitHub Proving workflow (tools/proving.py), run 47540002297 on 259e245 against v0.1.46 (d977ace), 4 parts. 61 changes tried, 42 actually run, 37 caught by a check, 5 ended in a crash each recorded with a reason, 19 would not parse, 0 survived.",
+ "invoked_as": "gh workflow run proving.yml --ref as-r762-a -f prove=259e245b2253ee30dd5955876cdb204f469604b7 -f against=d977ace2b29be4c1c90f3b90334713637660e8a8 -f parts=4",
+ "ran_by": "AS-R762-a run 2 (Sonnet 5.5, worker for Kartaan Control).",
+ "scope": "Every changed line between v0.1.46 (d977ace) and 259e245.",
  "found": [
-  "One run only, as ruled. A first start of this run named a wrong base commit by mistake and proved nothing; it was started again with the full hash above."
+  "0 findings, 0 part problems: every deliberate change was either caught or recorded with a reason.",
+  "Earlier runs of this round: 8-part run on b2c642e had 4 parts that did not finish (the checks failed where GitHub runs them, broken at base; fixed in fb5b39d); run 47527283869 on fb5b39d found one crash at tools/proving.py:262 (fixed in 259e245). This run is the one that counts."
  ],
- "survivors": [
-  {"where": "extension/nightly.js:1462 (logic)", "why": "The morning-only test on the sign-in-wall keep. A check exists (nightly.test.js, 'a sign-in wall in any other run keeps nothing') and turning the test over by hand (&& to ||) makes the nightly checks fail, so the prover's own change to this line was a different one that no check notices. Run-path, honest note: the prover did not credit the check; named for the next round that touches it."},
-  {"where": "extension/nightly.js:378 (equality)", "why": "The stale-day test when the saved list is read to extend it. Turning it over by hand (&& to ||) makes the nightly checks fail ('a list kept on another day is not carried into today's'); the prover's own change here was a different one that no check notices. Honest note: not credited by the prover; named for the next round."}
- ],
+ "survivors": [],
  "after_this_record": "The commits after this one add release records only; no line the prover tries changes."
 }
