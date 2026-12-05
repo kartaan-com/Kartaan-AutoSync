@@ -1,14 +1,14 @@
 {
  "record": "proving",
- "commit": "259e245b2253ee30dd5955876cdb204f469604b7",
+ "commit": "bae77e12d576f215244e19da1f3b24ad0e3ab282",
  "run_at": "5 Dec 2026 (AS-R762-a run 2).",
- "tool": "GitHub Proving workflow (tools/proving.py), run 47540002297 on 259e245 against v0.1.46 (d977ace), 4 parts. 61 changes tried, 42 actually run, 37 caught by a check, 5 ended in a crash each recorded with a reason, 19 would not parse, 0 survived.",
- "invoked_as": "gh workflow run proving.yml --ref as-r762-a -f prove=259e245b2253ee30dd5955876cdb204f469604b7 -f against=d977ace2b29be4c1c90f3b90334713637660e8a8 -f parts=4",
+ "tool": "GitHub Proving workflow (tools/proving.py), run 47551210874 on bae77e1 against v0.1.46 (d977ace), 4 parts. 61 changes tried, 42 actually run, 37 caught by a check, 5 ended in a crash each recorded with a reason, 19 would not parse, 0 survived.",
+ "invoked_as": "gh workflow run proving.yml --ref as-r762-a -f prove=bae77e12d576f215244e19da1f3b24ad0e3ab282 -f against=d977ace2b29be4c1c90f3b90334713637660e8a8 -f parts=4",
  "ran_by": "AS-R762-a run 2 (Sonnet 5.5, worker for Kartaan Control).",
- "scope": "Every changed line between v0.1.46 (d977ace) and 259e245.",
+ "scope": "Every changed line between v0.1.46 (d977ace) and bae77e1.",
  "found": [
   "0 findings, 0 part problems: every deliberate change was either caught or recorded with a reason.",
-  "Earlier runs of this round: 8-part run on b2c642e had 4 parts that did not finish (the checks failed where GitHub runs them, broken at base; fixed in fb5b39d); run 47527283869 on fb5b39d found one crash at tools/proving.py:262 (fixed in 259e245). This run is the one that counts."
+  "Earlier runs of this round: 8-part run on b2c642e had 4 parts that did not finish (the checks failed where GitHub runs them, broken at base; fixed in fb5b39d); run 47527283869 on fb5b39d found one crash at tools/proving.py:262 (fixed in 259e245). Run 47540002297 on 259e245: 0 survived; bae77e1 then changed only the push check workflow, a checks file and .gitattributes. This run is the one that counts."
  ],
  "survivors": [],
  "after_this_record": "The commits after this one add release records only; no line the prover tries changes."

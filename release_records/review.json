@@ -1,11 +1,11 @@
 {
  "record": "review",
- "commit": "259e245b2253ee30dd5955876cdb204f469604b7",
+ "commit": "bae77e12d576f215244e19da1f3b24ad0e3ab282",
  "run_at": "5 Dec 2026 (AS-R762-a runs 1 and 2).",
  "tool": "Fresh independent Opus 5.5 sub-agents, read-only, each on its commit's staged diff before the commit; each recorded in the commit gate's review_pass.json.",
- "invoked_as": "Agent (general-purpose, model opus), by AS-R762-a run 1: claims 0f712aa against d977ace; tooling 9fd5fa2; checks fix fb5b39d (two passes). Run 2: checks guard 259e245 (two passes).",
+ "invoked_as": "Agent (general-purpose, model opus), by AS-R762-a run 1: claims 0f712aa against d977ace; tooling 9fd5fa2; checks fix fb5b39d (two passes). Run 2: checks guard 259e245 (two passes). Then the push-check fix bae77e1 (two passes: the workflow and gate check, then the .gitattributes line).",
  "ran_by": "Sub-agents that wrote none of the code. DeepSeek wrote the claims code; AS-R762-a runs 1 and 2 wrote the tooling and the checks.",
- "scope": "v0.1.46 (d977ace) to 259e245: claims.py reopenBy + decidedOn and their checks; version 0.1.47 in manifest.json and bridge.js; the ERP prover copy refreshed with prove_cache.py, both hashes checked (proving.yml, proving_checks.py), the wrapper's import path and always-fresh run; proving_checks.py passing where GitHub runs it. Run 2: proving_checks.py asks first for every name of proving.py it uses.",
+ "scope": "v0.1.46 (d977ace) to bae77e1: claims.py reopenBy + decidedOn and their checks; version 0.1.47 in manifest.json and bridge.js; the ERP prover copy refreshed with prove_cache.py, both hashes checked (proving.yml, proving_checks.py), the wrapper's import path and always-fresh run; proving_checks.py passing where GitHub runs it. Run 2: proving_checks.py asks first for every name of proving.py it uses. Then: pm_check.yml runs gate.every_checks_file() instead of every *_checks.py by name; prove_cache.py copy kept LF on every machine (.gitattributes).",
  "found": [
   {
    "severity": "MED",
@@ -61,6 +61,21 @@
    "severity": "LOW",
    "finding": "Checks guard, pass 2: taking out HERE makes proving.py's own sources() fail, which no guard can catch. Left: that line is not changed in this round, so the prover does not try it.",
    "fixed": false
+  },
+  {
+   "severity": "HIGH",
+   "finding": "Push check run 47542569088 on main went red: the step ran every *_checks.py by name, including the ERP prover copy under vendor/, which measured its own folder and failed on coverage. Fixed in bae77e1: the step runs gate.every_checks_file(), the same 75 files a commit runs; gate_checks.py pins it. PR #2 push check run 47551179409 green.",
+   "fixed": true
+  },
+  {
+   "severity": "MED",
+   "finding": "The hash-pinned prove_cache.py copy had no eol=lf line, so a Windows checkout gave CRLF and its hash check failed on this PC. Fixed in bae77e1 (.gitattributes); stored file unchanged.",
+   "fixed": true
+  },
+  {
+   "severity": "LOW",
+   "finding": "The first version of the updated gate check had a clause that could never fail. Removed before commit.",
+   "fixed": true
   }
  ]
 }
