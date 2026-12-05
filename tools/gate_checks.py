@@ -268,8 +268,11 @@ check("the record is never tracked -- it is a per-commit working file",
 
 check("there is a workflow, which is the half --no-verify cannot skip",
       "[PM-REVIEWED]" in WORKFLOW)
-check("it re-runs every checks file rather than trusting the local hook",
-      "_checks.py" in WORKFLOW and ".test.js" in WORKFLOW)
+# Found by the gate's own every_checks_file(), so a push runs the files a commit runs: found by name alone it also ran the ERP's
+# prover copy under vendor/, which is not AutoSync's checks, and went red on that folder (AS-R762-a, run 47542569088).
+check("it re-runs every checks file rather than trusting the local hook, the same files a commit runs and none from vendor/",
+      "gate.every_checks_file()" in WORKFLOW and 'python "$CHECK"' in WORKFLOW and 'node "$CHECK"' in WORKFLOW
+      and "git ls-files '*_checks.py'" not in WORKFLOW)
 check("it installs node, or the javascript checks would silently not run",
       "setup-node" in WORKFLOW)
 check("it scans the pushed diff for credentials",

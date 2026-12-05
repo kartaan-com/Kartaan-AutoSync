@@ -383,20 +383,23 @@ jobs:
       # is added, and it goes stale silently -- the new file simply never runs
       # while this step goes on passing. The floor is what catches the day they
       # all disappear.
+      # Found by the commit gate's own every_checks_file(), so this step and a
+      # commit run the same files. A search by name alone also ran the ERP's
+      # prover copy (vendor/kartaan-erp/tools/prove_checks.py), which is not
+      # AutoSync's checks: run here it measured its own folder, tried nothing,
+      # and failed on that folder's coverage (AS-R762-a, run 47542569088).
       - name: Every checks file, Python and JavaScript
         env:
           KARTAAN: ${{ github.workspace }}/.siblings/Kartaan-ERP
           SERVER: ${{ github.workspace }}/.siblings/Kartaan-Server
         run: |
           COUNT=0
-          for CHECK in $(git ls-files '*_checks.py'); do
+          for CHECK in $(python -c "import sys; sys.path.insert(0, 'tools'); import gate; print('\n'.join(p.relative_to(gate.ROOT).as_posix() for p in gate.every_checks_file()))"); do
             echo "--- $CHECK"
-            python "$CHECK"
-            COUNT=$((COUNT + 1))
-          done
-          for CHECK in $(git ls-files '*.test.js'); do
-            echo "--- $CHECK"
-            node "$CHECK"
+            case "$CHECK" in
+              *.js) node "$CHECK" ;;
+              *) python "$CHECK" ;;
+            esac
             COUNT=$((COUNT + 1))
           done
           if [ "$COUNT" -eq 0 ]; then
