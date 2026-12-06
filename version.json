@@ -1,5 +1,5 @@
 {
-  "version": "0.1.46",
+  "version": "0.1.48",
   "url": "https://github.com/kartaan-com/Kartaan-AutoSync/releases/latest/download/kartaan-autosync-extension.zip",
-  "notes": ""
+  "notes": "Claims now carry the date a claim reopens (reopenBy) and the day it was decided (decidedOn), read from the files already fetched. The commit check no longer lets a check file touch the real repository."
 }
