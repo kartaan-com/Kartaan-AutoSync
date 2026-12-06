@@ -1,17 +1,13 @@
 {
  "record": "security",
- "commit": "bae77e12d576f215244e19da1f3b24ad0e3ab282",
- "run_at": "5 Dec 2026 (AS-R762-a runs 1 and 2).",
- "tool": "The security part of the independent Opus 5.5 reviews (read-only): one over the claims commit 0f712aa, one over the tooling commit 9fd5fa2, two passes over the checks fix fb5b39d. Plus a privacy scan of the new ERP prover copy, by pattern, for names, e-mail addresses, keys, tokens, passwords and D:\\ paths. Run 2: the security part of two Opus 5.5 passes over the checks guard 259e245. Then the security part of two Opus 5.5 passes over bae77e1.",
- "invoked_as": "Agent (general-purpose, model opus), by AS-R762-a run 1; asked about secrets, personal data, new hosts or permissions, eval or remote code, what is stored and sent, and dead code.",
- "ran_by": "Sub-agents that wrote none of the code; the scan by AS-R762-a run 1.",
- "scope": "v0.1.46 (d977ace) to bae77e1. SEC1 items checked: no new permission or host (manifest.json changes only the version, 47); no eval, new Function or remote code (49); nothing new stored beyond two date fields on claim records that already go to the seller's own database; nothing new sent; no secret in any commit (Rule 8); the proving workflow keeps contents: read and no secrets.",
+ "commit": "fac4cbba753568522ca67a828dca3a2bf497dd16",
+ "run_at": "6 Dec 2026 (R818).",
+ "tool": "The security part of the same independent Opus 5.5 review (read-only).",
+ "invoked_as": "Agent (general-purpose, model opus), by the R818 run; asked about secrets, hosts, data sent, permissions and what a seller's copy gains.",
+ "ran_by": "A sub-agent that wrote none of the code.",
+ "scope": "v0.1.47 (9f087d9) to fac4cbb. SEC1 items checked: no new permission or host (manifest.json changes only the version, 47); no eval or remote code (49); nothing new stored or sent; no secret in the commit (Rule 8).",
  "found": [
-  "No security finding in the claims change: two date fields (reopenBy, decidedOn) on records already written to the seller's own database; no new send, host or permission.",
-  "No security finding in the tooling: the prover copy is checked against its recorded hashes before every GitHub run, and the workflow is still started by hand only, by his account only, with read-only permission.",
-  "No security finding in the checks guard (259e245): a checks file under tools/ only; no secret, host, eval or network call.",
-  "No security finding in bae77e1: the push check now runs gate.py from the same checkout it already ran 75 checks files from; its environment holds only the ERP and Server folder paths, not the token. The .gitattributes line changes only line endings; the hash pin still holds.",
-  "Privacy scan of vendor/kartaan-erp/tools/prove_checks.py and prove_cache.py: no key, token, password, e-mail address, business or customer data, and no D:\\ path. One hit: a comment at prove_checks.py line 95 naming his surname. It was already public in the earlier copy, and the copy must match the ERP byte for byte (its hash); Control ruled to leave it and has queued the fix for the ERP.",
-  "Not run: dependency audit. No dependency was added; PyYAML 6.0.3 was installed on the PC for the commit checks (his D1522), and the GitHub run already installed it."
+  "No security finding: the gate now hands checks files less than before (no GIT_* variable). A seller's copy gains a docstring, one check, the version number and one lesson line.",
+  "Not run: dependency audit. No dependency was added or changed."
  ]
 }

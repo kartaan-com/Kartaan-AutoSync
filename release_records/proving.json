@@ -1,15 +1,19 @@
 {
  "record": "proving",
- "commit": "bae77e12d576f215244e19da1f3b24ad0e3ab282",
- "run_at": "5 Dec 2026 (AS-R762-a run 2).",
- "tool": "GitHub Proving workflow (tools/proving.py), run 47551210874 on bae77e1 against v0.1.46 (d977ace), 4 parts. 61 changes tried, 42 actually run, 37 caught by a check, 5 ended in a crash each recorded with a reason, 19 would not parse, 0 survived.",
- "invoked_as": "gh workflow run proving.yml --ref as-r762-a -f prove=bae77e12d576f215244e19da1f3b24ad0e3ab282 -f against=d977ace2b29be4c1c90f3b90334713637660e8a8 -f parts=4",
- "ran_by": "AS-R762-a run 2 (Sonnet 5.5, worker for Kartaan Control).",
- "scope": "Every changed line between v0.1.46 (d977ace) and bae77e1.",
+ "commit": "fac4cbba753568522ca67a828dca3a2bf497dd16",
+ "run_at": "6 Dec 2026 (R818).",
+ "tool": "GitHub Proving workflow (tools/proving.py), run 47562527807 on fac4cbb against v0.1.47 (9f087d9), 4 parts: 1 change tried, 1 caught by a check, 0 survived; part 3 did not start (below). Plus a hand proof of the one line the prover could not reach.",
+ "invoked_as": "gh workflow run proving.yml --ref r818 -f prove=fac4cbba753568522ca67a828dca3a2bf497dd16 -f against=9f087d94c8d79ee7bf9071dc8e224254bcec9ff3 -f parts=4",
+ "ran_by": "The R818 run (Sonnet 5.5, worker for Kartaan Control).",
+ "scope": "Every changed line between v0.1.47 (9f087d9) and fac4cbb.",
  "found": [
-  "0 findings, 0 part problems: every deliberate change was either caught or recorded with a reason.",
-  "Earlier runs of this round: 8-part run on b2c642e had 4 parts that did not finish (the checks failed where GitHub runs them, broken at base; fixed in fb5b39d); run 47527283869 on fb5b39d found one crash at tools/proving.py:262 (fixed in 259e245). Run 47540002297 on 259e245: 0 survived; bae77e1 then changed only the push check workflow, a checks file and .gitattributes. This run is the one that counts."
+  "Part 3 refused to start: the prover's copy has no commits, and tools/gate_checks.py needs the repository's real history (gate_checks.py:335 `git rev-parse HEAD` and its reachable-commit checks), so it does not pass with nothing changed. The first gate.py change proved on GitHub, so not new to this round. Control's ruling (6 Dec): record it here with the hand proof; do not make gate_checks.py skip its history part; making gate_checks.py provable on GitHub is its own round, register row R820."
  ],
- "survivors": [],
+ "survivors": [
+  {
+   "where": "tools/gate.py run_one, the env= line (GIT_* taken out)",
+   "why": "Not reachable by the prover: its checks file needs git history the prover's copy does not have (above). Proved by hand instead, twice: the line changed back to the full environment -> the new check in gate_checks.py ('A CHECKS FILE THE GATE RUNS NEVER REACHES THE REPOSITORY BEING COMMITTED') FAILS; the fix back -> 133/133 pass. Follow-up: R820."
+  }
+ ],
  "after_this_record": "The commits after this one add release records only; no line the prover tries changes."
 }
