@@ -127,9 +127,9 @@ class NotRead:
 class WhatWasRead:
     """What a file turned into: the sales, and what would not read.
 
-    **`by_name` IS WHAT GOES TO THE SHEET, not `sales`.** Two rows of one file
-    naming one sale collapse to one row, exactly as the second reading of the
-    whole file collapses onto the first (D126).
+    Two rows of one file naming one sale collapse to one row, exactly as the
+    second reading of the whole file collapses onto the first (D126). Two ITEMS
+    of one order and SKU are two sales (D1616): `ledger.py` names them.
     """
 
     platform: str
@@ -314,6 +314,8 @@ class Mapping:
     unwrap_sku: bool = False
     # The time column carries an offset (Amazon's does) and the day is the India day of that moment.
     time_has_an_offset: bool = False
+    # The platform's own id for one item of an order (D1616). Where there is one, a file without it is refused: two items would collapse into one sale.
+    order_item: Optional[str] = None
 
     @property
     def needs(self) -> Tuple[str, ...]:
@@ -322,7 +324,7 @@ class Mapping:
         **THE MONEY IS NOT AMONG THEM, and that is Flipkart's doing.** A file
         with no amount in it is still a file full of real sales.
         """
-        return (self.order_id, self.sku, self.qty, self.on)
+        return (self.order_id, self.sku, self.qty, self.on) + ((self.order_item,) if self.order_item else ())
 
 
 # **MEESHO.** `Sub Order No` is the line, not the order -- one basket of three
@@ -348,6 +350,7 @@ FROM_FLIPKART = Mapping(
     their_word="order_item_status",
     gmv=None,
     unwrap_sku=True,
+    order_item="order_item_id",
 )
 
 # **AMAZON.** `item-price` is what the reference used and what his real rows
@@ -455,6 +458,7 @@ def read_orders(rows: Table, platform: str,
             said_when = row[how.on]
             said_many = row[how.qty].strip()
             their_word = row.get(how.their_word, "").strip()
+            item = row[how.order_item].strip() if how.order_item else ""
         except CannotRead as wrong:
             not_read.append(NotRead(line=row.line, why=str(wrong)))
             continue
@@ -464,6 +468,13 @@ def read_orders(rows: Table, platform: str,
                 line=row.line,
                 why="this row has no order number, and a sale with no order "
                     "number cannot be told apart from any other that has none",
+            ))
+            continue
+
+        if how.order_item and item == "":
+            not_read.append(NotRead(
+                line=row.line,
+                why=f"this row has nothing in {how.order_item}, and without it the line would be taken for the order's first item",
             ))
             continue
 
@@ -515,6 +526,7 @@ def read_orders(rows: Table, platform: str,
                 # same value on every sale of one file, because it is a fact
                 # about the FILE and not about the row.
                 orders_on=data_date,
+                order_item_id=item or None,
             ))
         except Exception as wrong:  # noqa: BLE001
             # A sale this file states but Kartaan will not accept. Named, kept

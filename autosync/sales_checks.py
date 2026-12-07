@@ -176,13 +176,16 @@ check("and the ERP's what-happened group is the one trailing column this declare
 check("and the ERP's what-an-order-owes group is the three trailing columns this declares",
       "export const PACKAGING_OWED_COLUMNS = ['packagingOwed', 'fillTaking', 'fillStays'];" in SHEET_STORE
       and tool.PACKAGING_OWED_COLUMNS == ("packagingOwed", "fillTaking", "fillStays"))
+_ERPS = tuple(THEIR_PLAIN or ()) + tuple(f"charge_{i}" for i in (THEIR_CHARGES or ())) + ("whatHappened", "packagingOwed", "fillTaking", "fillStays")
+# `orderItemId` is last. The ERP reads up to its own last column, so it does not see it until its half of D1616 declares it too.
 check("and the whole column list matches, end to end",
-      tool.COLUMNS == tuple(THEIR_PLAIN or ()) + tuple(
-          f"charge_{i}" for i in (THEIR_CHARGES or ())) + ("whatHappened", "packagingOwed", "fillTaking", "fillStays"))
-check("and the ledger before what-happened is every column but the last four, which is what the oldest sheet can be moved from",
-      tool.COLUMNS_BEFORE_WHAT_HAPPENED == tool.COLUMNS[:-4] and len(tool.COLUMNS_BEFORE_WHAT_HAPPENED) == 49)
-check("and the ledger before the three it owes are every column but the last three, which is what the one before can be moved from",
-      tool.COLUMNS_BEFORE_PACKAGING_OWED == tool.COLUMNS[:-3] and len(tool.COLUMNS_BEFORE_PACKAGING_OWED) == 50)
+      tool.COLUMNS == _ERPS + ("orderItemId",) and tool.ORDER_ITEM_COLUMNS == ("orderItemId",))
+check("and the ledger before what-happened is every column but the last five, which is what the oldest sheet can be moved from",
+      tool.COLUMNS_BEFORE_WHAT_HAPPENED == tool.COLUMNS[:-5] and len(tool.COLUMNS_BEFORE_WHAT_HAPPENED) == 49)
+check("and the ledger before the three it owes are every column but the last four, which is what the one before can be moved from",
+      tool.COLUMNS_BEFORE_PACKAGING_OWED == tool.COLUMNS[:-4] and len(tool.COLUMNS_BEFORE_PACKAGING_OWED) == 50)
+check("and the ledger before the order item is every column but the last one",
+      tool.COLUMNS_BEFORE_ORDER_ITEM == tool.COLUMNS[:-1] and len(tool.COLUMNS_BEFORE_ORDER_ITEM) == 53)
 check("no column is listed twice", len(set(tool.COLUMNS)) == len(tool.COLUMNS))
 
 # ---- the name of a sale ----------------------------------------------------
@@ -282,7 +285,8 @@ check("the id cell is the sale's own name", row[at["id"]] == "meesho::OD1::AAA")
 check("every plain column is written from a field that exists",
       all(hasattr(sale, tool.FROM_FIELD[c]) for c in tool.PLAIN_FIELDS))
 check("and every plain column has a field named for it",
-      set(tool.FROM_FIELD) == set(tool.PLAIN_FIELDS) | set(tool.WHAT_HAPPENED_COLUMNS) | set(tool.PACKAGING_OWED_COLUMNS))
+      set(tool.FROM_FIELD) == set(tool.PLAIN_FIELDS) | set(tool.WHAT_HAPPENED_COLUMNS) | set(tool.PACKAGING_OWED_COLUMNS)
+      | set(tool.ORDER_ITEM_COLUMNS))
 
 charged = tool.Sale(platform="p", order_id="o", charges={"commission": 30, "tcs": 0})
 crow = tool.the_row_for(charged)
@@ -306,8 +310,8 @@ check("the whole tab's range covers every column",
 # It is written out rather than derived ON PURPOSE: derived from `COLUMNS` it
 # would agree with any width at all, including a wrong one, and the whole point
 # of it is to make somebody who changes the width say so here as well.
-check("and it is 53 columns wide today, which is BA",
-      len(tool.COLUMNS) == 53 and tool.the_whole_tab() == "orders!A:BA")
+check("and it is 54 columns wide today, which is BB",
+      len(tool.COLUMNS) == 54 and tool.the_whole_tab() == "orders!A:BB")
 
 # ---- how wide the ledger is, in every place that says so -------------------
 #
@@ -521,32 +525,10 @@ check("a nonsense column count is refused rather than answered",
 check("and True is not a column count, whatever Python thinks",
       refused_by(lambda: tool.column_letter(True)))
 
-# ---- the same file twice changes nothing -----------------------------------
-
-TWICE = [
-    tool.Sale(platform="meesho", order_id="OD1", sku="A", gmv=100),
-    tool.Sale(platform="meesho", order_id="OD2", sku="B", gmv=200),
-    tool.Sale(platform="meesho", order_id="OD1", sku="A", gmv=100),
-]
-check("the same sale stated twice in one file is ONE row",
-      len(tool.by_name(TWICE)) == 2)
-check("and reading the whole file again gives the same rows at the same names",
-      set(tool.by_name(TWICE)) == set(tool.by_name(TWICE + TWICE)))
-check("the later statement of a sale is the one that is kept",
-      tool.by_name([
-          tool.Sale(platform="p", order_id="o", gmv=1),
-          tool.Sale(platform="p", order_id="o", gmv=2),
-      ])["p::o::"].gmv == 2)
-check("two sales on one order but different SKUs are two rows",
-      len(tool.by_name([
-          tool.Sale(platform="p", order_id="o", sku="A"),
-          tool.Sale(platform="p", order_id="o", sku="B"),
-      ])) == 2)
-
 print()
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
-EXPECTED = 84
+EXPECTED = 81
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")

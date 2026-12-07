@@ -153,13 +153,26 @@ check("a good file reads", r is not None and len(r.sales) == 1)
 # from the thing under check agrees with it about anything.
 _EVERY_PLATFORM_FILE = (
     (a_file(GOOD, ("S1", "AAA", "2", "2026-08-30", "SHIPPED", "174.0")), "meesho"),
-    (a_file(("order_id", "sku", "quantity", "order_date", "order_item_status"),
-            ("OD1", "AAA", "1", "2026-08-30", "SHIPPED")), "flipkart"),
+    (a_file(("order_id", "sku", "quantity", "order_date", "order_item_status", "order_item_id"),
+            ("OD1", "AAA", "1", "2026-08-30", "SHIPPED", "OI:1")), "flipkart"),
     (a_file(("amazon-order-id", "sku", "quantity", "purchase-date", "order-status",
              "item-price"),
             ("AZ1", "AAA", "1", "2026-08-30T10:00:00+00:00", "Shipped", "199.0")),
      "amazon"),
 )
+
+# **FLIPKART NAMES EACH ITEM OF AN ORDER, and the ledger keys a further one on it (D1616).**
+_fk_items = answered(lambda: tool.read_orders(_EVERY_PLATFORM_FILE[1][0], "flipkart"))
+check("A FLIPKART SALE CARRIES ITS ORDER ITEM ID", _fk_items is not None and _fk_items.sales[0].order_item_id == "OI:1")
+check("a Flipkart file without the item column is refused, not read as one sale per order",
+      refused_by(lambda: tool.read_orders(a_file(("order_id", "sku", "quantity", "order_date", "order_item_status"),
+                                                  ("OD1", "AAA", "1", "2026-08-30", "SHIPPED")), "flipkart")))
+_blank = answered(lambda: tool.read_orders(a_file(("order_id", "sku", "quantity", "order_date", "order_item_status", "order_item_id"),
+                                                  ("OD1", "AAA", "1", "2026-08-30", "SHIPPED", "OI:1"),
+                                                  ("OD1", "AAA", "1", "2026-08-30", "CANCELLED", " ")), "flipkart"))
+check("a Flipkart LINE with a blank item number is set aside and said, never read as the order's first item",
+      _blank is not None and [s.order_item_id for s in _blank.sales] == ["OI:1"] and len(_blank.not_read) == 1
+      and "order_item_id" in _blank.not_read[0].why)
 
 # **THE FIRST OF THE FOUR DATE MARKERS EVER TO BE FILLED BY ANYTHING.** They
 # landed in the ERP's column list on 2026-09-06 and every refusal built on their
@@ -294,17 +307,12 @@ check("and no sale is given a state -- a sale read from a file has not been appl
 
 # --------------------------------------------- the same file twice changes nothing
 
-import sales as sales_tool  # noqa: E402
-
 TWICE = a_file(GOOD,
                ("S1", "AAA", "2", "2026-08-30", "SHIPPED", "174.0"),
                ("S1", "AAA", "2", "2026-08-30", "SHIPPED", "174.0"))
 r = answered(lambda: tool.read_orders(TWICE, "meesho"))
 check("a sale stated twice in one file is two sales read", r is not None and len(r.sales) == 2)
-check("BUT ONE ROW IN THE SHEET", r is not None and len(sales_tool.by_name(r.sales)) == 1)
-check("and reading the same file again gives the same names",
-      sales_tool.by_name(tool.read_orders(TWICE, "meesho").sales).keys()
-      == sales_tool.by_name(tool.read_orders(TWICE, "meesho").sales).keys())
+check("under ONE name, so it is one row in the sheet", r is not None and len({s.id for s in r.sales}) == 1)
 
 # ------------------------------------------------- and now HIS REAL FILES
 
@@ -401,7 +409,7 @@ check("THE FILE THE ALL ORDERS PAGE GIVES IS READ BY THE SAME READER, on its own
 
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
-WITH_HIS_FILES = 99
+WITH_HIS_FILES = 101
 WITHOUT = WITH_HIS_FILES - 7 * len(REAL) - 3
 EXPECTED = WITH_HIS_FILES if not not_run else WITHOUT
 if ran != EXPECTED:

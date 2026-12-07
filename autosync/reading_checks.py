@@ -133,7 +133,8 @@ def a_flipkart_file(*rows):
         # **`Help` FIRST, exactly like his real file.** A reader that takes the
         # first sheet reports that the seller had no orders.
         ("Help", [["How to read this report"]]),
-        ("Orders", [FLIPKART_COLUMNS] + [list(r) for r in rows]),
+        # One item per order in these fixtures, so its id is made from the order's.
+        ("Orders", [FLIPKART_COLUMNS + ["order_item_id"]] + [list(r) + ["OI:" + r[0]] for r in rows]),
     ])
 
 
@@ -909,7 +910,7 @@ check("and both files are written down as read, tie or no tie",
 # When the fourth arrives on a LATER night, the fifth's 9 is already in the sheet
 # and the fourth is the only reading this run has. `ledger.plan` decides newer
 # from older by the data date a READING carries, and **a row in the sheet carried
-# no date at all** -- the ledger has 53 columns, four of which are supposed to
+# no date at all** -- the ledger has 54 columns, four of which are supposed to
 # say which day's file last wrote each figure. So the fourth's 1 went over the
 # fifth's 9 and nothing anywhere could tell that it should not have.
 #

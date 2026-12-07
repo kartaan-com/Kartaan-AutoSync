@@ -56,7 +56,7 @@ becomes. Putting that row in a sheet is a door, and it is not built yet.
 """
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Tuple
 
 # Which collection lives in the sheet. Sales, and nothing else.
 IN_THE_SHEET = "orders"
@@ -197,7 +197,14 @@ PACKAGING_OWED_COLUMNS = ("packagingOwed", "fillTaking", "fillStays")
 # The ledger as it was before those three columns (so, with `whatHappened` last), the other older ledger that can be moved to the present one.
 COLUMNS_BEFORE_PACKAGING_OWED = PLAIN_FIELDS + CHARGE_COLUMNS + WHAT_HAPPENED_COLUMNS
 
-COLUMNS = PLAIN_FIELDS + CHARGE_COLUMNS + WHAT_HAPPENED_COLUMNS + PACKAGING_OWED_COLUMNS
+# **WHICH ITEM OF THE ORDER A ROW IS (D1616): every Flipkart order item is its own sale.** One trailing column, written by the run. The lowest
+# item of an order + SKU keeps the name `platform::orderId::sku`; a further one is that name plus `::` and its item id (`ledger.py`).
+ORDER_ITEM_COLUMNS = ("orderItemId",)
+
+# The ledger as it was before that column.
+COLUMNS_BEFORE_ORDER_ITEM = PLAIN_FIELDS + CHARGE_COLUMNS + WHAT_HAPPENED_COLUMNS + PACKAGING_OWED_COLUMNS
+
+COLUMNS = COLUMNS_BEFORE_ORDER_ITEM + ORDER_ITEM_COLUMNS
 
 # **THE COLUMNS THE ERP WRITES AND THE RUN NEVER DOES (P15 piece 4, D462).** A write of a whole row from a copy read earlier puts the ERP's own cells
 # back to what the run read: a blank `took` put back is a sale taken off stock a second time. The run writes only the cells it changed, and
@@ -353,6 +360,7 @@ class Sale:
     packaging_owed: Optional[str] = None
     fill_taking: Optional[str] = None
     fill_stays: Optional[str] = None
+    order_item_id: Optional[str] = None
     charges: Dict[str, object] = field(default_factory=dict)
 
     def __post_init__(self):
@@ -433,6 +441,7 @@ FROM_FIELD = {
     "packagingOwed": "packaging_owed",
     "fillTaking": "fill_taking",
     "fillStays": "fill_stays",
+    "orderItemId": "order_item_id",
 }
 
 
@@ -479,21 +488,3 @@ def column_letter(how_many: int) -> str:
 def the_whole_tab() -> str:
     """The whole ledger, as a range. Worked out, never written down."""
     return f"{THE_TAB}!A:{column_letter(len(COLUMNS))}"
-
-
-def by_name(sales: Sequence["Sale"]) -> Dict[str, "Sale"]:
-    """Sales by the name each is written at, **last one winning.**
-
-    **THIS IS WHAT MAKES THE SAME FILE TWICE CHANGE NOTHING.** A file is a report
-    of how things stand, never a list to add to -- so two rows of one file naming
-    one sale collapse to one row in the sheet, exactly as the second reading of
-    the whole file collapses onto the first.
-
-    **LAST ONE WINS, and that is a decision rather than an accident:** a platform
-    writing the same sale twice in one file is stating it twice, and the later
-    statement is the one it meant.
-    """
-    out: Dict[str, "Sale"] = {}
-    for one in sales or ():
-        out[one.id] = one
-    return out

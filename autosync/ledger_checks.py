@@ -987,9 +987,113 @@ _made = tool.plan(HEADER, [_sale_paid, _mixed], tool.WhatTheNightHasDecided())
 check("PR1c proving: a file with one payout the row has and one it has not says which file said what (the sheet's memory against this file)",
       len(_made.disagreements) == 1 and _made.disagreements[0].kept_from == tool.THE_SHEET_REMEMBERS and _made.disagreements[0].also_from == "file-mixed")
 
+# ------------------------------------------- R891, his D1616: every Flipkart order item is its own sale
+_BASE = "flipkart::OD9::S"
+_B2, _B3 = _BASE + "::OI:200", _BASE + "::OI:300"
+
+
+def _items(on, *each, existing=()):
+    """One orders file of `on`, holding (item, qty, status, what happened) lines of one order + SKU, planned over the rows given."""
+    lines = [sales.Sale(platform="flipkart", order_id="OD9", sku="S", on="2026-11-01", qty=qty, status=status,
+                        what_happened=happened, orders_on=on, order_item_id=item) for item, qty, status, happened in each]
+    return tool.plan(HEADER + [list(r) for r in existing],
+                     [a_reading("flipkart orders", on, lines, knows=reading.WHAT_ORDERS_KNOWS)])
+
+
+def _by_name(made):
+    return {r[AT["id"]]: r for r in list(made.append) + [r for _, r in made.update]}
+
+
+_two = [("OI:200", 1, "APPROVED", None), ("OI:100", 1, "APPROVED", None)]
+_first = _items("2026-11-02", *_two)
+_rows = _by_name(_first)
+check("two items of one order and SKU are two rows: the LOWEST item keeps today's name, the other adds its item id",
+      sorted(_rows) == [_BASE, _B2] and _rows[_BASE][AT["orderItemId"]] == "OI:100" and _rows[_B2][AT["orderItemId"]] == "OI:200")
+check("and each row is one piece, never two on one", [str(_rows[n][AT["qty"]]) for n in (_BASE, _B2)] == ["1", "1"])
+check("a shorter item number is the lower one, whatever it looks like as text",
+      _by_name(_items("2026-11-02", ("OI:1000", 1, "APPROVED", None), ("OI:999", 1, "APPROVED", None)))[_BASE][AT["orderItemId"]] == "OI:999")
+_again = _items("2026-11-02", *_two, existing=_first.append)
+check("the same file read twice changes nothing and adds nothing", not _again.append and not _again.update)
+_third = _items("2026-11-03", *_two, ("OI:300", 1, "APPROVED", None), existing=_first.append)
+check("a third item is a third row and the first two keep their names",
+      [r[AT["id"]] for r in _third.append] == [_B3])
+_gone = _items("2026-11-04", ("OI:200", 0, "CANCELLED", orders.CANCELLED), existing=_first.append)
+check("an item cancelled after it shipped changes its own row only, and a file holding only that item does not move it",
+      not _gone.append and [r[AT["id"]] for _, r in _gone.update] == [_B2] and _gone.update[0][1][AT["whatHappened"]] == orders.CANCELLED)
+
+_late = _items("2026-11-02", ("OI:200", 1, "APPROVED", None))
+_early = _items("2026-11-03", *_two, existing=_late.append)
+check("a row that already holds the HIGHER item keeps it, and the lower one arriving later takes its own name",
+      [r[AT["id"]] for r in _early.append] == [_BASE + "::OI:100"]
+      and all(r[AT["orderItemId"]] == "OI:200" for _, r in _early.update))
+
+_old = list(sales.the_row_for(sales.Sale(platform="flipkart", order_id="OD9", sku="S", on="2026-11-01", qty=0, status="CANCELLED",
+                                         what_happened=orders.CANCELLED, orders_on="2026-11-02")))
+_same_day = _items("2026-11-02", *_two, existing=[_old])
+check("A ROW WRITTEN BEFORE THE ITEM WAS NAMED is not touched by a file that is not newer, gets no second row beside it, and that is said",
+      not _same_day.append and not _same_day.update and [o.name for o in _same_day.left_alone] == [_BASE, _B2])
+_older = _items("2026-11-01", *_two, existing=[_old])
+check("nor by an older file", not _older.append and not _older.update)
+# The old row is showing the SHIPPED item. Two files of its own day (the same days fetched again by hand) must not end with that one piece on two rows.
+_sheet = [list(sales.the_row_for(sales.Sale(platform="flipkart", order_id="OD9", sku="S", on="2026-11-01", qty=1, status="DELIVERED",
+                                            what_happened=orders.DELIVERED, orders_on="2026-11-02")))]
+for _ in range(2):
+    _made = _items("2026-11-02", ("OI:100", 0, "CANCELLED", orders.CANCELLED), ("OI:200", 1, "DELIVERED", orders.DELIVERED), existing=_sheet)
+    for _at, _row in _made.update:
+        _sheet[_at - 2] = list(_row)
+    _sheet += [list(r) for r in _made.append]
+check("two files of the old row's own day leave ONE row, still showing the shipped piece and still naming no item",
+      len(_sheet) == 1 and _sheet[0][AT["status"]] == "DELIVERED" and _sheet[0][AT["orderItemId"]] == "")
+_typed = list(_old)
+_typed[AT["ordersOn"]] = "02/11/2026"
+_over = _items("2026-11-05", *_two, existing=[_typed])
+check("an old row whose date cell somebody typed over is not touched or doubled, and is named for them to put back",
+      not _over.append and not _over.update and all(o.the_row_cannot_be_read for o in _over.left_alone) and len(_over.left_alone) == 2)
+_back = list(sales.the_row_for(sales.Sale(platform="flipkart", order_id="OD9", sku="S", on="2026-11-01", qty=1, status="RETURNED",
+                                          what_happened=orders.CAME_BACK, orders_on="2026-11-02")))
+_moved = _by_name(_items("2026-11-05", ("OI:100", 1, "DELIVERED", orders.DELIVERED), ("OI:200", 1, "RETURNED", orders.CAME_BACK), existing=[_back]))
+check("an old row showing the OTHER item's 'Came back' says the delivered item's own word once that item takes it, and the return stands on its own row",
+      _moved[_BASE][AT["whatHappened"]] == orders.DELIVERED and _moved[_B2][AT["whatHappened"]] == orders.CAME_BACK)
+_unsaid = _by_name(_items("2026-11-05", ("OI:100", 1, "APPROVED", None), ("OI:200", 1, "RETURNED", orders.CAME_BACK), existing=[_back]))
+check("and says nothing where the item taking it has no word yet", _unsaid[_BASE][AT["whatHappened"]] == "")
+_kept = _by_name(_items("2026-11-05", ("OI:100", 1, "DELIVERED", orders.DELIVERED), existing=[_back]))
+check("a 'Came back' no other item of the file owns stays on the row, as before",
+      _kept[_BASE][AT["whatHappened"]] == orders.CAME_BACK and _kept[_BASE][AT["orderItemId"]] == "OI:100")
+_scrawl = list(_old)
+_scrawl[AT["orderItemId"]] = "checked"
+_wrote = _items("2026-11-05", *_two, existing=[_scrawl])
+check("a row whose item number cell somebody typed over is not doubled, and is named for them to put right",
+      not _wrote.append and not _wrote.update and len(_wrote.left_alone) == 2
+      and all(o.the_row_cannot_be_read and "order item number" in str(o) for o in _wrote.left_alone))
+_undated = list(_old)
+_undated[AT["ordersOn"]] = ""
+check("a row no orders file has dated yet is taken by the lowest item at once",
+      _by_name(_items("2026-11-02", *_two, existing=[_undated]))[_BASE][AT["orderItemId"]] == "OI:100")
+_newer = _items("2026-11-05", *_two, existing=[_old])
+check("a newer file makes the second row and puts the lowest item on the old one, which keeps its name",
+      [r[AT["id"]] for r in _newer.append] == [_B2] and _newer.update[0][1][AT["id"]] == _BASE
+      and _newer.update[0][1][AT["orderItemId"]] == "OI:100")
+check("and the other item's 'Cancelled' does not stay on the row the shipped item took",
+      _newer.update[0][1][AT["whatHappened"]] == "" and str(_newer.update[0][1][AT["qty"]]) == "1")
+_named = list(_old)
+_named[AT["orderItemId"]] = "OI:100"
+check("a 'Cancelled' on a row that ALREADY names its item is not blanked by a later file that says nothing new",
+      all(r[AT["whatHappened"]] == orders.CANCELLED
+          for _, r in _items("2026-11-05", ("OI:100", 0, "APPROVED", None), existing=[_named]).update))
+
+_claim = tool.plan(as_sheet(_first.append), [tool.Reading(
+    report="flipkart claims", on="2026-11-06", knows=("platform", "orderId", "sku", "claimsOn", "claimRecovered"),
+    sales=(sales.Sale(platform="flipkart", order_id="OD9", sku="", claim_recovered="50", claims_on="2026-11-06"),), only_existing=True)])
+check("a claim with no SKU still goes on the first item's row when the order has one SKU with two items",
+      [r[AT["id"]] for _, r in _claim.update] == [_BASE] and not _claim.unmatched)
+
+_doubled = _items("2026-11-05", *_two, existing=[_old, _old])
+check("a name the sheet holds twice is still untouched, and no further-item row is made beside it",
+      not _doubled.append and not _doubled.update)
+
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
-WITH_HIS_FILES = 115 + 2 + 2 + 3 + 1 + 7 + 2 + 8 + 4 + 2 + 2 + 8 + 3
+WITH_HIS_FILES = 115 + 2 + 2 + 3 + 1 + 7 + 2 + 8 + 4 + 2 + 2 + 8 + 3 + 21
 EXPECTED = WITH_HIS_FILES - (9 if not_run else 0)
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
