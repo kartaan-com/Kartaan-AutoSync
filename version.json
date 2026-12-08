@@ -1,5 +1,5 @@
 {
-  "version": "0.1.49",
+  "version": "0.1.50",
   "url": "https://github.com/kartaan-com/Kartaan-AutoSync/releases/latest/download/kartaan-autosync-extension.zip",
-  "notes": "Flipkart orders: every item of an order now gets its own line, and the last 30 days are asked again each night so late replacements can be picked up."
+  "notes": "AutoSync now keeps up to 180 days of how each listing is doing (it kept 60); the longer history builds up from today."
 }
