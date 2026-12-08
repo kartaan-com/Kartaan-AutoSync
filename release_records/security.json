@@ -1,13 +1,14 @@
 {
  "record": "security",
- "commit": "9fd47d2",
- "commit_note": "The code is 191564c; 9fd47d2 adds only release_records/asks.json.",
- "run_at": "8 Dec 2026, about 19:50 (AS-R762-b run 1).",
- "tool": "The security part of the same independent Opus 5.5 review (read-only).",
- "invoked_as": "Agent (general-purpose, model opus), asked to read the diff against the SEC1 checklist.",
- "ran_by": "A sub-agent that wrote none of the code.",
- "scope": "v0.1.51 to 191564c. SEC1 items checked: 01, 02, 05, 06, 07, 25, 29, 30, 31, 32, 33, 42, 47, 48, 49, 51. No library is added, so there is nothing to audit.",
+ "commit": "024f545",
+ "commit_note": "The code is 48b4646; 024f545 adds only release_records/asks.json.",
+ "run_at": "8 Dec 2026 (CC1-5 run 1, and again about 21:05 in run 2).",
+ "tool": "The security part of the same independent Opus 5.5 reviews (read-only).",
+ "invoked_as": "Agent (general-purpose, model opus), asked to follow the run pass through the workflow, logs and addresses.",
+ "ran_by": "Sub-agents that wrote none of the code.",
+ "scope": "v0.1.52 to 48b4646. SEC1 items re-checked in run 1: 07, 27, 29, 33, 42. No library is added, so there is nothing to audit. The SEC2 AutoSync rows stay for the AutoSync security round (D1123).",
  "found": [
-  "No security finding: secret scan clean, no new address, permission, collection or personal data. Order and claim ids and rupees go into the claims collection that already holds them; database rules unchanged."
+  "No security finding. The run pass is handed to the fetching step and the new last step only, goes only in form bodies, never in an address, is stripped from any printed refusal; errors print the exception type alone.",
+  "Messages carry counts and report names only; no new secret, permission, page or library."
  ]
 }

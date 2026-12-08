@@ -1,14 +1,16 @@
 {
  "record": "proving",
- "commit": "9fd47d2",
- "commit_note": "Kartaan Control ruled (8 Dec) that these by-hand faults are the proving record (R206): GitHub cannot run the checks that read the private ERP. The code is 191564c; 9fd47d2 adds only release_records/asks.json.",
- "run_at": "8 Dec 2026 (AS-R762-b run 1).",
- "tool": "By hand on the Dell, in a copy: one changed line or condition taken out, the covering checks file run, then restored.",
- "invoked_as": "python claims_checks.py, record_reports_checks.py or reading_checks.py, with each change taken out in turn.",
- "ran_by": "AS-R762-b run 1 (Sonnet 5.5, worker for Kartaan Control).",
- "scope": "The changed program lines between v0.1.51 and 191564c (comments and the two version lines not counted).",
+ "commit": "024f545",
+ "commit_note": "The program lines tried are those of 48b4646; 024f545 adds only release_records/asks.json. No GitHub proving run: AutoSync's proving is by hand (R206, Control's ruling).",
+ "run_at": "8 Dec 2026, about 20:55-21:10 (CC1-5 run 2).",
+ "tool": "By hand on the Dell, in a copy: one changed line or statement taken out at a time, the covering checks file run, then restored.",
+ "invoked_as": "faults.py <copy> autosync/run_notices.py autosync/nightly.py autosync/start.py .github/workflows/autosync.yml (run_notices_checks.py or nightly_checks.py for each).",
+ "ran_by": "CC1-5 run 2 (Sonnet 5.5, worker for Kartaan Control).",
+ "scope": "Every changed program line between v0.1.52 and the commit (comments and the two version lines not counted): 136 faults, 136 caught, 0 survived. A line that is only part of a statement was tried with its whole statement.",
  "found": [
-  "42 faults, 42 caught, 0 survived, over claims.py, record_reports.py and reading.py."
+  "First pass: 137 faults, 14 survived: no complaint with no RUNNER_TEMP, report-name underscores, silence for a taken message, the no-pass line at start and at end, the file run as the workflow runs it, start.py's import, the step's env line. A check was added for each.",
+  "One needless line the proving exposed (sys.exit(0) in run_notices.py) was removed.",
+  "Second pass on the final code: 136 of 136 caught."
  ],
  "survivors": []
 }

@@ -1,15 +1,16 @@
 {
  "record": "review",
- "commit": "9fd47d2",
- "commit_note": "The code is 191564c; 9fd47d2 adds only release_records/asks.json.",
- "run_at": "8 Dec 2026, about 19:50 (AS-R762-b run 1).",
- "tool": "One fresh independent Opus 5.5 sub-agent, read-only; one finding fixed and re-read.",
- "invoked_as": "Agent (general-purpose, model opus), asked for correctness of the claim records from both Flipkart sheets, the checks, his rulings and security.",
- "ran_by": "A sub-agent that wrote none of the code. DeepSeek wrote the code (3 calls), applied by AS-R762-b run 1.",
- "scope": "v0.1.51 to 191564c: autosync claims.py, reading.py, record_reports.py and their checks; the two version lines; SOLVED_PROBLEMS.md; the prover copy (879c5f5).",
+ "commit": "024f545",
+ "commit_note": "The code is 48b4646 (the reviewed staged change, moved onto 'Announce 0.1.52', which touches version.json only); 024f545 adds only release_records/asks.json.",
+ "run_at": "8 Dec 2026 (CC1-5 run 1 about 13:00-14:00; run 2 about 21:05).",
+ "tool": "Fresh independent Opus 5.5 sub-agents, read-only: two on the change as first built, a third on it re-applied on 0.1.52.",
+ "invoked_as": "Agent (general-purpose, model opus): correctness, whether each new check can fail, network reach from the checks, overlap with 0.1.52, dead code, secret handling.",
+ "ran_by": "Sub-agents that wrote none of the code. DeepSeek wrote autosync/run_notices.py; CC1-5 runs 1 and 2 (Sonnet 5.5) wrote the wiring, workflow step and checks.",
+ "scope": "v0.1.52 to 48b4646: autosync run_notices, nightly, start and their checks; the autosync workflow; extension bridge.js and manifest.json (0.1.53); tools/work.json.",
  "found": [
-  "LOW, fixed and re-read clean: a claim on both sheets lost its raise date or its reason.",
-  "Not a finding: the seller sheet's Not Approved Reason is not kept; an approved amount of 0 is recorded as 0.",
-  "No HIGH or MEDIUM. Fit to release."
+  "Run 1 first read: 3 medium and low findings, all fixed; its second read passed.",
+  "Run 2 read: PASS, no high or medium finding; nothing 0.1.52 brought touches the same lines.",
+  "LOW, left: the subprocess check stays off the network only because the code honours an empty pass; the in-process check would go red first.",
+  "LOW, left: the checks' temporary folder is not deleted; it holds counts and report ids only."
  ]
 }
