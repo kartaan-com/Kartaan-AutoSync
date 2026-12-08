@@ -46,8 +46,8 @@ class WhatClaimsSaid:
 CLAIM_FIELDS = ("platform", "report", "claimKey", "orderId", "status", "raisedOn", "issue", "recovered", "recoveredWas", "reopenBy", "decidedOn", "fileDay",
                 "digest")
 KIND = shared.RecordKind(firestore.CLAIMS, CLAIM_FIELDS, "claim", days=("raisedOn", "reopenBy", "decidedOn", "fileDay"))
-# A claim in one of these states has been decided by the platform (Meesho Approved/Rejected, Amazon Granted/Denied); `decidedOn` keeps the first day seen so.
-DECIDED = ("approved", "rejected", "granted", "denied")
+# A claim in one of these states has been decided by the platform (Meesho Approved/Rejected, Amazon Granted/Denied, Flipkart Not Approved); `decidedOn` keeps the first day seen so.
+DECIDED = ("approved", "rejected", "granted", "denied", "not approved")
 
 
 def the_amount_paid(message: str, status: str) -> str:
@@ -122,21 +122,16 @@ def flipkart_sheet_names(names) -> Tuple[Optional[str], Optional[str]]:
     return seller, auto
 
 
-def read_flipkart_claims(seller: Optional[Table], auto: Optional[Table], file_day: str) -> WhatClaimsSaid:
-    """One Flipkart claims workbook's claims, one per order, from its two claim sheets (either may be missing; a header with no rows is fine).
-
-    **PAY IS PLUS AND RECOVER IS MINUS (auto sheet only)**; a seller-sheet claim has no Pay/Recovery column, and its Approved Amount is
-    money paid. **Only an `Approved` claim carries rupees** (a Not Approved or In Processing claim's amount is never counted). **ORDER ITEM `NA`
-    IS STOCK FLIPKART HOLDS, with no order to put the claim on: it is kept aside and said, never dropped silently.** A claim id named twice
-    is one claim, the newer line standing. **ONE ORDER WITH SEVERAL CLAIMS:** the newest claim's id and status stand, and the rupees are the
-    net of every approved claim (paid minus recovered). Whether an order has one ledger row to put it on is the ledger's question, not this one's.
-    """
+def _flipkart_claim_rows(
+    seller: Optional[Table], auto: Optional[Table]
+) -> Tuple[Dict[str, Tuple[Tuple[str, int], str, str, Optional[Decimal], object]], List[str], int]:
+    """The kept row of every Flipkart claim, by claim id; also rows refused and rows walked."""
     if seller is not None:
         shared.require_columns(seller, FLIPKART_SELLER_COLUMNS, "Flipkart's seller claims sheet")
     if auto is not None:
         shared.require_columns(auto, FLIPKART_AUTO_COLUMNS, "Flipkart's auto-approved claims sheet")
-    # claim id -> (newest-first key, order, status, signed rupees or None)
-    found: Dict[str, Tuple[Tuple[str, int], str, str, Optional[Decimal]]] = {}
+    # claim id -> (newest-first key, order, status, signed rupees or None, row)
+    found: Dict[str, Tuple[Tuple[str, int], str, str, Optional[Decimal], object]] = {}
     not_read: List[str] = []
     count = 0
     for label, rows, when_column in (("seller claims", seller, "Updated at"), ("auto-approved claims", auto, "Claim Processing Date")):
@@ -179,9 +174,22 @@ def read_flipkart_claims(seller: Optional[Table], auto: Optional[Table], file_da
             key = (row[when_column].strip(), row.line)
             held = found.get(claim)
             if held is None or key >= held[0]:
-                found[claim] = (key, order, status, money)
+                found[claim] = (key, order, status, money, row)
+    return found, not_read, count
+
+
+def read_flipkart_claims(seller: Optional[Table], auto: Optional[Table], file_day: str) -> WhatClaimsSaid:
+    """One Flipkart claims workbook's claims, one per order, from its two claim sheets (either may be missing; a header with no rows is fine).
+
+    **PAY IS PLUS AND RECOVER IS MINUS (auto sheet only)**; a seller-sheet claim has no Pay/Recovery column, and its Approved Amount is
+    money paid. **Only an `Approved` claim carries rupees** (a Not Approved or In Processing claim's amount is never counted). **ORDER ITEM `NA`
+    IS STOCK FLIPKART HOLDS, with no order to put the claim on: it is kept aside and said, never dropped silently.** A claim id named twice
+    is one claim, the newer line standing. **ONE ORDER WITH SEVERAL CLAIMS:** the newest claim's id and status stand, and the rupees are the
+    net of every approved claim (paid minus recovered). Whether an order has one ledger row to put it on is the ledger's question, not this one's.
+    """
+    found, not_read, count = _flipkart_claim_rows(seller, auto)
     by_order: Dict[str, List[Tuple[str, Tuple[str, int], str, Optional[Decimal]]]] = {}
-    for claim, (key, order, status, money) in found.items():
+    for claim, (key, order, status, money, _) in found.items():
         by_order.setdefault(order, []).append((claim, key, status, money))
     out = []
     for order, mine in sorted(by_order.items()):
@@ -192,6 +200,40 @@ def read_flipkart_claims(seller: Optional[Table], auto: Optional[Table], file_da
             claim_recovered=str(sum(paid, Decimal(0))) if paid else None, claims_on=file_day,
         ))
     return WhatClaimsSaid(tuple(out), tuple(not_read), count)
+
+
+def read_flipkart_claim_records(report_id: str, platform: str, rows: Optional[Table], file_day: str, context=None):
+    """`(records, rows refused)`: one record per Flipkart claim, by record name `<platform>__<claim id>`."""
+    found, not_read, _ = _flipkart_claim_rows(rows, context)
+    seller_rows, _, _ = _flipkart_claim_rows(rows, None)
+    auto_rows, _, _ = _flipkart_claim_rows(None, context)
+    records: Dict[str, Dict[str, object]] = {}
+    for claim, (_, order, status, money, _) in found.items():
+        if not shared.a_safe_name(claim):
+            not_read.append(f"claim {claim!r} cannot name a record, so it is not recorded")
+            continue
+        record: Dict[str, object] = {
+            "platform": platform, "report": report_id, "claimKey": claim, "orderId": order, "fileDay": file_day,
+        }
+        if status:
+            record["status"] = status
+        seller_row = seller_rows[claim][4] if claim in seller_rows else None
+        auto_row = auto_rows[claim][4] if claim in auto_rows else None
+        if seller_row is not None and "Created At" in rows.columns:
+            raised = returns.a_day(seller_row["Created At"])
+            if raised:
+                record["raisedOn"] = raised
+        if auto_row is not None and "Auto-Claim Reason" in context.columns:
+            issue = auto_row["Auto-Claim Reason"].strip()
+            if issue:
+                record["issue"] = issue
+        if money is not None:
+            record["recovered"] = str(money)
+        if status.lower() in DECIDED:
+            record["decidedOn"] = file_day
+        record["digest"] = shared.the_digest(record)
+        records[f"{platform}__{claim}"] = record
+    return records, tuple(not_read)
 
 
 def _reopen_by(rows: Table, row, claim: str, column: str, not_read: List[str]) -> Tuple[bool, Optional[str]]:
@@ -303,12 +345,22 @@ def merge(record: Dict[str, object], held) -> Dict[str, object]:
     """The record with the rupees already held for this claim kept (`held` is the record in the database, or nothing)."""
     held = held or {}
     kept = record
+    changed = False
     decided = held.get("decidedOn")
     if not decided and str(held.get("status") or "").strip().lower() in DECIDED and held.get("fileDay"):
         decided = held.get("fileDay")
     if decided and kept.get("decidedOn") != decided:
         kept = dict(kept)
         kept["decidedOn"] = decided
+        changed = True
+    for field in ("raisedOn", "issue"):
+        value = held.get(field)
+        if value and not kept.get(field):
+            if kept is record:
+                kept = dict(kept)
+            kept[field] = value
+            changed = True
+    if changed:
         kept["digest"] = shared.the_digest(kept)
     return keeping_what_was_paid(kept, str(held.get("recovered") or ""), str(held.get("recoveredWas") or ""))
 

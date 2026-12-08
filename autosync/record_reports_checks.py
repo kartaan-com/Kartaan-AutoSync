@@ -7,7 +7,9 @@ report (its columns, its parsing, what its merge keeps) is checked in that repor
 Run: python autosync/record_reports_checks.py
 """
 
+import io
 import sys
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -49,10 +51,28 @@ def caught(work):
     return None
 
 
+def a_claims_workbook():
+    """Flipkart's claims come as a spreadsheet: one seller claim, every cell made up."""
+    rows = (("Claim ID", "Order Id", "Order Item ID", "Updated at", "Claim Status", "Approved Amount"), ("C1", "OD1", "1", "2026-10-02", "In Processing", "0"))
+    cells = "".join(
+        f'<row r="{n}">' + "".join(f'<c r="{chr(65 + c)}{n}" t="inlineStr"><is><t>{v}</t></is></c>' for c, v in enumerate(row)) + "</row>"
+        for n, row in enumerate(rows, start=1))
+    main = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as z:
+        z.writestr("xl/workbook.xml", f'<workbook {main} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+                                      '<sheets><sheet name="Seller Claims" sheetId="1" r:id="rId1"/></sheets></workbook>')
+        z.writestr("xl/_rels/workbook.xml.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" '
+                   'Target="worksheets/sheet1.xml" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet"/></Relationships>')
+        z.writestr("xl/worksheets/sheet1.xml", f"<worksheet {main}><sheetData>{cells}</sheetData></worksheet>")
+    return out.getvalue()
+
+
 # One small real-shaped file for each report in the table: (file name, body).
 CLAIM_HEAD = ('"S No","Product Name","SKU","Variation","Qty","Meesho PID","Order Number","Suborder Number","Ticket ID","Ticket Status","Created Date",'
               '"Issue","Last Update","Reopen Validity","CPP Flag"')
 SAMPLES = {
+    "fk_claims": ("flipkart_fk_claims_2026-10-02.xlsx", a_claims_workbook()),
     "me_claims": ("meesho_me_claims_2026-10-14.csv",
                   CLAIM_HEAD + '\n"1","","","","","","11","11_1","T1","Open","2026-09-22T19:59:37","wrong return","escalated","null",""\n'),
     "me_product_performance": (
@@ -177,14 +197,14 @@ def a_night(report_id, sinks_given):
     name, body = SAMPLES[report_id]
     return answered(lambda: reading.read_what_is_new(
         already_read=(), what_is_in_the_folder=lambda r: [whats_new.InTheFolder(which="f1", name=name, size=900)] if r == report_id else [],
-        bring_it_back=lambda w: body.encode("utf-8"), record_the_sales=lambda readings: None, record_records=sinks_given))
+        bring_it_back=lambda w: body if isinstance(body, bytes) else body.encode("utf-8"), record_the_sales=lambda readings: None, record_records=sinks_given))
 
 
 for report_id in TABLE:
     handed = []
     night = a_night(report_id, {report_id: lambda rid, day, made, handed=handed: handed.append((rid, day, sorted(made))) or len(made)})
     check(f"{report_id}: THE NIGHT READS ITS FILE, hands its records to its sink under the file's day, counts them, and the file is read",
-          night is not None and night.read_tonight == ("f1",) and night.wrote(report_id) == (2 if report_id == "me_quality" else 1) and len(handed) == 1 and handed[0][1] == SAMPLES[report_id][0][-14:-4])
+          night is not None and night.read_tonight == ("f1",) and night.wrote(report_id) == (2 if report_id == "me_quality" else 1) and len(handed) == 1 and handed[0][1] == SAMPLES[report_id][0].rsplit(".", 1)[0][-10:])
     nowhere = a_night(report_id, None)
     check(f"{report_id}: with nowhere to write its records the file is left unread, not lost",
           nowhere is not None and nowhere.read_tonight == () and nowhere.waiting(report_id) == 1 and "left unread" in nowhere.says())

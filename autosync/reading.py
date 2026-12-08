@@ -196,7 +196,7 @@ WHAT_CAN_BE_READ: Tuple[HowToRead, ...] = (
         kind="payments",
     ),
     # **FLIPKART'S CLAIMS (v0.1.21 job 3):** a workbook of two claim sheets, found by name in `claims.flipkart_sheet_names` rather than by
-    # `which_sheet`. Noted on an order's one ledger row only; no record per claim is written (that is Meesho's, D459).
+    # `which_sheet`. Noted on an order's one ledger row, and one record per claim is written too (D459).
     HowToRead("fk_claims", WHAT_CLAIMS_KNOW, kind="claims"),
 )
 
@@ -236,7 +236,7 @@ WHAT_RETURNS_CAN_BE_READ: Tuple[HowToRead, ...] = tuple(
 # **THE REPORTS WRITTEN AS RECORDS OF THEIR OWN (A87, D459, D473, D482):** product performance, listing quality and the shop's own figures are read by the one
 # branch below from the one table in `record_reports.py`. (Claims are read into the ledger too, so they are in `WHAT_CAN_BE_READ`.)
 WHAT_RECORDS_CAN_BE_READ: Tuple[HowToRead, ...] = tuple(
-    HowToRead(report_id, (), kind="records") for report_id in record_reports.RECORD_REPORTS if report_id != "me_claims"
+    HowToRead(report_id, (), kind="records") for report_id in record_reports.RECORD_REPORTS if report_id not in ("me_claims", "fk_claims")
 )
 
 WHAT_ADS_CAN_BE_READ: Tuple[HowToRead, ...] = tuple(
@@ -495,12 +495,12 @@ _NO_DAY = "has no day in its name"
 # AS3: marks a refusal that is the database's used-up daily allowance (429), kept apart from the text of any message.
 _ALLOWANCE_MARK = "[allowance] "
 # The kinds of file whose reading writes to the seller's database (the sales and payments go to Sheets and are never stopped by its allowance).
-_NEEDS_THE_DATABASE = frozenset({"listings", "notes", "returns", "ads", "records", "views"})
+_NEEDS_THE_DATABASE = frozenset({"claims", "listings", "notes", "returns", "ads", "records", "views"})
 
 
 def _needs_the_database(how) -> bool:
-    """Whether reading this kind of file writes to the seller's database (claims only when their report keeps records)."""
-    return how.kind in _NEEDS_THE_DATABASE or (how.kind == "claims" and how.report_id in record_reports.RECORD_REPORTS)
+    """Whether reading this kind of file writes to the seller's database."""
+    return how.kind in _NEEDS_THE_DATABASE
 
 
 # A row's label is "line N" or "line N (who)", then ": " and the reason.
@@ -893,10 +893,18 @@ def write_the_records(
     """
     report = record_reports.RECORD_REPORTS[how.report_id]
     titles = _the_titles_of_the_catalog(listed, bring_it_back) if report.wants_the_catalog_titles else None
-    rows = _rows_in(how, body, one.name or one.which)
-    made, not_read = report.read(how.report_id, the_report(how.report_id).platform, rows, day, titles)
+    platform = the_report(how.report_id).platform
+    if how.kind == "claims" and platform == "flipkart":
+        rows, sheets = _the_flipkart_claim_sheets(body, one.name or one.which)
+        auto = sheets.get("auto")
+        made, not_read = report.read(how.report_id, platform, rows, day, auto)
+        tables = (rows, auto)
+    else:
+        rows = _rows_in(how, body, one.name or one.which)
+        made, not_read = report.read(how.report_id, platform, rows, day, titles)
+        tables = (rows,)
     # **A TORN ROW (the wrong width) IS A ROW NOT READ, said by its line**, never dropped by the table and lost from a file marked read in full (the Opus review of the AJ2 join).
-    not_read = [*not_read, *(str(torn) for torn in getattr(rows, "refused", ()))]
+    not_read = [*not_read, *(str(torn) for each in tables for torn in getattr(each, "refused", ()))]
     if strict and not made and not_read:
         raise table.CannotRead(f"no row of {one.name or one.which} could be read; the first was {not_read[0]}")
     return made, not_read, sink(how.report_id, day, made)
@@ -1358,7 +1366,7 @@ def read_what_is_new(
                 reading, refused_rows = a_reading(how, one, body)
             if correcting and how.kind == "orders":
                 reading = replace(reading, corrects=True)
-            if how.kind == "claims" and how.report_id in record_reports.RECORD_REPORTS:
+            if how.kind == "claims":
                 # Every claim in its own record first (the day is proved by `a_reading` above); the ledger's note on an order's row follows.
                 _, claims_refused, wrote = write_the_records(how, one, body, reading.on, record_records[how.report_id], listed, bring_it_back, strict=False)
                 # **EACH REFUSED ROW COUNTED ONCE (R20 review):** every row the ledger note refuses (no order, no claim id) the record refuses

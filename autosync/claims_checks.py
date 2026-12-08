@@ -6,6 +6,7 @@ shapes that file really has.
 Run: python autosync/claims_checks.py
 """
 
+import dataclasses
 import sys
 from pathlib import Path
 
@@ -473,7 +474,7 @@ _fk_night = answered(lambda: reading.read_what_is_new(
     what_is_in_the_folder=lambda r: {"fk_claims": [whats_new.InTheFolder(which="f9", name="flipkart_fk_claims_2026-05-27.xlsx", size=900)]}.get(r, []),
     bring_it_back=lambda w: _book if w == "f9" else b"x",
     record_the_sales=lambda readings: _fk_seen.extend(readings),
-    record_records={"me_claims": lambda report_id, day, made: len(made)}))
+    record_records={"fk_claims": lambda report_id, day, made: len(made)}))
 _fk_reading = [r for r in _fk_seen if r.report == "fk_claims"]
 check("A NIGHT READS A FLIPKART CLAIMS WORKBOOK: one reading, only on rows that exist, five claims, nothing refused, the file written down as read",
       _fk_night is not None and len(_fk_reading) == 1 and _fk_reading[0].only_existing is True and len(_fk_reading[0].sales) == 5
@@ -483,10 +484,130 @@ _fk_wrong = answered(lambda: reading.read_what_is_new(
     what_is_in_the_folder=lambda r: {"fk_claims": [whats_new.InTheFolder(which="f8", name="flipkart_fk_claims_2026-05-28.xlsx", size=900)]}.get(r, []),
     bring_it_back=lambda w: b"<html><body>Sign in</body></html>",
     record_the_sales=lambda readings: None,
-    record_records={"me_claims": lambda report_id, day, made: len(made)}))
+    record_records={"fk_claims": lambda report_id, day, made: len(made)}))
 check("a Flipkart claims download that is a web page, not a workbook, is said by the file's NAME, never Drive's id for it (AP11, from the proving run)",
       _fk_wrong is not None and _fk_wrong.files_read == ()
       and any(": flipkart_fk_claims_2026-05-28.xlsx is " in w for w in _fk_wrong.could_not_read))
+
+# ---------------------------------------------------------------- EVERY FLIPKART CLAIM IS A RECORD TOO (AS-R762-b, plan C-5)
+
+
+def fk_records(body, day="2026-05-27"):
+    names = claims.flipkart_sheet_names(sheet.sheets_in(body))
+    seller = sheet.read(body, sheet=names[0]) if names[0] else None
+    auto = sheet.read(body, sheet=names[1]) if names[1] else None
+    return claims.read_flipkart_claim_records("fk_claims", "flipkart", seller, day, auto)
+
+
+_rec, _rec_no = answered(lambda: fk_records(_book)) or ({}, ())
+_c1, _c2, _c3, _a1, _a2 = (_rec.get(f"flipkart__{one}", {}) for one in ("C1", "C2", "C3", "A1", "A2"))
+check("every claim on both sheets is a record of its own, named by its claim id, with its order and the day of the file",
+      set(_rec) == {"flipkart__C1", "flipkart__C2", "flipkart__C3", "flipkart__A1", "flipkart__A2"} and _rec_no == ()
+      and _c1.get("platform") == "flipkart" and _c1.get("report") == "fk_claims" and _c1.get("claimKey") == "C1" and _c1.get("orderId") == "OD111"
+      and _c1.get("fileDay") == "2026-05-27" and _c1.get("status") == "Approved" and _c3.get("status") == "In Processing"
+      and all(set(one) <= set(claims.CLAIM_FIELDS) and one.get("digest") == records.the_digest(one) for one in _rec.values()))
+check("A SELLER CLAIM IS DATED THE DAY IT WAS RAISED; AN AUTO-APPROVED ONE HAS NO RAISE DATE AND NONE IS GUESSED",
+      _c1.get("raisedOn") == "2026-04-20" and "raisedOn" not in _a1 and "raisedOn" not in _a2)
+check("an auto-approved claim says why it was made; a seller claim has no issue of its own",
+      _a1.get("issue") == "Shipment Lost" and "issue" not in _c1 and "issue" not in _c2)
+check("the rupees: paid is plus, recovered is minus, and a claim not approved has none",
+      _c1.get("recovered") == "111.15" and _a1.get("recovered") == "65.01" and _a2.get("recovered") == "-20.5"
+      and "recovered" not in _c2 and "recovered" not in _c3)
+check("FLIPKART'S 'Not Approved' IS A DECISION (so is Approved); a claim still in processing has no decided day",
+      _c1.get("decidedOn") == "2026-05-27" and _c2.get("decidedOn") == "2026-05-27" and _a1.get("decidedOn") == "2026-05-27" and "decidedOn" not in _c3)
+check("and a rejection held from before takes its first day, not tonight's",
+      claims.merge(dict(_c2), {"status": "Not Approved", "fileDay": "2026-05-01"}).get("decidedOn") == "2026-05-01")
+_later, _ = answered(lambda: fk_records(_book, "2026-05-28")) or ({}, ())
+check("the same claim in the next day's file has the held record's fingerprint, so nothing is written twice",
+      bool(_c1) and all(claims.merge(dict(_later.get(name, {})), held).get("digest") == held["digest"] for name, held in _rec.items()))
+_bare = an_xlsx({"Seller Claims": [[c for c in FK_SELLER_HEAD if c != "Created At"], ["1", "B1", "IN", "OD1", "1", "2026-05-02 10:00:00.0", "", "", ""]],
+                 "Auto-Approved Claims": [[c for c in FK_AUTO_HEAD if c != "Auto-Claim Reason"],
+                                          ["1", "B2", "OD2", "2", "2026-05-03 11:00:00.0", "Approved", "", "PAY"]]})
+_bm, _br = answered(lambda: fk_records(_bare)) or ({}, ())
+check("sheets without 'Created At' or 'Auto-Claim Reason' are still recorded; an empty status or amount is left out, never made up",
+      set(_bm) == {"flipkart__B1", "flipkart__B2"} and _br == ()
+      and set(_bm["flipkart__B1"]) == {"platform", "report", "claimKey", "orderId", "fileDay", "digest"}
+      and "raisedOn" not in _bm["flipkart__B2"] and "issue" not in _bm["flipkart__B2"] and "recovered" not in _bm["flipkart__B2"])
+_blank_row = fk_auto("E2", "OD2", "2", "5", "PAY")
+_blank_row[1] = " "
+_em, _ = answered(lambda: fk_records(fk_book(seller=[fk_seller("E1", "OD1", "1", "In Processing", created="")], auto=[_blank_row]))) or ({}, ())
+check("a blank raise date or a blank reason is no field",
+      "flipkart__E1" in _em and "raisedOn" not in _em["flipkart__E1"] and "flipkart__E2" in _em and "issue" not in _em["flipkart__E2"])
+_um, _ur = answered(lambda: fk_records(fk_book(seller=[fk_seller("a/b", "OD1", "1", "Approved", "5"), fk_seller("", "OD2", "2", "Approved", "5"),
+                                                       fk_seller("C9", "OD3", "3", "Approved", "five"), fk_seller("C4", "OD4", "4", "Approved", "4")]))) or ({}, ())
+check("a claim id that cannot name a record is said and not recorded, and the rows the ledger refuses are refused here too",
+      set(_um) == {"flipkart__C4"} and len(_ur) == 3 and any("'a/b' cannot name a record" in w for w in _ur) and any("C9" in w for w in _ur))
+_dm, _ = answered(lambda: fk_records(fk_book(seller=[fk_seller("C1", "OD111", "111", "In Processing", updated="2026-05-02 10:00:00.0"),
+                                                     fk_seller("C1", "OD111", "111", "Approved", "50", updated="2026-05-01 10:00:00.0")]))) or ({}, ())
+check("a claim named twice in one file is one record, the newer line standing",
+      list(_dm) == ["flipkart__C1"] and _dm["flipkart__C1"].get("status") == "In Processing")
+_ao = answered(lambda: claims.read_flipkart_claim_records("fk_claims", "flipkart", None, "2026-05-27", sheet.read(_book, sheet="Auto-Approved Claims")))
+_so = answered(lambda: claims.read_flipkart_claim_records("fk_claims", "flipkart", sheet.read(_book, sheet="Seller Claims"), "2026-05-27"))
+check("either sheet alone is recorded", _ao is not None and set(_ao[0]) == {"flipkart__A1", "flipkart__A2"}
+      and _so is not None and set(_so[0]) == {"flipkart__C1", "flipkart__C2", "flipkart__C3"})
+_row = record_reports.RECORD_REPORTS.get("fk_claims")
+check("Flipkart claims are a record report of the same kind as the others, keeping what was paid; the ledger still reads the file once",
+      _row is not None and _row.kind is claims.KIND and _row.merge is claims.merge and _row.label == "Flipkart claim(s)"
+      and "fk_claims" not in [how.report_id for how in reading.WHAT_RECORDS_CAN_BE_READ])
+
+_both_auto = fk_book(seller=[fk_seller("X1", "OD1", "1", "In Processing", updated="2026-05-02 10:00:00.0", created="2026-05-01 10:00:00.0")],
+                     auto=[fk_auto("X1", "OD1", "1", "10", "PAY", day="2026-05-03 10:00:00.0")])
+_both_seller = fk_book(seller=[fk_seller("X1", "OD1", "1", "In Processing", updated="2026-05-09 10:00:00.0", created="2026-05-01 10:00:00.0")],
+                       auto=[fk_auto("X1", "OD1", "1", "10", "PAY", day="2026-05-03 10:00:00.0")])
+_xa, _ = answered(lambda: fk_records(_both_auto)) or ({}, ())
+_xs, _ = answered(lambda: fk_records(_both_seller)) or ({}, ())
+check("a claim on BOTH sheets keeps the seller sheet's raise date and the auto sheet's reason, whichever row is newer (review)",
+      all(one.get("flipkart__X1", {}).get("raisedOn") == "2026-05-01" and one.get("flipkart__X1", {}).get("issue") == "Shipment Lost" for one in (_xa, _xs))
+      and _xa["flipkart__X1"].get("status") == "Approved" and _xs["flipkart__X1"].get("status") == "In Processing")
+_held_x = _xs.get("flipkart__X1", {})  # no rupees, so only this keeping can work the fingerprint out again
+_later_x = {k: v for k, v in _held_x.items() if k not in ("raisedOn", "issue")}
+_later_x["digest"] = records.the_digest(_later_x)
+_handed_x = dict(_later_x)
+_kept_x = claims.merge(_handed_x, _held_x)
+check("a later file that no longer names the raise date or the reason keeps both, with the held fingerprint, and leaves what it was handed alone (review)",
+      bool(_held_x) and _kept_x.get("raisedOn") == "2026-05-01" and _kept_x.get("issue") == "Shipment Lost"
+      and _kept_x.get("digest") == _held_x.get("digest") and _handed_x == _later_x)
+check("and a raise date the later file does give stands over the held one (review)",
+      claims.merge(dict(_held_x, raisedOn="2026-05-04"), _held_x).get("raisedOn") == "2026-05-04")
+
+_written, _noted = {}, []
+_one = [whats_new.InTheFolder(which="f7", name="flipkart_fk_claims_2026-05-27.xlsx", size=900)]
+_with_na = fk_book(seller=[fk_seller("C1", "OD111", "111", "Approved", "10"), fk_seller("C7", "NA", "NA", "Approved", "99")],
+                   auto=[fk_auto("A1", "OD444", "444", "5", "PAY")])
+
+
+def _sink(report_id, day, made):
+    _written.update(made)
+    return len(made)
+
+
+_night = answered(lambda: reading.read_what_is_new(
+    already_read=(), what_is_in_the_folder=lambda r: {"fk_claims": _one}.get(r, []), bring_it_back=lambda w: _with_na,
+    record_the_sales=lambda readings: _noted.extend(readings), record_records={"fk_claims": _sink}))
+check("A NIGHT WRITES THE FLIPKART RECORDS AND STILL NOTES THE LEDGER, and a refused row is counted once",
+      _night is not None and set(_written) == {"flipkart__C1", "flipkart__A1"} and [s.order_id for r in _noted for s in r.sales] == ["OD111", "OD444"]
+      and _night.rows_refused == 1 and dict(_night.records_written) == {"fk_claims": 2} and _night.files_read == ("f7",))
+_noted_none = []
+_nowhere = answered(lambda: reading.read_what_is_new(
+    already_read=(), what_is_in_the_folder=lambda r: {"fk_claims": _one}.get(r, []), bring_it_back=lambda w: _with_na,
+    record_the_sales=lambda readings: _noted_none.extend(readings), record_records={}))
+check("with nowhere to write the records the file waits unread, and its ledger note waits with it",
+      _nowhere is not None and _nowhere.files_read == () and _noted_none == [] and _nowhere.records_waiting == ("fk_claims",))
+_real_sheets = reading._the_flipkart_claim_sheets
+
+
+def _torn_sheets(body, called):
+    seller, extras = _real_sheets(body, called)
+    return (dataclasses.replace(seller, refused=("line 9 is torn",)),
+            {"auto": dataclasses.replace(extras["auto"], refused=("line 8 is torn",))})
+
+
+reading._the_flipkart_claim_sheets = _torn_sheets
+_torn = answered(lambda: reading.write_the_records(
+    next(h for h in reading.WHAT_CAN_BE_READ if h.report_id == "fk_claims"), _one[0], _with_na, "2026-05-27", _sink, {}, None, strict=False))
+reading._the_flipkart_claim_sheets = _real_sheets
+check("a torn row of either sheet is a row not read",
+      _torn is not None and "line 9 is torn" in _torn[1] and "line 8 is torn" in _torn[1])
 
 # ---------------------------------------------------------------- AMAZON'S SAFE-T CLAIMS (N018, his ruling D726; own record per claim, D459)
 # **THE HEADER IS THE REAL ONE** (Seller Central > Orders > Manage claims > Manage SAFE-T claims > Download the SAFE-T Report, type "SAFE-T Claims", seen 26 Oct 2026: 20 columns,
@@ -601,7 +722,7 @@ check("a claim held open and decided in tonight's file is decided on tonight's f
 
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
-EXPECTED = 29 + 2 + 9 + 2 + 17 + 6 + 1 + 8 + 3 + 14
+EXPECTED = 29 + 2 + 9 + 2 + 17 + 6 + 1 + 8 + 3 + 14 + 16 + 3
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")

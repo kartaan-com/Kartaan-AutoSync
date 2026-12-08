@@ -41,6 +41,10 @@ RECORD_REPORTS: Dict[str, RecordReport] = {
     "az_claims": RecordReport(
         claims.KIND, claims.read_safet_records, "SAFE-T claim(s)", "SAFE-T claims", merge=claims.merge,
     ),
+    # Flipkart's claims make records too, as well as the ledger note.
+    "fk_claims": RecordReport(
+        claims.KIND, claims.read_flipkart_claim_records, "Flipkart claim(s)", "Flipkart claims", merge=claims.merge,
+    ),
     "me_product_performance": RecordReport(
         performance.KIND, performance.read_performance, "product week(s)", "product performance", wants_the_catalog_titles=True,
     ),

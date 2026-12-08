@@ -1180,9 +1180,9 @@ check("and an unknown word still reads 'not understood yet'", orders_reader.what
 
 # AS4 proving (Round B): which files a used-up database allowance stops, and that a used-up allowance alone is not our defect (D108).
 _way = lambda report_id, kind: tool.HowToRead(report_id, tool.WHAT_CLAIMS_KNOW, kind=kind)  # noqa: E731
-check("AS4: after a 429, listings and claims that keep records are stopped; claims that keep none, orders and payments are read",
+check("AS4: after a 429, listings and claims (Meesho's and Flipkart's keep records) are stopped; orders and payments are read",
       tool._needs_the_database(_way("fk_listings", "listings")) and tool._needs_the_database(_way("me_claims", "claims"))
-      and not tool._needs_the_database(_way("fk_claims", "claims")) and not tool._needs_the_database(_way("me_claims", "orders"))
+      and tool._needs_the_database(_way("fk_claims", "claims")) and not tool._needs_the_database(_way("me_claims", "orders"))
       and not tool._needs_the_database(_way("fk_payments", "payments")))
 _only_429 = answered(lambda: tool.WhatTheNightRead(the_database_refused=(tool._ALLOWANCE_MARK + "f.xls: no allowance left (429)",)))
 check("AS4: a night refused only for a used-up allowance is not red, is said as one, and never shows the marker",
