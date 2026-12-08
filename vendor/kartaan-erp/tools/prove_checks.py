@@ -113,7 +113,14 @@ COVERED_BY = {
     # Packs by product type and the sheet's money columns (EJ3, N014/D801): the checks sit in files of their own beside the old ones.
     'src/modules/packaging/packaging.js': ['src/modules/packaging/packaging.test.js', 'src/modules/packaging/pack-by-type.test.js'],
     'src/shared/definitions/packaging.js': ['src/shared/definitions/packaging.test.js', 'src/modules/packaging/pack-by-type.test.js', 'src/modules/packaging/packaging-sale.test.js'],
-    'src/modules/packaging/packaging-screen.js': ['src/modules/packaging/packaging-screen.test.js', 'src/modules/packaging/pack-by-type-screen.test.js'],
+    'src/modules/packaging/packaging-screen.js': ['src/modules/packaging/packaging-screen.test.js', 'src/modules/packaging/pack-by-type-screen.test.js', 'src/modules/failed-reads.test.js'],
+    # R762-7a (a failed read never says "nothing yet"): what each of these says when its read fails is checked in one file for all of them.
+    **{source: [source[:-3] + '.test.js', 'src/modules/failed-reads.test.js'] for source in (
+        'src/modules/people/people-section.js', 'src/modules/people/shared-with-me.js', 'src/modules/products/needs-cleaning.js',
+        'src/modules/products/products.js', 'src/modules/purchases/payees-screen.js', 'src/modules/purchases/purchase-orders-screen.js',
+        'src/modules/purchases/purchases-screen.js', 'src/modules/recipes/recipes-screen.js', 'src/modules/returns/returns-screen.js',
+        'src/modules/settlement/claims-screen.js', 'src/modules/stock/stock-screen.js', 'src/modules/tax/tax-screen.js',
+        'src/shared/components/screen.js', 'src/shared/components/table.js')},
     'src/modules/orders/orders.js': ['src/modules/orders/orders.test.js', 'src/modules/packaging/packaging-sale.test.js', 'src/modules/orders/hb1-count.test.js'],
     # Round HB1 (counting platform sales): each new piece is checked by a file of its own, named for the round.
     'src/modules/orders/orders-screen.js': ['src/modules/orders/orders-screen.test.js', 'src/modules/orders/hb1-count-screen.test.js'],
@@ -137,7 +144,7 @@ COVERED_BY = {
     'src/modules/jobwork/jobwork-panels.js': ['src/modules/jobwork/jobwork-screen.test.js', 'src/modules/jobwork/jobwork-screen-edit.test.js'],
     # Correcting a job already sent out (P17 Track E): its checks live beside the older ones, in files of their own.
     'src/modules/jobwork/jobwork.js': ['src/modules/jobwork/jobwork.test.js', 'src/modules/jobwork/jobwork-edit.test.js'],
-    'src/modules/jobwork/jobwork-screen.js': ['src/modules/jobwork/jobwork-screen.test.js', 'src/modules/jobwork/jobwork-screen-edit.test.js'],
+    'src/modules/jobwork/jobwork-screen.js': ['src/modules/jobwork/jobwork-screen.test.js', 'src/modules/jobwork/jobwork-screen-edit.test.js', 'src/modules/failed-reads.test.js'],
     'src/shared/definitions/jobwork.js': ['src/shared/definitions/jobwork.test.js', 'src/shared/definitions/jobwork-edit.test.js'],
     'src/shared/definitions/stock-ledger.js': ['src/shared/definitions/stock-ledger.test.js', 'src/shared/definitions/stock-ledger-edit.test.js'],
     # The shared ledger panel also draws the worker ledger, which job work's screen checks drive.
