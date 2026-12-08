@@ -1231,8 +1231,8 @@ def read_what_is_new(
                     how, one, bring_it_back(one.which),
                     _the_shops_listings(listed, bring_it_back) if how.report_id in listing_notes.NEEDS_THE_SHOP_LISTINGS else None,
                 )
-                # **COMPLETE ONLY WHEN EVERY ROW WAS READ (D633):** only then may a listing it no longer names have its note taken back.
-                wrote, skipped, taken_back = record_notes(how.report_id, the_day, said.notes, complete=not said.not_read)
+                # **COMPLETE ONLY WHEN EVERY ROW WAS READ AND THE FILE IS WHOLE (D633):** only then may a listing it no longer names have its note taken back.
+                wrote, skipped, taken_back = record_notes(how.report_id, the_day, said.notes, complete=not (said.not_read or said.cut_short))
                 notes_written += wrote
                 notes_skipped += skipped
                 notes_taken_back += taken_back
@@ -1244,6 +1244,8 @@ def read_what_is_new(
                 continue
             read_tonight.append(one)
             rows_refused += len(said.not_read)
+            if said.cut_short:
+                could_not_read.append(f"{one.name or one.which}: the file is marked incomplete, so some listings are not in it. What it names was put on; nothing was taken off.")
             if said.not_read:
                 could_not_read.append(
                     f"{one.name or one.which}: {_every_reason(said.not_read)}"

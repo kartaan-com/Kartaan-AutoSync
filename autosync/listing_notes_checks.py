@@ -592,6 +592,16 @@ check("PRICING: a night matches the file against the newest me_catalog file's li
       price_was is not None and price_was.read_tonight == ("p1",)
       and [(r, d, n) for r, d, n in price_night.written] == [("me_pricing", "2026-10-26", {L_RING: {"currentPrice": 260, "recommendedPrice": 240, "priceLabel": "Best Priced"}})]
       and [(r.report_id, r.rows_in_file, r.rows_read) for r in price_was.reads] == [("me_pricing", 1, 1)])
+cut_body = a_price_file(a_price_row("Silver Ring", "777", "R-9", RUPEE_SIGN + "260", RUPEE_SIGN + "240", "Best Priced") + ',"INCOMPLETE: page 1 read 24 of 25 rows"', head=PHEAD + ',"Incomplete"')
+reading.a_listings_reading = _the_shop_file
+try:
+    cut_night = Night(PRICING_FILES, {"p1": cut_body, "c1": b"the catalogue file, made up"})
+    cut_was = cut_night.go(already=("c1",))
+finally:
+    reading.a_listings_reading = _real_listings_reading
+check("A PRICING FILE MARKED INCOMPLETE puts its prices on and is never counted whole, so no price is taken off a listing it does not name; a whole one is",
+      cut_was is not None and cut_was.read_tonight == ("p1",) and len(cut_night.written) == 1 and cut_night.complete == [False] and price_night.complete == [True]
+      and any("marked incomplete" in x for x in cut_was.could_not_read) and not price_was.could_not_read)
 price_none = Night({"me_pricing": PRICING_FILES["me_pricing"]}, {"p1": PRICING_BODY}).go()
 check("with no catalog file in the folder the pricing file is NOT marked read, and the night says why",
       price_none is not None and price_none.read_tonight == () and any("catalog" in x for x in price_none.could_not_read))
@@ -622,7 +632,7 @@ check("but a dash for the CURRENT price is still refused: there is no price to p
       dash_current is not None and not dash_current.notes and "no current price" in dash_current.not_read[0])
 
 check("nothing above ended by throwing rather than by answering -- " + str(THREW), not THREW)
-EXPECTED = 49 + 7 + 5 + 4 + 1 + 25 + 2 + 6 + 1 + 1
+EXPECTED = 49 + 7 + 5 + 4 + 1 + 25 + 2 + 6 + 1 + 1 + 1
 check(f"checks went missing -- {ran + 1} ran, {EXPECTED} expected", ran + 1 == EXPECTED)
 
 if failures:

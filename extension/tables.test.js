@@ -280,7 +280,7 @@ const PRINTED = [p("28th Sep '26 - 4th Oct '26"), p('Last updated 4th Oct | 10:3
   const { page } = aPage({ headers: PERF_HEADERS, pages: [[perfRow('A', '1')], [perfRow('B', '2')], [perfRow('A', '1')]],
     extra: PRINTED, pager: PAGER(4) });
   const why = await thrown(() => readTheTable(page, { table: 'meesho-product-performance', rest: noWaiting }));
-  check('A PAGE SHOWING AN EARLIER FIRST ROW AGAIN IS REFUSED', why.includes('same first row'));
+  check('A PAGE SHOWING AN EARLIER FIRST ROW AGAIN IS REFUSED, naming which', why.includes('same first row as an earlier page (page 1)'));
 }
 
 {
@@ -887,8 +887,119 @@ const aMeeshoQualityPage = ({
   }
 }
 
+{
+  /* **HIS RUNS OF 9 NOV TO 6 DEC 2026: a short page was left to be read again, the way back did not bring it, and the full page before it was read in its place.** */
+  const priceRows = (prefix, n) => Array.from({ length: n }, (_, i) => priceRow(`${prefix}${i}`, `${prefix}${i}`, `S-${prefix}${i}`, 'Best Priced'));
+  const three = () => aPage({
+    headers: PRICE_HEADERS, pages: [priceRows('A', 25), priceRows('B', 24), priceRows('C', 5)], pager: PAGER(3),
+    extra: [p('All Products (55)'), p('Losing Orders (0)'), p('25 Items / page')],
+  });
+  const button = (built, label) => built.buttons.find((one) => one.getAttribute('aria-label') === label);
+  const whole = (got) => got.rows === 54 && got.pages === 3 && JSON.stringify(got.incomplete) === JSON.stringify([{ page: 2, read: 24, expected: 25 }]);
+  {
+    const built = three();
+    const back = button(built, 'Page 2');
+    const draw = back.onClick;
+    let due = -1;
+    let ticks = 0;
+    /* While it draws there is no next button on the page, so only the wait can bring the short page. */
+    const next = button(built, 'Next page');
+    back.onClick = () => { due = ticks + 20; built.page.children = built.page.children.filter((one) => one !== next); };
+    const got = await orNothing(() => readTheTable(built.page, { table: 'meesho-pricing', patience: 120, rest: async () => { ticks += 1; if (ticks === due) { draw(); built.page.children = [...built.page.children, next]; } } }));
+    check('a way back that draws the short page ten seconds late is waited for, though the page left on screen is full', whole(got));
+  }
+  {
+    const built = three();
+    button(built, 'Page 2').onClick = null;
+    const next = button(built, 'Next page');
+    const draw = next.onClick;
+    let due = -1;
+    let ticks = 0;
+    let pressed = 0;
+    next.onClick = () => { pressed += 1; if (pressed === 2) due = ticks + 3; else draw(); };
+    const got = await orNothing(() => readTheTable(built.page, { table: 'meesho-pricing', patience: 2, rest: async () => { ticks += 1; if (ticks === due) draw(); } }));
+    check('a way back that is not heard is made good by the next button, whose page is waited for, and the table is still saved', whole(got));
+  }
+  {
+    const built = three();
+    button(built, 'Page 2').onClick = null;
+    const next = button(built, 'Next page');
+    const draw = next.onClick;
+    let pressed = 0;
+    next.onClick = () => { pressed += 1; if (pressed === 1) draw(); };
+    const why = await thrown(() => readTheTable(built.page, { table: 'meesho-pricing', rest: noWaiting, patience: 2 }));
+    check('with neither coming back the read is refused by name, and the page before is never read twice', why.includes('page 2 was left to be read again and the pager did not come back'));
+  }
+  {
+    const built = aPage({
+      headers: PRICE_HEADERS, pages: [priceRows('A', 24), priceRows('B', 25), priceRows('C', 5)], pager: PAGER(3),
+      extra: [p('All Products (55)'), p('Losing Orders (0)'), p('25 Items / page')],
+    });
+    button(built, 'Page 1').onClick = null;
+    const why = await thrown(() => readTheTable(built.page, { table: 'meesho-pricing', rest: noWaiting, patience: 2 }));
+    check('and a first page that is not come back to is refused too: page 2 is never taken for it, and the next button (which leads to page 3) is not pressed',
+      why.includes('page 1 was left to be read again') && built.state.at === 1);
+  }
+  {
+    /* The back press lands but the page takes the table away for 50 s: it is waited for, and the next button (which would step over it) is left alone. */
+    const built = three();
+    const back = button(built, 'Page 2');
+    const draw = back.onClick;
+    const next = button(built, 'Next page');
+    const onward = next.onClick;
+    let pressed = 0;
+    next.onClick = () => { pressed += 1; onward(); };
+    let due = -1;
+    let ticks = 0;
+    back.onClick = () => { due = ticks + 100; built.page.children = built.page.children.filter((one) => one !== built.table); };
+    const got = await orNothing(() => readTheTable(built.page, { table: 'meesho-pricing', patience: 120, rest: async () => { ticks += 1; if (ticks === due) { draw(); built.page.children = [built.table, ...built.page.children]; } } }));
+    check('a short page that takes the table away for 50 s on the way back is waited for, never stepped over', whole(got) && pressed === 2);
+  }
+  {
+    /* Page 1 is short and page 2 starts drawing 3 s after the press, with the way back not heard: refused, page 2 never taken for page 1. */
+    const built = aPage({
+      headers: PRICE_HEADERS, pages: [priceRows('A', 24), priceRows('B', 25), priceRows('C', 5)], pager: PAGER(3),
+      extra: [p('All Products (55)'), p('Losing Orders (0)'), p('25 Items / page')],
+    });
+    const away = button(built, 'Page 2');
+    const draw = away.onClick;
+    button(built, 'Page 1').onClick = null;
+    let due = -1;
+    let ticks = 0;
+    away.onClick = () => { due = ticks + 6; };
+    const why = await thrown(() => readTheTable(built.page, { table: 'meesho-pricing', patience: 5, rest: async () => { ticks += 1; if (ticks === due) draw(); } }));
+    check('a first page whose other page draws late is still not confused with it', why.includes('page 1 was left to be read again'));
+  }
+  {
+    const built = three();
+    const next = button(built, 'Next page');
+    const onward = next.onClick;
+    let pressed = 0;
+    next.onClick = () => { pressed += 1; onward(); };
+    button(built, 'Page 2').onClick = () => { built.page.children = built.page.children.filter((one) => one !== built.table); };
+    const why = await thrown(() => readTheTable(built.page, { table: 'meesho-pricing', rest: noWaiting, patience: 2 }));
+    check('a table that never comes back on the way back is refused, and the next button is not pressed blind', why.includes('did not come back') && pressed === 1);
+  }
+  {
+    const built = aPage({
+      headers: PRICE_HEADERS, pages: [priceRows('A', 24), priceRows('B', 25), priceRows('C', 5)], pager: PAGER(3),
+      extra: [p('All Products (55)'), p('Losing Orders (0)'), p('25 Items / page')],
+    });
+    button(built, 'Page 2').onClick = null;
+    const got = await orNothing(() => readTheTable(built.page, { table: 'meesho-pricing', rest: noWaiting, patience: 2 }));
+    check('a first page whose other page is never shown is not read again, and the table is saved with it marked short',
+      got.rows === 54 && JSON.stringify(got.incomplete) === JSON.stringify([{ page: 1, read: 24, expected: 25 }]));
+  }
+  {
+    const built = three();
+    const spent = [];
+    await orNothing(() => readTheTable(built.page, { table: 'meesho-pricing', patience: 120, rest: async (ms) => { spent.push(ms); } }));
+    check('a short page of a table that may be saved part-read is first waited for 40 s, not 120, so several short pages fit in one run', spent.filter((ms) => ms === 500).length < 400);
+  }
+}
+
 console.log(failures ? `\n${failures} FAILED (${ran} checks)` : `\nall ${ran} checks passed`);
-const EXPECTED = 52 + 1 + 4 + 5 + 10 + 1 + 3 + 2 + 4 + 3 + 1 + 1 + 1 + 1 + 1 + 7 + 1 + 4 + 5 + 1 + 2 + 9;
+const EXPECTED = 52 + 1 + 4 + 5 + 10 + 1 + 3 + 2 + 4 + 3 + 1 + 1 + 1 + 1 + 1 + 7 + 1 + 4 + 5 + 1 + 2 + 9 + 9;
 if (ran !== EXPECTED) {
   console.log(`FAIL  checks went missing -- ${ran} ran, ${EXPECTED} expected`);
   process.exit(1);

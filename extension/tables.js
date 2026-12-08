@@ -287,12 +287,15 @@ export async function readTheTable(page, {
     lastSize = size;
     const notTheLast = () => { const named = pagesNamed(); return named > 0 && pages + 1 < named; };
     if (size && notTheLast()) {
-      for (let waited = 0; waited < patience * 1000 && rowsNow() < size; waited += 500) {
+      /* A table that may be saved part-read is read again below, so its first wait is the shorter one: at 120 s a page, several short pages ran past the run's 30 minutes (21 and 30 Nov). */
+      for (let waited = 0; waited < (way.savePartial ? Math.min(patience, 40) : patience) * 1000 && rowsNow() < size; waited += 500) {
         // eslint-disable-next-line no-await-in-loop
         await rest(500);
       }
       /* **A TABLE THAT MAY BE SAVED PART-READ GOES TO ANOTHER PAGE AND BACK, up to 3 times, to make the page draw again.** (A reload would take the reader away with the page, so the pager's own page numbers are used.) */
       let readAgain = 0;
+      /* **COMING BACK IS CHECKED BY THE ROWS, NOT BY THEIR COUNT (his runs of 9 Nov to 6 Dec 2026, "page 6 showed the same first row as an earlier page"):** the page gone to is full, so while it is still on screen it looks like the short page filled. */
+      const firstRowNow = () => { const shown = theTableOn(page, way); const first = shown && below(shown, 'tr').find((one) => below(one, 'td').length); return first ? textOf(first) : ''; };
       for (let again = 1; way.savePartial && again <= A_SHORT_PAGE_IS_READ_AGAIN && rowsNow() < size; again += 1) {
         const there = pages >= 1 ? pages : 2;
         const away = labelled(page, way.pageLabel(there));
@@ -300,20 +303,44 @@ export async function readTheTable(page, {
         if (!away || !backTo || isOff(away)) break;
         say(`${table}: page ${pages + 1} showed ${rowsNow()} rows of ${size}, so it is read again (${again} of ${A_SHORT_PAGE_IS_READ_AGAIN}).`);
         readAgain = again;
+        const short = firstRowNow();
         away.click();
         // eslint-disable-next-line no-await-in-loop
         await rest(1500);
         // eslint-disable-next-line no-await-in-loop
         await rowsHaveStoppedArriving();
+        /* Page 1's "other page" is page 2, which has not been read yet, so its first row is waited for and held. If it never comes, no way back is pressed. */
+        for (let waited = 0; !pages && waited < Math.min(patience, 40) * 1000 && (!firstRowNow() || firstRowNow() === short); waited += 500) {
+          // eslint-disable-next-line no-await-in-loop
+          await rest(500);
+        }
+        const other = pages ? '' : firstRowNow();
+        if (!pages && (!other || other === short)) break;
+        const isBack = () => { const first = firstRowNow(); return !!first && !seen.has(first) && first !== other; };
         (labelled(page, way.pageLabel(pages + 1)) || backTo).click();
         // eslint-disable-next-line no-await-in-loop
         await rest(1500);
         // eslint-disable-next-line no-await-in-loop
         await rowsHaveStoppedArriving();
-        for (let waited = 0; waited < Math.min(patience, 40) * 1000 && rowsNow() < size; waited += 500) {
+        for (let waited = 0; waited < Math.min(patience, 40) * 1000 && !(isBack() && rowsNow() >= size); waited += 500) {
           // eslint-disable-next-line no-await-in-loop
           await rest(500);
         }
+        /* A table taken away while its page loads gets the whole patience (A86). */
+        for (let waited = 0; waited < patience * 1000 && !firstRowNow(); waited += 500) {
+          // eslint-disable-next-line no-await-in-loop
+          await rest(500);
+        }
+        /* Seen to be still on the page before: the way forward that brought the reader here the first time is pressed once. Only then, or a page would be stepped over. */
+        const forward = pages && seen.has(firstRowNow()) ? labelled(page, way.next) : null;
+        if (forward && !isOff(forward)) {
+          forward.click();
+          for (let waited = 0; waited < Math.min(patience, 40) * 1000 && !(isBack() && rowsNow() >= size); waited += 500) {
+            // eslint-disable-next-line no-await-in-loop
+            await rest(500);
+          }
+        }
+        if (!isBack()) throw new Error(`page ${pages + 1} was left to be read again and the pager did not come back to it, so nothing was put away.`);
         say(`${table}: after reading page ${pages + 1} again (${again} of ${A_SHORT_PAGE_IS_READ_AGAIN}) it shows ${rowsNow()} rows of ${size}.`);
       }
       if (rowsNow() < size && way.savePartial) {
@@ -335,7 +362,7 @@ export async function readTheTable(page, {
     const firstKey = here.length ? textOf(here[0]) : '';
     if (firstKey && seen.has(firstKey) && !way.pageLabel) break;
     if (firstKey && seen.has(firstKey)) {
-      throw new Error(`page ${pages} showed the same first row as an earlier page, so the pager did not move and nothing was put away.`);
+      throw new Error(`page ${pages} showed the same first row as an earlier page (page ${[...seen].indexOf(firstKey) + 1}), so the pager did not move and nothing was put away.`);
     }
     seen.add(firstKey);
     for (const row of here) {

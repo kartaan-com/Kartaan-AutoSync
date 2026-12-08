@@ -36,6 +36,8 @@ class WhatNotesSaid:
     notes: Dict[str, Dict]
     not_read: Tuple[str, ...]
     rows_in_file: int
+    # The file says it was cut short (the extension's `Incomplete` column), so a listing it does not name has not been left out by the platform.
+    cut_short: bool = False
 
 
 def read_suppressed(content: bytes, report_name: str = "this file") -> WhatNotesSaid:
@@ -230,7 +232,7 @@ def read_pricing(content: bytes, report_name: str = "this file", shop_listings: 
             notes[name] = {"currentPrice": current, "recommendedPrice": recommended, "priceLabel": label}
     # **A ROW OF THE WRONG WIDTH IS A ROW NOT READ** (table.read keeps it in `refused`): left out, a torn file would read as read in full.
     not_read += [f"line {one.line}: {one.why}" for one in rows.refused]
-    return WhatNotesSaid(notes=notes, not_read=tuple(not_read), rows_in_file=len(rows) + len(rows.refused))
+    return WhatNotesSaid(notes=notes, not_read=tuple(not_read), rows_in_file=len(rows) + len(rows.refused), cut_short="Incomplete" in rows.columns)
 
 
 # Which report's file is read by which reader.
