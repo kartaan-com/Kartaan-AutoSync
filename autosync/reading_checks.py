@@ -133,7 +133,8 @@ def a_flipkart_file(*rows):
         # **`Help` FIRST, exactly like his real file.** A reader that takes the
         # first sheet reports that the seller had no orders.
         ("Help", [["How to read this report"]]),
-        ("Orders", [FLIPKART_COLUMNS] + [list(r) for r in rows]),
+        # One item per order in these fixtures, so its id is made from the order's.
+        ("Orders", [FLIPKART_COLUMNS + ["order_item_id"]] + [list(r) + ["OI:" + r[0]] for r in rows]),
     ])
 
 
@@ -909,7 +910,7 @@ check("and both files are written down as read, tie or no tie",
 # When the fourth arrives on a LATER night, the fifth's 9 is already in the sheet
 # and the fourth is the only reading this run has. `ledger.plan` decides newer
 # from older by the data date a READING carries, and **a row in the sheet carried
-# no date at all** -- the ledger has 53 columns, four of which are supposed to
+# no date at all** -- the ledger has 54 columns, four of which are supposed to
 # say which day's file last wrote each figure. So the fourth's 1 went over the
 # fifth's 9 and nothing anywhere could tell that it should not have.
 #
@@ -1190,7 +1191,11 @@ check("AS4: a night refused only for a used-up allowance is not red, is said as 
 check("AS4: and a night with a real refusal is still red",
       answered(lambda: tool.WhatTheNightRead(the_database_refused=("f.xls: 403",)).is_a_defect) is True)
 
-EXPECTED = 122 + 5 + 1 + 1 + 2 + 5 + 3
+check("R891: a made-up orders file of each platform says its own day, the new item column filled like any other",
+      all(answered(lambda p=p: tool.would_a_file_say_which_day_it_is(tool.HowToRead(p, tool.WHAT_ORDERS_KNOWS))) is True
+          for p in ("me_orders", "fk_orders", "az_orders")))
+
+EXPECTED = 122 + 5 + 1 + 1 + 2 + 5 + 3 + 1
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")

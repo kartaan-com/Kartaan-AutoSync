@@ -13,8 +13,8 @@ is the duplication D119 exists to prevent.
 | What | The call |
 |---|---|
 | is this our sheet | `GET /v4/spreadsheets/{id}` with `fields=sheets.properties.title` |
-| the whole ledger | `GET /v4/spreadsheets/{id}/values/{tab}!A:BA` |
-| add rows | `POST .../values/{tab}!A:BA:append`, `valueInputOption=RAW`, `insertDataOption=INSERT_ROWS` |
+| the whole ledger | `GET /v4/spreadsheets/{id}/values/{tab}!A:BB` |
+| add rows | `POST .../values/{tab}!A:BB:append`, `valueInputOption=RAW`, `insertDataOption=INSERT_ROWS` |
 | change rows | `POST .../values:batchUpdate`, `valueInputOption=RAW`, one range per cell the run changed (never the whole row) |
 
 **IT NEEDS NO PERMISSION THE SELLER HAS NOT ALREADY GIVEN (D137).** Google's own

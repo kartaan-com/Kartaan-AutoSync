@@ -166,6 +166,9 @@ def checks_list(checks):
 # somebody chose to leave open. Anything not listed here and with no sibling is
 # a failure, so a new file cannot slip through by having no checks at all.
 NOT_PROVEN = {
+    'tools/heavy_check_skip_checks.py':
+        'A checks file for the pre-commit hook (R838), not a source: it runs the real hook lines in a '
+        'throwaway repository. Nothing can be named for it in the sibling sense.',
     'tools/paperwork_skip_checks.py':
         'A checks file for the pre-commit hook (D1017), not a source: it drives the real hook in a '
         'throwaway repository. Nothing can be named for it in the sibling sense.',

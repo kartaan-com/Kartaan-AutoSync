@@ -1,26 +1,34 @@
 {
   "record": "asks",
   "product": "Kartaan AutoSync",
-  "round": "AS-R762-a",
-  "commit": "0f712aa8bf2ec3a9948bbac14c64ce794f384a35",
-  "run_at": "2026-12-05 (his real claims files of 3 Dec, read on a local copy, nothing written)",
-  "ran_by": "AS-R762-a run 1 (Sonnet 5.5, worker for Kartaan Control)",
+  "round": "R891",
+  "commit": "5ed0c67",
+  "run_at": "8 Dec 2026 (his real Flipkart order files on Drive, replayed on 0ea2ea2, whose program lines are the same as this commit's, on this computer, read only; nothing written to his sheet).",
+  "ran_by": "R891 run 2 (Sonnet 5.5, worker for Kartaan Control)",
   "asks": [
     {
       "id": "1",
-      "ask": "D1494/D1500, plan C-3/C-4: claims carry the platform's own reopen / appeal date",
-      "expected": "Meesho Reopen Validity and Amazon Appeal by/ Respond by date read into reopenBy; Meesho null or empty = no date; any other unreadable value refuses the row",
+      "ask": "D1616: every Flipkart order item is its own sale; rows already in his sheet keep their names",
+      "expected": "The lowest order item of an order and SKU keeps platform::orderId::sku; a further item gets ::<orderItemId>; a second read of the same files changes nothing",
       "status": "works",
-      "seen_how": "His real meesho_me_claims_2026-12-03.csv (183 rows) and amazon_az_claims_2026-12-03.csv (3 rows) read by the new readers on a local copy: Meesho 175 claims with reopenBy, the 8 null rows kept with no reopenBy, 0 refused; Amazon 3 of 3 with reopenBy (e.g. Denied claim appeal by 2026-12-08). Nothing written to the live database; the first night run after release is looked at through the ERP's data (C15).",
-      "planned_check": "Real files on a local copy now; one real night run on the HP after release"
+      "seen_how": "His 88 Drive orders files replayed: 1804 items = 1804 rows, 1804 unique names, 19 further-item rows, 0 rows refused. All files read a second time: 0 added, 0 changed. The released 0.1.48 code on the same files makes 1785 rows.",
+      "planned_check": "Real files on this computer now; the first live night after release"
     },
     {
       "id": "2",
-      "ask": "D1494/D1500, plan A2: a claim remembers when it was decided",
-      "expected": "decidedOn = the file day the claim was first seen decided (Meesho Approved/Rejected, Amazon Granted/Denied), carried forward by merge so a later or older re-read never wipes or moves it",
+      "ask": "Replacements are downloaded (approved days after the order's own date)",
+      "expected": "The newest day of Flipkart orders is asked with the 29 days before it, as one request",
+      "status": "built, not seen live",
+      "seen_how": "Checks show one request covering 30 days (extension/nightly.test.js, autosync/nightly_checks.py). Run 1 measured on his files: later items approved 0 to 11 days after the order day (36 pairs). That Flipkart accepts a 30-day range from the walk is NOT proven.",
+      "planned_check": "First live night run on the HP: the range was accepted and the new lines appeared"
+    },
+    {
+      "id": "3",
+      "ask": "Nothing already in his sheet breaks; rows holding two items as one are listed, not changed silently; no stock taken by this round",
+      "expected": "Over rows written by 0.1.48, a 30-day file only fills ordersOn and orderItemId, keeps every old name and adds nothing for the old merged rows outside the window",
       "status": "works",
-      "seen_how": "Same real files: 176 Meesho claims (126 Approved, 50 Rejected) and 3 Amazon claims (2 Granted, 1 Denied) get decidedOn 2026-12-03, the 7 Open none; the same files read again as the next day's file and merged with the first reading keep decidedOn and give the same fingerprint, so nothing would be rewritten.",
-      "planned_check": "Real files on a local copy now; one real night run on the HP after release"
+      "seen_how": "New code run over the 1785 rows the released code made, with a 30-day file of 517 items (5 Nov to 4 Dec): every old name still there, no name twice, 0 added, only ordersOn (517) and orderItemId (517) changed; the same range again changed nothing. The 19 old merged rows are listed in R891-rows-holding-two-items.md (built from the downloaded files, not read from his live sheet). This round writes no stock.",
+      "planned_check": "Real files on this computer now"
     }
   ]
 }

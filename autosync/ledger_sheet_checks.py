@@ -1068,26 +1068,26 @@ _a_row_of_his = ["x"] * 49
 _old_ledger = ASheetThatCanBeWidened(_OLD, rows=[_a_row_of_his, _a_row_of_his])
 _said = answered(lambda: tool.move_an_older_ledger(LedgerDoor(_old_ledger, "s")))
 check("A LEDGER WRITTEN BEFORE THE NEW COLUMNS IS MOVED: the tab is widened to the present width, then the header is written",
-      _said and _old_ledger.columns == 53 and _old_ledger.rows[0] == list(sales.COLUMNS)
+      _said and _old_ledger.columns == 54 and _old_ledger.rows[0] == list(sales.COLUMNS)
       and any("appendDimension" in str(c["body"]) for c in _old_ledger.calls))
 check("and it says so, in words, and that no row was changed",
       _said and "added at the end" in _said and "No row was changed" in _said
-      and "whatHappened, packagingOwed, fillTaking, fillStays columns existed" in _said and "(49 columns to 53)" in _said)
+      and "whatHappened, packagingOwed, fillTaking, fillStays, orderItemId columns existed" in _said and "(49 columns to 54)" in _said)
 check("AND NOT ONE ROW OF HIS WAS TOUCHED: the sales are as they were",
       _old_ledger.rows[1:] == [_a_row_of_his, _a_row_of_his])
 check("the only cell written is row 1, and it is written RAW",
-      [c["body"]["data"][0]["range"] for c in _old_ledger.calls if c["path"].endswith("values:batchUpdate")] == ["orders!A1:BA1"]
+      [c["body"]["data"][0]["range"] for c in _old_ledger.calls if c["path"].endswith("values:batchUpdate")] == ["orders!A1:BB1"]
       and all(c["body"]["valueInputOption"] == "RAW" for c in _old_ledger.calls if c["path"].endswith("values:batchUpdate")))
-check("and the widening asks Google for exactly the four missing COLUMNS on the ledger's own tab, by its numeric id",
+check("and the widening asks Google for exactly the five missing COLUMNS on the ledger's own tab, by its numeric id",
       [c["body"]["requests"] for c in _old_ledger.calls if c["path"].endswith(":batchUpdate") and "requests" in (c["body"] or {})]
-      == [[{"appendDimension": {"sheetId": 7, "dimension": "COLUMNS", "length": 4}}]])
+      == [[{"appendDimension": {"sheetId": 7, "dimension": "COLUMNS", "length": 5}}]])
 check("and the header row is asked for on its own, never as part of the whole tab",
       any("1%3A1" in c["path"] for c in _old_ledger.calls if c["method"] == "GET"))
 _calls_before = len(_old_ledger.calls)
 _again = answered(lambda: tool.move_an_older_ledger(LedgerDoor(_old_ledger, "s")))
 check("A SECOND RUN MOVES NOTHING AND WRITES NOTHING", _again == "" and not any(
     c["method"] == "POST" for c in _old_ledger.calls[_calls_before:]))
-_halfway = ASheetThatCanBeWidened(_OLD, rows=[_a_row_of_his], columns=53)
+_halfway = ASheetThatCanBeWidened(_OLD, rows=[_a_row_of_his], columns=54)
 check("a run that died after widening finds the sheet wide and the header short, and only writes the header",
       answered(lambda: tool.move_an_older_ledger(LedgerDoor(_halfway, "s"))) and _halfway.rows[0] == list(sales.COLUMNS)
       and not any("appendDimension" in str(c["body"]) for c in _halfway.calls))
@@ -1096,16 +1096,23 @@ _OLD50 = list(sales.COLUMNS_BEFORE_PACKAGING_OWED)
 _a_row_of_fifty = ["x"] * 50
 _fifty = ASheetThatCanBeWidened(_OLD50, rows=[_a_row_of_fifty, _a_row_of_fifty], columns=50)
 _said50 = answered(lambda: tool.move_an_older_ledger(LedgerDoor(_fifty, "s")))
-check("A LEDGER OF FIFTY COLUMNS IS MOVED TOO: the tab is widened by the three it lacks, then the header is written",
-      _said50 and _fifty.columns == 53 and _fifty.rows[0] == list(sales.COLUMNS)
+check("A LEDGER OF FIFTY COLUMNS IS MOVED TOO: the tab is widened by the four it lacks, then the header is written",
+      _said50 and _fifty.columns == 54 and _fifty.rows[0] == list(sales.COLUMNS)
       and [c["body"]["requests"] for c in _fifty.calls if c["path"].endswith(":batchUpdate") and "requests" in (c["body"] or {})]
-      == [[{"appendDimension": {"sheetId": 7, "dimension": "COLUMNS", "length": 3}}]])
-check("and it names the three columns, says it went from 50 to 53, and that no row was changed",
-      _said50 and "packagingOwed, fillTaking, fillStays columns existed" in _said50 and "(50 columns to 53)" in _said50 and "No row was changed" in _said50)
-check("and not one row of his was touched, and the only cell written is row 1 up to BA",
+      == [[{"appendDimension": {"sheetId": 7, "dimension": "COLUMNS", "length": 4}}]])
+check("and it names the four columns, says it went from 50 to 54, and that no row was changed",
+      _said50 and "packagingOwed, fillTaking, fillStays, orderItemId columns existed" in _said50 and "(50 columns to 54)" in _said50 and "No row was changed" in _said50)
+check("and not one row of his was touched, and the only cell written is row 1 up to BB",
       _fifty.rows[1:] == [_a_row_of_fifty, _a_row_of_fifty]
-      and [c["body"]["data"][0]["range"] for c in _fifty.calls if c["path"].endswith("values:batchUpdate")] == ["orders!A1:BA1"])
-_half50 = ASheetThatCanBeWidened(_OLD50, rows=[_a_row_of_fifty], columns=53)
+      and [c["body"]["data"][0]["range"] for c in _fifty.calls if c["path"].endswith("values:batchUpdate")] == ["orders!A1:BB1"])
+_half50 = ASheetThatCanBeWidened(_OLD50, rows=[_a_row_of_fifty], columns=54)
+# ---- the ledger of fifty-three columns, the one live before `orderItemId` (D1616)
+_OLD53 = list(sales.COLUMNS_BEFORE_ORDER_ITEM)
+_one_back = ASheetThatCanBeWidened(_OLD53, rows=[["x"] * 53], columns=53)
+_said53 = answered(lambda: tool.move_an_older_ledger(LedgerDoor(_one_back, "s")))
+check("THE LEDGER LIVE TODAY IS MOVED: widened by the one column, the header written, the one column named, no row changed",
+      bool(_said53) and _one_back.columns == 54 and _one_back.rows == [list(sales.COLUMNS), ["x"] * 53]
+      and "orderItemId column existed, so that column was added at the end (53 columns to 54)" in _said53)
 check("a run on a fifty-column ledger that died after widening finds the sheet wide and the header short, and only writes the header",
       answered(lambda: tool.move_an_older_ledger(LedgerDoor(_half50, "s"))) and _half50.rows[0] == list(sales.COLUMNS)
       and not any("appendDimension" in str(c["body"]) for c in _half50.calls))
@@ -1405,7 +1412,7 @@ check("a row whose cell somebody typed over is named by itself even when it is n
       tool.the_older_lines([_Old("a"), _Old("b"), _Old("BAD", True)])
       == ["SALES LEDGER OLDER THAN THE ROW  BAD", "SALES LEDGER OLDER THAN THE ROW  a  (2 row(s) in this file, first shown)"])
 
-EXPECTED = 144 + 12 + 9 + 2 + 2 + 5 + 6 + 2 + 1 + 5 + 3 + 3
+EXPECTED = 144 + 12 + 9 + 2 + 2 + 5 + 6 + 2 + 1 + 5 + 3 + 3 + 1
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")

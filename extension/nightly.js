@@ -1557,11 +1557,24 @@ async function tellThatItEnded(chrome, ended, tell) {
   }
 }
 
-/** `{ fromDay }` when this walk is the one request for a typed range, else nothing -- what a re-check must remember. */
+/* **THE NEWEST DAY OF FLIPKART ORDERS IS ASKED WITH THE DAYS BEFORE IT (D1616).** A replacement carries its order's own date and is approved days
+ * later (4 to 11 on his files), after the day was already fetched. Still one request of the twenty. An older day asked by itself is left as asked. */
+export const ASKS_AGAIN_THIS_MANY_DAYS = Object.freeze({ fk_orders: 30 });
+
+function theDaysAsked(night, reportId) {
+  const asked = (night.days && night.days.length) ? night.days : [night.dataDate];
+  const many = ASKS_AGAIN_THIS_MANY_DAYS[reportId];
+  if (!many || !night.latestDay || asked.length !== 1 || asked[0] < night.latestDay) return asked; // yesterday's run, or today's
+  return Array.from({ length: many }, (_, back) => {
+    const one = new Date(`${asked[0]}T00:00:00Z`);
+    one.setUTCDate(one.getUTCDate() - (many - 1 - back));
+    return one.toISOString().slice(0, 10);
+  });
+}
+
+/** `{ fromDay }` when this walk is the one request for a range, else nothing -- what a re-check must remember. */
 function theRangeFromFor(night, reportId, day) {
-  const theRange = ASKS_A_RANGE.includes(reportId)
-    ? theRangeOfTheDays((night.days && night.days.length) ? night.days : [night.dataDate])
-    : null;
+  const theRange = ASKS_A_RANGE.includes(reportId) ? theRangeOfTheDays(theDaysAsked(night, reportId)) : null;
   return theRange && theRange.to === day ? { fromDay: theRange.from } : {};
 }
 
@@ -1646,7 +1659,7 @@ async function startTheNextOne(chrome, { startAWalk, at, tellKartaan = null, the
           owed.push(...await daysNobodyTried(chrome, reader, night.dataDate));
         }
       }
-      const asked = (night.days && night.days.length) ? night.days : [night.dataDate];
+      const asked = theDaysAsked(night, next);
       /* **A TYPED RANGE FOR A REPORT THAT SPENDS THE TWENTY IS ONE REQUEST (P16, D424).** Its days become
        * the one entry for the range's last day, walked once with `fromDay` the first day, and any owed day
        * that falls inside the range is covered by that walk and dropped. Owed days outside it are still

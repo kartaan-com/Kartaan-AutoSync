@@ -1512,6 +1512,44 @@ check('and three days of trying is the reference\'s own number', GIVE_UP_AFTER_D
 }
 
 {
+  /* **R891 (D1616): THE NEWEST DAY OF `fk_orders` ASKS THE LAST 30 DAYS AGAIN, IN ONE REQUEST**, so an item approved after its
+   * order day was first fetched (a replacement) is downloaded. An older typed day is asked as typed. */
+  const nightly = async (dataDate, latestDay, report = 'fk_orders') => {
+    const browser = installFakeChrome();
+    const walk = aWalkThat();
+    await startTheNight(browser.chrome, { doing: [report], mayAskFor: 20, at: 1, openAt: 'https://x/', dataDate, latestDay });
+    await carryTheNightOn(browser.chrome, { ...walk, at: 2 });
+    return { asked: walk.started[0], spent: (await theNight(browser.chrome)).spent };
+  };
+  const newest = await nightly('2026-10-15', '2026-10-15');
+  check('the newest day of fk_orders is asked with the 29 days before it, named as a range, spending ONE of the twenty',
+    newest.asked.fromDay === '2026-09-16' && newest.asked.dataDate === '2026-10-15' && newest.asked.namedAsARange === true
+    && newest.spent === 1);
+  const todays = await nightly('2026-10-16', '2026-10-15');
+  check('a run set to fetch TODAY asks the 29 days before today too',
+    todays.asked.fromDay === '2026-09-17' && todays.asked.dataDate === '2026-10-16' && todays.asked.namedAsARange === true);
+  const older = await nightly('2026-10-01', '2026-10-15');
+  check('a typed older day is asked as that day alone', !older.asked.namedAsARange && older.asked.dataDate === '2026-10-01');
+  const other = await nightly('2026-10-15', '2026-10-15', 'fk_claims');
+  check('no other report is widened', !other.asked.namedAsARange);
+  /* The days nobody tried since the last landed file are inside the 30: the one request covers them, and none spends a second of the twenty. */
+  const browser = installFakeChrome();
+  const walk = aWalkThat();
+  await rememberLastLanded(browser.chrome, 'fk_orders', '2026-10-10');
+  await startTheNight(browser.chrome, {
+    doing: ['fk_orders'], mayAskFor: 20, at: 1, openAt: 'https://x/', dataDate: '2026-10-15', latestDay: '2026-10-15', canGoBack: ['fk_orders'],
+  });
+  for (let turn = 2; turn < 10; turn += 1) {
+    const before = walk.started.length;
+    // eslint-disable-next-line no-await-in-loop
+    await carryTheNightOn(browser.chrome, { ...walk, at: turn });
+    if (walk.started.length === before) break;
+    walk.itFinished({ state: 'landed', reportId: 'fk_orders', size: 10, dataDate: walk.started[before].dataDate });
+  }
+  check('owed days inside the 30 are covered by the one request, never walked again', walk.started.map((one) => one.dataDate).join() === '2026-10-15');
+}
+
+{
   /* **A REPORT THAT COSTS NOTHING PER REQUEST STAYS A DAY AT A TIME**, and so does a stretch with a gap
    * in it or one longer than a file's name may hold. */
   check('a run of days is one range from the first to the last',
@@ -2666,7 +2704,7 @@ async function toTheLastTry(c, run, id, day, at) {
   check('R253: a list kept on another day is not carried into today\'s', (await kept(old)).ids.join() === 'fk_claims');
 }
 
-const EXPECTED = 181 + 16 + 5 + 1 + 1 + 1 + 1 + 12 + 8 + 11 + 1 + 2 + 5 + 3 + 1 + 4 + 3 + 2 + 2 + 2 + 1 + 8 + 3 + 13 + 2 + 6 + 3 + 1 + 3 + 2 - 9 + 9;
+const EXPECTED = 181 + 16 + 5 + 1 + 1 + 1 + 1 + 12 + 8 + 11 + 1 + 2 + 5 + 3 + 1 + 4 + 3 + 2 + 2 + 2 + 1 + 8 + 3 + 13 + 2 + 6 + 3 + 1 + 3 + 2 - 9 + 9 + 4 + 1;
 if (ran !== EXPECTED) {
   console.log(`FAIL  checks went missing -- ${ran} ran, ${EXPECTED} expected`);
   failures++;

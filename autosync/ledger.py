@@ -65,7 +65,7 @@ date and applied oldest first, and what the run has already decided is carried
 from file to file, so the newest genuinely wins whatever order the files were
 fetched in.
 
-**Across runs it cannot be.** The ledger's 53 columns hold no record of WHICH
+**Across runs it cannot be.** The ledger's 54 columns hold no record of WHICH
 FILE last wrote each value, so a run tomorrow cannot tell whether what is in a
 cell came from a file older or newer than the one it is holding. Today that is
 almost always harmless -- a new file is newer than what came before it, by
@@ -93,7 +93,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 # **THE ONE READER OF 'IS THIS A DAY' IN THIS PACKAGE.** A second way of
 # deciding it here would be a second answer waiting to disagree, and what it
 # decides is whether an older file may put its figure over a newer one.
-from orders import CAME_BACK, DELIVERED, NOT_UNDERSTOOD_YET, the_day_in
+from orders import CAME_BACK, CANCELLED, DELIVERED, NOT_UNDERSTOOD_YET, the_day_in
 from payments import PAYOUT_KEY, a_decimal, as_text, is_payout_key, shared_by_value, two_sales_of_one_row
 from sales import CHARGE_COLUMNS, COLUMNS, ERP_OWNED_COLUMNS, FROM_FIELD, Sale, a_cell, name_for, the_row_for
 from table import CannotRead
@@ -396,7 +396,13 @@ class OlderThanTheRow:
     the_row_cannot_be_read: bool = False
 
     def __str__(self) -> str:
-        if self.the_row_cannot_be_read:
+        if self.marker == "orderItemId":
+            said = (
+                f"{self.name}: the orderItemId cell of this order's first row holds {self.the_row_says!r}, which is not an order item number, "
+                "so nothing was written: this item might be the one that row already shows. SOMEBODY HAS TO CLEAR THAT CELL; the next "
+                "newer orders file then fills it."
+            )
+        elif self.the_row_cannot_be_read:
             said = (
                 f"{self.name}: the {self.marker} cell of this row holds "
                 f"{self.the_row_says!r}, which is not a date. It decides whether an "
@@ -877,11 +883,13 @@ def _put_each_on_its_row(
             continue  # reported already, as an unreadable row; written to nowhere
         if target is None:
             there = [n for n in rows_of_order.get((sale.platform, sale.order_id), ()) if n not in poisoned]
-            if not sale.sku and len(there) == 1 and sale.platform in ("meesho", "flipkart") and "claimsOn" in reading.knows:
+            # The further items of one order + SKU (D1616) are not another SKU: a claim still goes on the first item's row, as it did.
+            first_items = [n for n in there if not (now[n].get("orderItemId") and n.endswith("::" + now[n]["orderItemId"]))]
+            if not sale.sku and len(first_items) == 1 and sale.platform in ("meesho", "flipkart") and "claimsOn" in reading.knows:
                 # **A MEESHO SUB-ORDER IS ONE LINE BY ITS OWN NUMBER, so a CLAIM (which names no SKU) has exactly one row to be on; A FLIPKART
-                # CLAIM names an order and an item id the ledger does not key on, so it goes on the order's row only when the order has exactly
-                # one (several rows fall to the case below and are said).** Only a claim: a payment line with no SKU is still said, never placed by guessing.
-                target = there[0]
+                # CLAIM names an order and an item id, and goes on the order's row only when the order has exactly one SKU
+                # (several fall to the case below and are said).** Only a claim: a payment line with no SKU is still said, never placed by guessing.
+                target = first_items[0]
             elif not sale.sku and len(there) == 1 and sale.platform == "amazon":
                 # **A CHARGE AMAZON TOOK WITH NO SKU (a cancellation fee) GOES ON ITS ORDER'S ROW (D554, his words: "if that has been deducted
                 # from us it must show for that order").** Matched by the order id the settlement line carries, and only when the order has
@@ -929,6 +937,59 @@ def _put_each_on_its_row(
     if only_a_fee is not None:
         only_a_fee.update(by_fee - by_sku)
     return [(target, sale) for (target, _), sale in landed.items()], said
+
+
+# Flipkart's own number for one item of an order, as its orders file writes it.
+_AN_ORDER_ITEM = re.compile(r"OI:\d+")
+
+
+def _each_item_on_its_row(
+    reading: "Reading",
+    now: Dict[str, Dict[str, str]],
+    poisoned,
+    left_alone: List["OlderThanTheRow"],
+) -> List[Tuple[str, Sale]]:
+    """Which row each sale of a file is. **EVERY ORDER ITEM IS ITS OWN SALE (D1616)**; a sale with no item id is named as ever.
+
+    A row that already holds the item keeps it, whatever it is called: a name never moves. Otherwise the lowest item takes
+    `platform::orderId::sku` and a further one adds `::<item id>`.
+
+    **A ROW WRITTEN BEFORE THIS COLUMN MAY BE SHOWING EITHER ITEM**, so no item takes it or is made beside it except from a file NEWER than it,
+    which rewrites that row to the lowest item. A file of its own day or older would put the item's id on the row without the item's figures, and
+    the next such file would give the same piece a second row, to come off the shelf twice. A date cell nobody can read counts as not newer.
+
+    **AN ITEM NUMBER CELL SOMEBODY TYPED OVER IS NOT ANOTHER ITEM:** taken for one, the row's own item would be made again beside it.
+    """
+    row_holding = {row["orderItemId"]: name for name, row in now.items() if row.get("orderItemId")}
+    taken: set = set()
+    out: List[Tuple[str, Sale]] = []
+    for sale in sorted(reading.sales, key=lambda s: (len(s.order_item_id or ""), s.order_item_id or "")):
+        item, name = sale.order_item_id, sale.id
+        if item and item in row_holding:
+            name = row_holding[item]
+        elif item:
+            first = now.get(sale.id, {})
+            if sale.id not in poisoned:
+                held = str(first.get("orderItemId", "")).strip()
+                if sale.id in taken or held:
+                    name = f"{sale.id}::{item}"
+                stood = str(first.get("ordersOn", "")).strip()
+                refused = None  # (the cell that says no, what it holds, whether a person has to put it right)
+                if held and not _AN_ORDER_ITEM.fullmatch(held):
+                    refused = ("orderItemId", held, True)
+                elif not held and stood and not (_is_a_day(stood) and stood < reading.on):
+                    refused = ("ordersOn", stood, not _is_a_day(stood))
+                if refused:
+                    taken.add(sale.id)  # The old row is spoken for: the next item of this file is a further one.
+                    left_alone.append(OlderThanTheRow(
+                        name=name, report=reading.report, on=reading.on, marker=refused[0], the_row_says=refused[1],
+                        from_file=reading.one_statement, the_row_cannot_be_read=refused[2],
+                    ))
+                    continue
+            row_holding[item] = name
+        taken.add(name)
+        out.append((name, sale))
+    return out
 
 
 # A fee key as the readers write it: `fee:<settlement id or dr:hash>:<line or count>`. A word he typed, like `fee:waived`, is not one.
@@ -1002,7 +1063,9 @@ def plan(
             sales_here, said_lines = _put_each_on_its_row(reading, now, poisoned, shared, only_a_fee)
             unmatched.extend(said_lines)
         else:
-            sales_here = [(sale.id, sale) for sale in reading.sales]
+            sales_here = _each_item_on_its_row(reading, now, poisoned, left_alone)
+        # The orders this file shows a FURTHER item of as come back: that return is not the first row's.
+        back_on_another_row = {sale.id for name, sale in sales_here if name != sale.id and sale.what_happened == CAME_BACK}
         for name, sale in sales_here:
             if name in poisoned:
                 continue
@@ -1099,6 +1162,10 @@ def plan(
             if base_kept is not None and name not in only_a_fee:
                 a_base, a_new = a_decimal(base_kept), a_decimal(str(says.get("settlement", "")))
                 re_download = a_base is not None and a_new is not None and a_base == a_new
+            # A row naming no item yet may hold the other item's "Cancelled" or "Came back" (D1616): the item now taking the row replaces it
+            # with its own word. A "Came back" only where this file shows another item of the order came back; otherwise it stays.
+            takes_the_row = bool(says.get("orderItemId")) and not now[name].get("orderItemId")
+            others_return = takes_the_row and name in back_on_another_row
             for column, value in says.items():
                 if column == "id":
                     continue
@@ -1161,7 +1228,9 @@ def plan(
                 if str(value) == "" and str(was) != "" and not (
                         (column == "whatHappened" and str(was) == NOT_UNDERSTOOD_YET and "status" in reading.knows)
                         or (column == "gmv" and _is_nought(says.get("qty")))
-                        or (column == "claimRecovered" and claim_changed)):
+                        or (column == "claimRecovered" and claim_changed)
+                        or (column == "whatHappened" and takes_the_row and says.get("status")
+                            and (str(was) == CANCELLED or (str(was) == CAME_BACK and others_return)))):
                     continue
                 # **A MEESHO SUB-ORDER LISTED AGAIN UNDER A LATER DATE KEEPS THE FIRST DATE SEEN (D447, A87, AU2 finding 4).** Meesho
                 # re-lists a sub-order in later files with a new order date; the day it was first seen is the order's day and a later
@@ -1173,7 +1242,7 @@ def plan(
                 # what became of an order, and the last one processed used to win: a payments file still saying Delivered, or an orders
                 # file re-listing the sub-order, put a returned order back to Delivered. Whichever order the files arrive in, a returned
                 # order stays returned; Came back still replaces Delivered.
-                if (column == "whatHappened" and str(was) == CAME_BACK
+                if (column == "whatHappened" and str(was) == CAME_BACK and not others_return
                         and str(value) in (DELIVERED, NOT_UNDERSTOOD_YET)):
                     continue
                 before = decided_on.what_decided(name, column)
