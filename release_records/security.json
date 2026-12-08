@@ -1,6 +1,7 @@
 {
  "record": "security",
- "commit": "5ed0c67",
+ "commit": "876442c",
+ "commit_note": "Read up to 5ed0c67. 876442c adds only release records to it, so the code is the same.",
  "run_at": "7-8 Dec 2026 (R891).",
  "tool": "The security part of the same independent Opus 5.5 reviews (read-only).",
  "invoked_as": "Agent (general-purpose, model opus), by R891 runs 1 and 2; asked about secrets, hosts, data sent, permissions and what a seller's copy gains.",

@@ -1,6 +1,7 @@
 {
  "record": "review",
- "commit": "5ed0c67",
+ "commit": "876442c",
+ "commit_note": "Read up to 5ed0c67. 876442c adds only release records to it, so the code is the same.",
  "run_at": "7-8 Dec 2026 (R891, runs 1 and 2).",
  "tool": "Fresh independent Opus 5.5 sub-agents, read-only, on the uncommitted diff before the commit; recorded in the commit gate's review_pass.json.",
  "invoked_as": "Agent (general-purpose, model opus): once by run 1 on the whole round, then by run 2 on the fixes, again after its two findings, and once on the check added by the hand proof.",
