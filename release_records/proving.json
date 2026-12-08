@@ -1,17 +1,16 @@
 {
  "record": "proving",
- "commit": "5389283",
- "commit_note": "The program lines tried are the same in 5389283. No GitHub proving run: sales.py's checks read the private ERP (R206). Kartaan Control (8 Dec) ruled that these by-hand faults are the proving record for AS-R762-c (D1018 keeps private code on the local machine).",
- "run_at": "8 Dec 2026 (AS-R762-c run 1).",
- "tool": "By hand on the Dell: one changed line put back to its old form, the covering checks file run, then restored.",
- "invoked_as": "python autosync/<name>_checks.py with each line taken out in turn.",
- "ran_by": "AS-R762-c run 1 (Sonnet 5.5, worker for Kartaan Control).",
- "scope": "Every changed program line between v0.1.49 and the commit: 4 lines (comments and the version lines not counted): 4 caught, 0 survived.",
+ "commit": "3ae570b",
+ "commit_note": "Kartaan Control ruled (8 Dec) that these by-hand faults are the proving record, as for AS-R762-c: GitHub cannot run listings_checks.py, which reads the private ERP (R206).",
+ "run_at": "8 Dec 2026 (AS-MP1 run 1).",
+ "tool": "By hand on the Dell, in a copy: one changed line or condition taken out, the covering checks file run, then restored. GitHub run 48059762639 also ran, and did not finish whole.",
+ "invoked_as": "node tables.test.js, or python listing_notes_checks.py, with each change taken out in turn.",
+ "ran_by": "AS-MP1 run 1 (Sonnet 5.5, worker for Kartaan Control).",
+ "scope": "Every changed program line between v0.1.50 and the commit (comments and the two version lines not counted): 20 faults, 20 caught, 0 survived.",
  "found": [
-  "autosync/views.py DAYS_KEPT = 180, put back to 60: views_checks red (2 checks: the day count, and a record holding 180 days losing only its oldest).",
-  "autosync/sales.py ERP_OWNED_COLUMNS, returned and returnReason taken out: ledger_checks red (3 checks: the pin to the sheet's map, and each column's refusal).",
-  "autosync/ledger_sheet.py the returned row put back to from-the-files: ledger_sheet_checks red (what comes back from Kartaan).",
-  "autosync/ledger_sheet.py the returnReason row put back to from-the-files: ledger_sheet_checks red (the same check)."
+  "extension/tables.js, 15 faults: the 40 s first wait; the held first row; the wait for page 2; the held other row; the stop when page 2 never shows; the already-read test; the other-page test; both waits for the page to be back; the wait for a blank table; the next button press and its two conditions; the refusal; the page number in the message. tables.test.js red for each.",
+  "autosync/listing_notes.py and reading.py, 5 faults: the flag's default; the flag from the Incomplete column; the said line and its condition; the not-complete answer to the database. listing_notes_checks.py red for each.",
+  "GitHub run 48059762639: 37 changes tried, 28 caught, 0 survived. Parts 1, 4 and 8 did not start (listings_checks.py needs the private ERP). In extension/tables.js 4 changes hung and were stopped by the time limit, and 1 (tables.js line 313, the wait for page 2) crashed the checks file."
  ],
  "survivors": []
 }

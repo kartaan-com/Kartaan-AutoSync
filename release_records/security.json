@@ -1,13 +1,13 @@
 {
  "record": "security",
- "commit": "5389283",
- "commit_note": "Read as the staged diff on 5991937; after the read only one comment line and the asks record.",
- "run_at": "8 Dec 2026 (AS-R762-c run 1).",
+ "commit": "3ae570b",
+ "commit_note": "Read as the working diff on 2035eb6; after the read only two checks and the asks record.",
+ "run_at": "8 Dec 2026 (AS-MP1 run 1).",
  "tool": "The security part of the same independent Opus 5.5 review (read-only).",
- "invoked_as": "Agent (general-purpose, model opus), asked about secrets, hosts, data sent, permissions, libraries and what a seller's copy gains.",
+ "invoked_as": "Agent (general-purpose, model opus), asked to read the diff against the SEC1 checklist.",
  "ran_by": "A sub-agent that wrote none of the code.",
- "scope": "v0.1.49 to c78c39d. SEC1 items checked: 05, 06, 07, 24, 25, 29, 30, 31, 32, 33, 42, 47, 49. No library is added, so there is nothing to audit.",
+ "scope": "v0.1.50 to 4df2472. SEC1 items checked: 06, 07, 25, 27, 29, 47, 48, 49, 56. No library is added, so there is nothing to audit.",
  "found": [
-  "No security finding: no secret, no new address, no new permission (manifest.json changes only the version). The run may write two cells fewer; the same figures are kept longer in the seller's own database."
+  "No security finding: no secret, no new address, no new permission (manifest.json changes only the version), page text is only compared, never run. The pipeline now takes less away; one error message gains a page number."
  ]
 }

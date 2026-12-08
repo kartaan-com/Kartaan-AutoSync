@@ -1,17 +1,19 @@
 {
  "record": "review",
- "commit": "5389283",
- "commit_note": "Read as the staged diff on 5991937. After the read: one comment in autosync/start.py (its LOW finding), then c78c39d; 5389283 adds only release_records/asks.json.",
- "run_at": "8 Dec 2026 (AS-R762-c run 1).",
- "tool": "One fresh independent Opus 5.5 sub-agent, read-only, experiments in its own copy.",
- "invoked_as": "Agent (general-purpose, model opus), asked for correctness, writers of the two columns, the cost of 180 days, dead code, the new checks, and security.",
- "ran_by": "A sub-agent that wrote none of the code. AS-R762-c run 1 (Sonnet 5.5) wrote it: about four program lines, too small to brief to DeepSeek.",
- "scope": "v0.1.49 to c78c39d: autosync views, sales, ledger_sheet, firestore, firestore_door, start and their checks; extension bridge.js and manifest.json (0.1.50).",
+ "commit": "3ae570b",
+ "commit_note": "Read as the working diff on 2035eb6, twice. After the second read only two checks were added to extension/tables.test.js; 4df2472 is the code and 3ae570b adds only release_records/asks.json.",
+ "run_at": "8 Dec 2026 (AS-MP1 run 1).",
+ "tool": "One fresh independent Opus 5.5 sub-agent, read-only, two rounds.",
+ "invoked_as": "Agent (general-purpose, model opus), asked for correctness of the way back to a short page, the 40 s wait, the incomplete flag, the checks, his rulings and security.",
+ "ran_by": "A sub-agent that wrote none of the code. AS-MP1 run 1 (Sonnet 5.5) wrote it: 27 program lines, not briefed to DeepSeek.",
+ "scope": "v0.1.50 to 4df2472: extension tables.js, tables.test.js, bridge.js, manifest.json (0.1.51); autosync listing_notes.py, reading.py, listing_notes_checks.py.",
  "found": [
-  "PASS. No high or medium finding. Each part of the change undone one at a time turns a new check red.",
-  "No path writes returned or returnReason, and nothing that worked before is now refused.",
-  "180 days: worst record about 58 KB of 1 MiB, about 3000 index entries of 40000; the ask for held days uses about 3 times the memory.",
-  "LOW, fixed in c78c39d: autosync/start.py still said sixty days.",
-  "LOW, ERP side, left for Kartaan Control: KARTAAN_COLUMNS in the ERP's sheet-store.js lacks returned and returnReason although its comment says the two lists match."
+  "MED, fixed: the next button could step over a page that was slow to draw.",
+  "MED, fixed: page 2 drawing late could switch off the page 1 guard.",
+  "LOW, fixed: a file marked incomplete was not said in the night's report.",
+  "LOW, kept: coming back is judged by each page's first row only; the page's printed total catches a repeat.",
+  "LOW, kept: if the other page blanks the table while page 1 is read again, page 2 can be taken for page 1; the page count then refuses the read, so no wrong numbers.",
+  "LOW, kept: a pager that misbehaves on many pages can still pass the run's 30 minute limit.",
+  "D633 and D919 followed (D:/Control/DECISIONS.md). Fit to release."
  ]
 }
