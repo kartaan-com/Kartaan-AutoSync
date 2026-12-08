@@ -13,7 +13,9 @@ Run: python autosync/nightly_checks.py
 """
 
 import ast
+import contextlib
 import dataclasses
+import io
 import re
 import sys
 from datetime import date, datetime, timedelta
@@ -1454,6 +1456,8 @@ GATED_ON = tuple(re.findall(r"secrets\.([A-Z0-9_]+)\s*!=\s*''", SAID_IN_THE_WORK
 # read every one of them as written twice. They are held to the gate separately,
 # just below.
 _FETCHING_STEP = SAID_IN_THE_WORKFLOW.split("- name: Fetch whatever is owed", 1)[-1]
+# The last step (CC1-5) is handed the pass again, to say how the run ended; `run_notices_checks.py` holds that one.
+_FETCHING_STEP = _FETCHING_STEP.split("- name: Tell Kartaan how the run ended", 1)[0]
 HANDED_OVER = tuple(re.findall(
     r"^\s*([A-Z0-9_]+):\s*\$\{\{\s*secrets\.([A-Z0-9_]+)\s*\}\}\s*$",
     _FETCHING_STEP, re.M))
@@ -2873,7 +2877,26 @@ check("start.py hands the tick the report-list writer, built by the real builder
       isinstance(HANDED_TO_THE_TICK.get("save_reports"), ast.Call)
       and getattr(HANDED_TO_THE_TICK["save_reports"].func, "id", "") == "a_reports_sink")
 
-EXPECTED = 394 + 3 + 6 + 1 + 1 + 4 + 2 + 6 + 1 + 2 + 1 + 3 + 2
+# ----- CC1-5: a run that really starts says so, once; a tick that is not due says nothing
+_starts = []
+_twice = Harness()
+_twice.go(on_started=lambda: _starts.append("first"))
+_second = _twice.go(on_started=lambda: _starts.append("second"))
+check("a run that starts says it has started once, and a tick that is not due says nothing",
+      _starts == ["first"] and not _second.ran)
+
+
+def _cannot_say():
+    raise RuntimeError("no")
+
+
+_printed = io.StringIO()
+with contextlib.redirect_stdout(_printed):
+    _unsaid = Harness().go(on_started=_cannot_say)
+check("a start that cannot be said is printed, the run still happens and it is not made a fault",
+      _unsaid.ran and not _unsaid.our_faults and "had started could not be said (RuntimeError)" in _printed.getvalue())
+
+EXPECTED = 394 + 3 + 6 + 1 + 1 + 4 + 2 + 6 + 1 + 2 + 1 + 3 + 2 + 2
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")

@@ -226,6 +226,8 @@ def one_tick(
     record_records: Optional[Dict[str, Callable[[str, str, dict], int]]] = None,
     # **WHERE A MONTH OF ADS IS SUMMED INTO ONE RECORD (D463):** the months tonight touched in, records written out.
     rebuild_ads_months: Optional[Callable[[Sequence], int]] = None,
+    # **SAID THE MOMENT A RUN HAS REALLY STARTED (CC1-5)** -- never for a tick that is not due.
+    on_started: Optional[Callable[[], None]] = None,
 ) -> Tick:
     """Wake up, decide whether a run is due, and if it is, do one.
 
@@ -360,6 +362,11 @@ def one_tick(
     except Exception as wrong:  # noqa: BLE001
         said = f"The run could not record that it had started, so it has not started: {wrong}"
         return Tick(ran=False, why_not=said, our_faults=(said,))
+    if on_started is not None:
+        try:
+            on_started()
+        except Exception as wrong:  # noqa: BLE001 - printed; telling never changes how the run ends
+            print(f"That the run had started could not be said ({type(wrong).__name__}).")
 
     name = moment.strftime("%Y%m%dT%H%M%S")
     which = list(reports if reports is not None else on_the_api_door())

@@ -34,6 +34,7 @@ import ledger_sheet  # noqa: E402
 import returns_sheet  # noqa: E402
 import may_fetch  # noqa: E402
 import nightly  # noqa: E402
+import run_notices  # noqa: E402
 import views  # noqa: E402
 
 
@@ -122,6 +123,7 @@ def main() -> int:  # pragma: no cover - the only part that opens a connection
         google.token()
     except PermissionError as gone:
         print(f"::error::{gone}")
+        run_notices.note(os.environ, because="google_refused")
         return 1
     # **THE ONE `Kartaan` FOLDER AT THE TOP OF HIS DRIVE, FOUND BY NAME (job 34).** Everything
     # the run puts away is inside it, in his layout, and the extension finds the same folder
@@ -270,8 +272,11 @@ def main() -> int:  # pragma: no cover - the only part that opens a connection
         # Set only by somebody pressing the button in GitHub. The workflow passes
         # it through; nothing on a schedule ever sets it.
         even_if_not_due=os.environ.get("EVEN_IF_NOT_DUE", "").strip().lower() == "true",
+        # **KARTAAN IS TOLD THE RUN HAS STARTED (CC1-5)**; how it ended is told by the workflow's last step.
+        on_started=lambda: run_notices.started(os.environ, may_fetch.the_real_post, print),
     )
 
+    run_notices.note_the_tick(os.environ, tick, os.environ.get("EVEN_IF_NOT_DUE", "").strip().lower() == "true")
     print(tick.summary())
 
     # **WHAT IS SAID LAST, AND THE NUMBER THIS JOB EXITS WITH, IS DECIDED IN

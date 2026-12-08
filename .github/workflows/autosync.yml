@@ -445,8 +445,8 @@ jobs:
           # Firebase project. Not a credential either -- it names a project and
           # grants nothing; what grants anything is the seller's own sign-in above.
           FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
-          # **THE RUN PASS (plan job 30), HANDED TO THIS STEP AND NO OTHER.** Shown once to Kartaan's Server, in
-          # the body of one call, before anything is fetched. Empty for a repository set up before it existed;
+          # **THE RUN PASS (plan job 30), HANDED TO THIS STEP AND THE LAST ONE, NO OTHER.** Shown to Kartaan's Server only
+          # in the body of a call: before anything is fetched, and to say the run started and ended (CC1-5). Empty for a repository set up before it existed;
           # the run then says so and carries on (`may_fetch.py`). Never in the gate step above.
           KARTAAN_RUN_PASS: ${{ secrets.KARTAAN_RUN_PASS }}
           # Only ever true because somebody pressed the button -- the one here,
@@ -478,3 +478,16 @@ jobs:
       # where both repositories are present, before a version is tagged
       # (`pm_check.yml`). `autosync/the_other_half_checks.py` goes red if this
       # file ever runs a file that reaches `the_other_half` again.
+
+      # **SAY HOW IT ENDED, WHATEVER HAPPENED (CC1-5).** Green, red, cancelled or past its hour: Kartaan's Server
+      # notes it and sends it to the seller's Discord. A tick that was not due says nothing (`run_notices.py`),
+      # and this step never changes how the job ends.
+      - name: Tell Kartaan how the run ended
+        if: always() && inputs.merge == ''
+        continue-on-error: true
+        working-directory: autosync
+        env:
+          KARTAAN_RUN_PASS: ${{ secrets.KARTAAN_RUN_PASS }}
+          JOB_STATUS: ${{ job.status }}
+          SET_UP: ${{ steps.setup.outputs.ready }}
+        run: python run_notices.py

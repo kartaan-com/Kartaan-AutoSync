@@ -1884,6 +1884,24 @@
       ]
     },
     {
+      "id": "run-notices",
+      "name": "The run tells Kartaan it started and how it ended (CC1-5)",
+      "what": "autosync/run_notices.py sends a run's start to the Server's /tell, and the workflow's last step (always run) sends how it ended to /run-ended and /tell: finished with counts, stopped, failed or cancelled. A tick that is not due says nothing, and a failure to say anything never changes the job's result.",
+      "rests_on": [
+        "may-fetch"
+      ],
+      "files": [
+        "autosync/run_notices.py",
+        "autosync/run_notices_checks.py"
+      ],
+      "also_touches": [
+        "autosync/start.py",
+        "autosync/nightly.py",
+        "autosync/nightly_checks.py",
+        ".github/workflows/autosync.yml"
+      ]
+    },
+    {
       "id": "returns-sheet",
       "name": "The run makes the Kartaan returns sheet once and records it for the ERP (ERP job 77); every ledger write records sync_ledger (ERP job 76)",
       "what": "autosync/returns_sheet.py finds or makes one Kartaan returns sheet (tabs Receipts and Log, headers from the ERP's return-scan.js) in the Kartaan folder and writes returns_sheet/sheet {sheetId, createdAt}; a second run makes nothing. Each ledger write that added or changed rows writes sync_ledger/ledger {sheetId, lastWroteAt, rows}.",
