@@ -1,18 +1,18 @@
 {
   "record": "asks",
   "product": "Kartaan AutoSync",
-  "round": "AS-MP1",
-  "commit": "4df2472",
-  "run_at": "8 Dec 2026 (AS-MP1 run 1): the checks on this computer; the reader tried on the real 6 Dec pricing file; his Meesho page not opened.",
-  "ran_by": "AS-MP1 run 1 (Sonnet 5.5, worker for Kartaan Control)",
+  "round": "AS-R762-b",
+  "commit": "191564c",
+  "run_at": "8 Dec 2026: the checks and two of his real Flipkart claim files on this computer; his live pages not opened.",
+  "ran_by": "AS-R762-b run 1 and run 2 (Sonnet 5.5, workers for Kartaan Control)",
   "asks": [
     {
       "id": "1",
-      "ask": "D1644: fix the Meesho pricing -- it lands in the database on every run, complete or clearly marked incomplete, never wrong numbers",
-      "expected": "A short page read again no longer throws the whole table away; a file marked incomplete takes no price off a listing and the night says so",
+      "ask": "D1500 plan C-5: Flipkart claims reach the ERP's Claims page like Meesho's and Amazon's; the 3 sheet columns stay",
+      "expected": "One record flipkart__<claim id> per claim from both sheets; the newest file's status wins; no raise date stays blank; the ledger columns are written as before",
       "status": "built, not seen live",
-      "seen_how": "Checks on made-up pages of the way back being late, not heard, blank or never coming; the real 6 Dec file (152 rows) is read as cut short.",
-      "planned_check": "The next HP run on 0.1.51: the run log says me_pricing landed or partial, and the file is read the same night"
+      "seen_how": "Checks on made-up sheets; his real files read on this computer: 103 claims gave 103 records and 23 gave 23 (counts only).",
+      "planned_check": "After the first HP night run on 0.1.52: Flipkart claim records counted through the Kartaan connector"
     }
   ]
 }
