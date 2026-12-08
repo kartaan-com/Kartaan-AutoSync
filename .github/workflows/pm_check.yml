@@ -251,6 +251,7 @@ jobs:
           9d7d0902df7ed3b1708b649c86be56179aa29a6c v0.1.25-release-version-only
           899a09d5c7a41c74eab957cdb27eb15e1d030427 v0.1.25-announce-version-only
           f37931e2f557ec7c13cc30de6004b23b53358c63 v0.1.28-merge-of-main-into-pl2-refusals
+          53bbcf29163019e3a233a412bc6e75b5b1c0ec2e v0.1.49-github-merge-of-pr-4
           '
           MISSING=0
           for sha in $(git rev-list "${{ steps.changed.outputs.range }}"); do
