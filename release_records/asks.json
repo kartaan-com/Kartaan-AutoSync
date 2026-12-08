@@ -1,34 +1,26 @@
 {
   "record": "asks",
   "product": "Kartaan AutoSync",
-  "round": "R891",
-  "commit": "5ed0c67",
-  "run_at": "8 Dec 2026 (his real Flipkart order files on Drive, replayed on 0ea2ea2, whose program lines are the same as this commit's, on this computer, read only; nothing written to his sheet).",
-  "ran_by": "R891 run 2 (Sonnet 5.5, worker for Kartaan Control)",
+  "round": "AS-R762-c",
+  "commit": "c78c39d",
+  "run_at": "8 Dec 2026 (AS-R762-c run 1): the checks on this computer, on made-up records; no real data read or written.",
+  "ran_by": "AS-R762-c run 1 (Sonnet 5.5, worker for Kartaan Control)",
   "asks": [
     {
       "id": "1",
-      "ask": "D1616: every Flipkart order item is its own sale; rows already in his sheet keep their names",
-      "expected": "The lowest order item of an order and SKU keeps platform::orderId::sku; a further item gets ::<orderItemId>; a second read of the same files changes nothing",
-      "status": "works",
-      "seen_how": "His 88 Drive orders files replayed: 1804 items = 1804 rows, 1804 unique names, 19 further-item rows, 0 rows refused. All files read a second time: 0 added, 0 changed. The released 0.1.48 code on the same files makes 1785 rows.",
-      "planned_check": "Real files on this computer now; the first live night after release"
+      "ask": "R762 A-11: listing views are kept 180 days, matching the ERP (v0.1.62)",
+      "expected": "Each night's write holds a record to its newest 180 days, not 60; history grows from now",
+      "status": "built, not seen live",
+      "seen_how": "Checks: a record holding 180 days loses only its oldest when a new day arrives. Real days beyond 60 cannot exist until the run has kept them.",
+      "planned_check": "autosync_status says 0.1.50; more than 60 days held can only be seen after the records have filled"
     },
     {
       "id": "2",
-      "ask": "Replacements are downloaded (approved days after the order's own date)",
-      "expected": "The newest day of Flipkart orders is asked with the 29 days before it, as one request",
-      "status": "built, not seen live",
-      "seen_how": "Checks show one request covering 30 days (extension/nightly.test.js, autosync/nightly_checks.py). Run 1 measured on his files: later items approved 0 to 11 days after the order day (36 pairs). That Flipkart accepts a 30-day range from the walk is NOT proven.",
-      "planned_check": "First live night run on the HP: the range was accepted and the new lines appeared"
-    },
-    {
-      "id": "3",
-      "ask": "Nothing already in his sheet breaks; rows holding two items as one are listed, not changed silently; no stock taken by this round",
-      "expected": "Over rows written by 0.1.48, a 30-day file only fills ordersOn and orderItemId, keeps every old name and adds nothing for the old merged rows outside the window",
+      "ask": "R762 B-8/B-9: returned and returnReason are the ERP's own columns",
+      "expected": "The run refuses to write either cell; the sheet's map of where a column comes back from says Kartaan",
       "status": "works",
-      "seen_how": "New code run over the 1785 rows the released code made, with a 30-day file of 517 items (5 Nov to 4 Dec): every old name still there, no name twice, 0 added, only ordersOn (517) and orderItemId (517) changed; the same range again changed nothing. The 19 old merged rows are listed in R891-rows-holding-two-items.md (built from the downloaded files, not read from his live sheet). This round writes no stock.",
-      "planned_check": "Real files on this computer now"
+      "seen_how": "Checks: a reading naming either column is refused and nothing is written; no reader of orders, payments, claims or returns names them (read by the independent reviewer).",
+      "planned_check": "The first night run on 0.1.50 writes the sales sheet as before"
     }
   ]
 }
