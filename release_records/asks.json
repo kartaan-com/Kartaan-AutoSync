@@ -1,26 +1,18 @@
 {
   "record": "asks",
   "product": "Kartaan AutoSync",
-  "round": "AS-R762-c",
-  "commit": "c78c39d",
-  "run_at": "8 Dec 2026 (AS-R762-c run 1): the checks on this computer, on made-up records; no real data read or written.",
-  "ran_by": "AS-R762-c run 1 (Sonnet 5.5, worker for Kartaan Control)",
+  "round": "AS-MP1",
+  "commit": "4df2472",
+  "run_at": "8 Dec 2026 (AS-MP1 run 1): the checks on this computer; the reader tried on the real 6 Dec pricing file; his Meesho page not opened.",
+  "ran_by": "AS-MP1 run 1 (Sonnet 5.5, worker for Kartaan Control)",
   "asks": [
     {
       "id": "1",
-      "ask": "R762 A-11: listing views are kept 180 days, matching the ERP (v0.1.62)",
-      "expected": "Each night's write holds a record to its newest 180 days, not 60; history grows from now",
+      "ask": "D1644: fix the Meesho pricing -- it lands in the database on every run, complete or clearly marked incomplete, never wrong numbers",
+      "expected": "A short page read again no longer throws the whole table away; a file marked incomplete takes no price off a listing and the night says so",
       "status": "built, not seen live",
-      "seen_how": "Checks: a record holding 180 days loses only its oldest when a new day arrives. Real days beyond 60 cannot exist until the run has kept them.",
-      "planned_check": "autosync_status says 0.1.50; more than 60 days held can only be seen after the records have filled"
-    },
-    {
-      "id": "2",
-      "ask": "R762 B-8/B-9: returned and returnReason are the ERP's own columns",
-      "expected": "The run refuses to write either cell; the sheet's map of where a column comes back from says Kartaan",
-      "status": "works",
-      "seen_how": "Checks: a reading naming either column is refused and nothing is written; no reader of orders, payments, claims or returns names them (read by the independent reviewer).",
-      "planned_check": "The first night run on 0.1.50 writes the sales sheet as before"
+      "seen_how": "Checks on made-up pages of the way back being late, not heard, blank or never coming; the real 6 Dec file (152 rows) is read as cut short.",
+      "planned_check": "The next HP run on 0.1.51: the run log says me_pricing landed or partial, and the file is read the same night"
     }
   ]
 }
