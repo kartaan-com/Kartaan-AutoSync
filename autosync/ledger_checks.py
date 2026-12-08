@@ -1091,9 +1091,19 @@ _doubled = _items("2026-11-05", *_two, existing=[_old, _old])
 check("a name the sheet holds twice is still untouched, and no further-item row is made beside it",
       not _doubled.append and not _doubled.update)
 
+_twice = _items("2026-11-02", ("OI:100", 1, "APPROVED", None), ("OI:100", 1, "APPROVED", None))
+check("one item written on two lines of a file is still one row",
+      sorted(_by_name(_twice)) == [_BASE] and len(_twice.append) == 1)
+_both = _by_name(_items("2026-11-05", ("OI:100", 1, "DELIVERED", orders.DELIVERED), ("OI:200", 1, "DELIVERED", orders.DELIVERED), existing=[_back]))
+check("a 'Came back' stays where the file's other item is on its own row but did not come back",
+      _both[_BASE][AT["whatHappened"]] == orders.CAME_BACK)
+_wordless = _by_name(_items("2026-11-05", ("OI:100", 1, "APPROVED", None), existing=[_back]))
+check("a 'Came back' no other item owns is not blanked by a file with no word yet",
+      _wordless[_BASE][AT["whatHappened"]] == orders.CAME_BACK)
+
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
-WITH_HIS_FILES = 115 + 2 + 2 + 3 + 1 + 7 + 2 + 8 + 4 + 2 + 2 + 8 + 3 + 21
+WITH_HIS_FILES = 115 + 2 + 2 + 3 + 1 + 7 + 2 + 8 + 4 + 2 + 2 + 8 + 3 + 24
 EXPECTED = WITH_HIS_FILES - (9 if not_run else 0)
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")

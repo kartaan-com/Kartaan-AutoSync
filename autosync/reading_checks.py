@@ -1191,7 +1191,11 @@ check("AS4: a night refused only for a used-up allowance is not red, is said as 
 check("AS4: and a night with a real refusal is still red",
       answered(lambda: tool.WhatTheNightRead(the_database_refused=("f.xls: 403",)).is_a_defect) is True)
 
-EXPECTED = 122 + 5 + 1 + 1 + 2 + 5 + 3
+check("R891: a made-up orders file of each platform says its own day, the new item column filled like any other",
+      all(answered(lambda p=p: tool.would_a_file_say_which_day_it_is(tool.HowToRead(p, tool.WHAT_ORDERS_KNOWS))) is True
+          for p in ("me_orders", "fk_orders", "az_orders")))
+
+EXPECTED = 122 + 5 + 1 + 1 + 2 + 5 + 3 + 1
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")

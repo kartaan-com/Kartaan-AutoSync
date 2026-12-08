@@ -163,7 +163,7 @@ _EVERY_PLATFORM_FILE = (
 
 # **FLIPKART NAMES EACH ITEM OF AN ORDER, and the ledger keys a further one on it (D1616).**
 _fk_items = answered(lambda: tool.read_orders(_EVERY_PLATFORM_FILE[1][0], "flipkart"))
-check("A FLIPKART SALE CARRIES ITS ORDER ITEM ID", _fk_items is not None and _fk_items.sales[0].order_item_id == "OI:1")
+check("A FLIPKART SALE CARRIES ITS ORDER ITEM ID", _fk_items is not None and [s.order_item_id for s in _fk_items.sales] == ["OI:1"])
 check("a Flipkart file without the item column is refused, not read as one sale per order",
       refused_by(lambda: tool.read_orders(a_file(("order_id", "sku", "quantity", "order_date", "order_item_status"),
                                                   ("OD1", "AAA", "1", "2026-08-30", "SHIPPED")), "flipkart")))
