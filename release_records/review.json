@@ -1,24 +1,17 @@
 {
  "record": "review",
- "commit": "e6858c2",
- "commit_note": "Read up to 5ed0c67; after it only release records and GitHub's merge of PR 4 (same files), then e6858c2: one line in .github/workflows/pm_check.yml adding 53bbcf2 to D852_ACCEPTED, as his D1636. That line was read on 8 Dec by Kartaan Control (local_1601f4ab, not its writer): no check switched off, no program change.",
- "run_at": "7-8 Dec 2026 (R891, runs 1 and 2).",
- "tool": "Fresh independent Opus 5.5 sub-agents, read-only, on the uncommitted diff before the commit; recorded in the commit gate's review_pass.json.",
- "invoked_as": "Agent (general-purpose, model opus): once by run 1 on the whole round, then by run 2 on the fixes, again after its two findings, and once on the check added by the hand proof.",
- "ran_by": "Sub-agents that wrote none of the code. R891 runs 1 and 2 (Sonnet 5.5) wrote it; small edits inside existing files, not briefed to DeepSeek.",
- "scope": "v0.1.48 (d92fed9) to 0ea2ea2: autosync ledger, ledger_door, ledger_sheet, orders, reading, sales and their checks; extension nightly.js, nightly.test.js, bridge.js, manifest.json (0.1.49); the vendored ERP prover copy refreshed in its own commit 5ecab52; one SOLVED_PROBLEMS.md line.",
+ "commit": "5389283",
+ "commit_note": "Read as the staged diff on 5991937. After the read: one comment in autosync/start.py (its LOW finding), then c78c39d; 5389283 adds only release_records/asks.json.",
+ "run_at": "8 Dec 2026 (AS-R762-c run 1).",
+ "tool": "One fresh independent Opus 5.5 sub-agent, read-only, experiments in its own copy.",
+ "invoked_as": "Agent (general-purpose, model opus), asked for correctness, writers of the two columns, the cost of 180 days, dead code, the new checks, and security.",
+ "ran_by": "A sub-agent that wrote none of the code. AS-R762-c run 1 (Sonnet 5.5) wrote it: about four program lines, too small to brief to DeepSeek.",
+ "scope": "v0.1.49 to c78c39d: autosync views, sales, ledger_sheet, firestore, firestore_door, start and their checks; extension bridge.js and manifest.json (0.1.50).",
  "found": [
-  {"severity": "HIGH", "finding": "A same-day or older file wrote orderItemId onto a row that named no item while keeping its other figures; the next such file added a second row: one shipped piece on two rows. Fixed: a row with no item is taken or joined only from a newer file (an unreadable date counts as not newer); checks added in ledger_checks.py.", "fixed": true},
-  {"severity": "MED", "finding": "The 'only from a newer file' wording was untrue until the HIGH was fixed. True now.", "fixed": true},
-  {"severity": "LOW", "finding": "A Flipkart line with a blank order_item_id was accepted and took the first item's row. Now set aside and named.", "fixed": true},
-  {"severity": "LOW", "finding": "sales.by_name was used only by checks (dead before this round). Removed.", "fixed": true},
-  {"severity": "MED", "finding": "On a second read: an old 'Came back' stayed on the row the delivered item took when the return was the other item's. Fixed with a check.", "fixed": true},
-  {"severity": "MED", "finding": "On a second read: an orderItemId typed over by a person made a second row for the same piece. Now left alone and said in the run log.", "fixed": true},
-  {"severity": "LOW", "finding": "A wrong number that still looks like an item number (OI: and digits) typed over the cell is not detected. Left: nothing writes that cell but the run.", "fixed": false},
-  {"severity": "LOW", "finding": "Returns, payments and claims of a further item still land on the first item's row. Goes to the ERP round R858.", "fixed": false},
-  {"severity": "LOW", "finding": "A run for today, widened to 30 days, ties with a second file of the same day: a status change waits a day. Kept: a seller whose orders run is set to Today has no yesterday run, so late replacements would never be downloaded. Nothing is lost.", "fixed": false},
-  {"severity": "none", "finding": "Final read: GO. The added nightly check was read separately: GO.", "fixed": true},
-  {"severity": "none", "finding": "The checks and load reasons added after proving (0ea2ea2 to 5ed0c67, no program line changed) were read by another fresh Opus 5.5 sub-agent: GO; each new check goes red under its own change; two inexact sentences reworded.", "fixed": true},
-  {"severity": "LOW", "finding": "D1616, which the further item's row name rests on and which departs from D157's one key, is not yet written in the ERP's DECISION_LOG.md. For Control.", "fixed": false}
+  "PASS. No high or medium finding. Each part of the change undone one at a time turns a new check red.",
+  "No path writes returned or returnReason, and nothing that worked before is now refused.",
+  "180 days: worst record about 58 KB of 1 MiB, about 3000 index entries of 40000; the ask for held days uses about 3 times the memory.",
+  "LOW, fixed in c78c39d: autosync/start.py still said sixty days.",
+  "LOW, ERP side, left for Kartaan Control: KARTAAN_COLUMNS in the ERP's sheet-store.js lacks returned and returnReason although its comment says the two lists match."
  ]
 }

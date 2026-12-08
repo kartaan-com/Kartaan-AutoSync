@@ -1,16 +1,17 @@
 {
  "record": "proving",
- "commit": "e6858c2",
- "commit_note": "Run on 5ed0c67. After it: release records, GitHub's merge of PR 4 (same files) and one line in .github/workflows/pm_check.yml (his D1636). No line the prover tries changed.",
- "run_at": "8 Dec 2026 (R891), twice on this computer (the Dell), by his own yes typed in the worker's session, for this round only (an exception to D1558).",
- "tool": "tools/proving.py (AutoSync's own setup) loading the ERP's tools/prove_checks.py from the round's ERP clone (fee9ab9), 3 workers, on a clean LF clone.",
- "invoked_as": "KARTAAN=D:\\Kartaan\\work\\r891\\erp python tools/proving.py --against d92fed9330a68c8704a2f5fa23275dda72cfcc78 --workers 3, in D:\\Kartaan\\work\\r891\\prove checked out at the commit.",
- "ran_by": "R891 run 2 (Sonnet 5.5, worker for Kartaan Control).",
- "scope": "Every changed line between v0.1.48 (d92fed9) and 5ed0c67 in 9 files: 147 deliberate changes, 105 caught by a check, 13 noticed by the checks file failing to load (each file has its written reason), 29 would not parse (not counted), 0 hung, 0 survived, 0 accepted survivors.",
+ "commit": "5389283",
+ "commit_note": "The program lines tried are the same in 5389283. No GitHub proving run: sales.py's checks read the private ERP (R206). Kartaan Control (8 Dec) ruled that these by-hand faults are the proving record for AS-R762-c (D1018 keeps private code on the local machine).",
+ "run_at": "8 Dec 2026 (AS-R762-c run 1).",
+ "tool": "By hand on the Dell: one changed line put back to its old form, the covering checks file run, then restored.",
+ "invoked_as": "python autosync/<name>_checks.py with each line taken out in turn.",
+ "ran_by": "AS-R762-c run 1 (Sonnet 5.5, worker for Kartaan Control).",
+ "scope": "Every changed program line between v0.1.49 and the commit: 4 lines (comments and the version lines not counted): 4 caught, 0 survived.",
  "found": [
-  "GitHub run 47899510229 on 0ea2ea2 tried nothing: sales_checks.py and ledger_door_checks.py read files of the private ERP, which AutoSync's GitHub run does not have. Any change to the ledger's files meets this; register row R206 is the round that fixes it.",
-  "First Dell run (on 0ea2ea2): 4 changes no check noticed (three in ledger.py's item naming and 'Came back' rule, one in reading.py) and 9 that stopped a checks file with no reason written. Closed in 5ed0c67: four new checks, one check made to go red instead of throwing, reasons for orders.py and sales.py.",
-  "Second Dell run (on 5ed0c67): every deliberate change caught or recorded with a reason."
+  "autosync/views.py DAYS_KEPT = 180, put back to 60: views_checks red (2 checks: the day count, and a record holding 180 days losing only its oldest).",
+  "autosync/sales.py ERP_OWNED_COLUMNS, returned and returnReason taken out: ledger_checks red (3 checks: the pin to the sheet's map, and each column's refusal).",
+  "autosync/ledger_sheet.py the returned row put back to from-the-files: ledger_sheet_checks red (what comes back from Kartaan).",
+  "autosync/ledger_sheet.py the returnReason row put back to from-the-files: ledger_sheet_checks red (the same check)."
  ],
  "survivors": []
 }
