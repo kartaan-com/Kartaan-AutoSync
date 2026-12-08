@@ -1,5 +1,5 @@
 {
-  "version": "0.1.50",
+  "version": "0.1.51",
   "url": "https://github.com/kartaan-com/Kartaan-AutoSync/releases/latest/download/kartaan-autosync-extension.zip",
-  "notes": "AutoSync now keeps up to 180 days of how each listing is doing (it kept 60); the longer history builds up from today."
+  "notes": "Meesho pricing is saved again, even when Meesho shows a page short."
 }
