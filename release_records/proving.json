@@ -1,7 +1,7 @@
 {
  "record": "proving",
- "commit": "876442c",
- "commit_note": "Run on 5ed0c67. 876442c adds only release records to it (asks, review, security), so the code is the same.",
+ "commit": "e6858c2",
+ "commit_note": "Run on 5ed0c67. After it: release records, GitHub's merge of PR 4 (same files) and one line in .github/workflows/pm_check.yml (his D1636). No line the prover tries changed.",
  "run_at": "8 Dec 2026 (R891), twice on this computer (the Dell), by his own yes typed in the worker's session, for this round only (an exception to D1558).",
  "tool": "tools/proving.py (AutoSync's own setup) loading the ERP's tools/prove_checks.py from the round's ERP clone (fee9ab9), 3 workers, on a clean LF clone.",
  "invoked_as": "KARTAAN=D:\\Kartaan\\work\\r891\\erp python tools/proving.py --against d92fed9330a68c8704a2f5fa23275dda72cfcc78 --workers 3, in D:\\Kartaan\\work\\r891\\prove checked out at the commit.",
