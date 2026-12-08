@@ -1,5 +1,5 @@
 {
-  "version": "0.1.52",
+  "version": "0.1.53",
   "url": "https://github.com/kartaan-com/Kartaan-AutoSync/releases/latest/download/kartaan-autosync-extension.zip",
-  "notes": "Flipkart claims now also reach Kartaan's Claims page."
+  "notes": "AutoSync now says when a run starts, ends, stops or fails."
 }
