@@ -1,18 +1,34 @@
 {
   "record": "asks",
   "product": "Kartaan AutoSync",
-  "round": "AS-R762-b",
-  "commit": "191564c",
-  "run_at": "8 Dec 2026: the checks and two of his real Flipkart claim files on this computer; his live pages not opened.",
-  "ran_by": "AS-R762-b run 1 and run 2 (Sonnet 5.5, workers for Kartaan Control)",
+  "round": "CC1-5",
+  "commit": "48b4646",
+  "run_at": "8 Dec 2026 (CC1-5 run 2): the checks on this computer with a stand-in Server; nothing sent to the live Server.",
+  "ran_by": "CC1-5 run 2 (Sonnet 5.5, worker for Kartaan Control)",
   "asks": [
     {
       "id": "1",
-      "ask": "D1500 plan C-5: Flipkart claims reach the ERP's Claims page like Meesho's and Amazon's; the 3 sheet columns stay",
-      "expected": "One record flipkart__<claim id> per claim from both sheets; the newest file's status wins; no raise date stays blank; the ledger columns are written as before",
+      "ask": "PLAN-CC1 CC1-5 (D1262): AutoSync says when its run starts",
+      "expected": "A run that really starts hands 'started' to the Server; a tick that is not due says nothing",
       "status": "built, not seen live",
-      "seen_how": "Checks on made-up sheets; his real files read on this computer: 103 claims gave 103 records and 23 gave 23 (counts only).",
-      "planned_check": "After the first HP night run on 0.1.52: Flipkart claim records counted through the Kartaan connector"
+      "seen_how": "Checks: the start sends one message; a tick that is not due calls nothing.",
+      "planned_check": "The first real run on 0.1.53: its run log, and the Discord runs channel once Discord is connected (R907)"
+    },
+    {
+      "id": "2",
+      "ask": "AutoSync says when the run ends, stops or fails",
+      "expected": "A last step that always runs tells finished with counts, stopped, failed or cancelled",
+      "status": "built, not seen live",
+      "seen_how": "Checks: each ending sends its own words to both doors; the workflow step runs always and cannot turn the job red.",
+      "planned_check": "The first real run on 0.1.53. Not verified: that the step runs after the job's 60 minute limit."
+    },
+    {
+      "id": "3",
+      "ask": "Every message starts with the business name",
+      "expected": "The Server puts the name first; AutoSync's words carry no name and no customer data",
+      "status": "built, not seen live",
+      "seen_how": "Checks: the words hold counts and report names only. The name is added by the Server, read in its code by run 1.",
+      "planned_check": "The first message in the Discord runs channel"
     }
   ]
 }
