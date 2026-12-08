@@ -1,11 +1,11 @@
 {
  "record": "security",
- "commit": "0ea2ea27f6ab432cb4c837827d1fba6c44d0fc29",
+ "commit": "5ed0c67",
  "run_at": "7-8 Dec 2026 (R891).",
  "tool": "The security part of the same independent Opus 5.5 reviews (read-only).",
  "invoked_as": "Agent (general-purpose, model opus), by R891 runs 1 and 2; asked about secrets, hosts, data sent, permissions and what a seller's copy gains.",
  "ran_by": "Sub-agents that wrote none of the code.",
- "scope": "v0.1.48 (d92fed9) to 0ea2ea2. SEC1 items checked: no new permission or website (47; manifest.json changes only the version); no eval or remote code (49); no secret in the commits (7, Rule 8); no new collection, outside address or figure leaving the computer. Library check (30): the repository ships no requirements or package list and this round adds no library, so there is nothing to audit.",
+ "scope": "v0.1.48 (d92fed9) to 5ed0c67 (after 0ea2ea2 only checks and written reasons changed, read by a fresh sub-agent: no secret, no personal data).SEC1 items checked: no new permission or website (47; manifest.json changes only the version); no eval or remote code (49); no secret in the commits (7, Rule 8); no new collection, outside address or figure leaving the computer. Library check (30): the repository ships no requirements or package list and this round adds no library, so there is nothing to audit.",
  "found": [
   "No security finding. The one widening is the ledger sheet range, A:BA to A:BB, in the seller's own sheet.",
   "A computer still on 0.1.48 refuses a 54-column sheet, so a lagging copy cannot write the old way."
