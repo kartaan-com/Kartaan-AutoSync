@@ -1,19 +1,15 @@
 {
  "record": "proving",
- "commit": "fac4cbba753568522ca67a828dca3a2bf497dd16",
- "run_at": "6 Dec 2026 (R818).",
- "tool": "GitHub Proving workflow (tools/proving.py), run 47562527807 on fac4cbb against v0.1.47 (9f087d9), 4 parts: 1 change tried, 1 caught by a check, 0 survived; part 3 did not start (below). Plus a hand proof of the one line the prover could not reach.",
- "invoked_as": "gh workflow run proving.yml --ref r818 -f prove=fac4cbba753568522ca67a828dca3a2bf497dd16 -f against=9f087d94c8d79ee7bf9071dc8e224254bcec9ff3 -f parts=4",
- "ran_by": "The R818 run (Sonnet 5.5, worker for Kartaan Control).",
- "scope": "Every changed line between v0.1.47 (9f087d9) and fac4cbb.",
+ "commit": "5ed0c67",
+ "run_at": "8 Dec 2026 (R891), twice on this computer (the Dell), by his own yes typed in the worker's session, for this round only (an exception to D1558).",
+ "tool": "tools/proving.py (AutoSync's own setup) loading the ERP's tools/prove_checks.py from the round's ERP clone (fee9ab9), 3 workers, on a clean LF clone.",
+ "invoked_as": "KARTAAN=D:\\Kartaan\\work\\r891\\erp python tools/proving.py --against d92fed9330a68c8704a2f5fa23275dda72cfcc78 --workers 3, in D:\\Kartaan\\work\\r891\\prove checked out at the commit.",
+ "ran_by": "R891 run 2 (Sonnet 5.5, worker for Kartaan Control).",
+ "scope": "Every changed line between v0.1.48 (d92fed9) and 5ed0c67 in 9 files: 147 deliberate changes, 105 caught by a check, 13 noticed by the checks file failing to load (each file has its written reason), 29 would not parse (not counted), 0 hung, 0 survived, 0 accepted survivors.",
  "found": [
-  "Part 3 refused to start: the prover's copy has no commits, and tools/gate_checks.py needs the repository's real history (gate_checks.py:335 `git rev-parse HEAD` and its reachable-commit checks), so it does not pass with nothing changed. The first gate.py change proved on GitHub, so not new to this round. Control's ruling (6 Dec): record it here with the hand proof; do not make gate_checks.py skip its history part; making gate_checks.py provable on GitHub is its own round, register row R820."
+  "GitHub run 47899510229 on 0ea2ea2 tried nothing: sales_checks.py and ledger_door_checks.py read files of the private ERP, which AutoSync's GitHub run does not have. Any change to the ledger's files meets this; register row R206 is the round that fixes it.",
+  "First Dell run (on 0ea2ea2): 4 changes no check noticed (three in ledger.py's item naming and 'Came back' rule, one in reading.py) and 9 that stopped a checks file with no reason written. Closed in 5ed0c67: four new checks, one check made to go red instead of throwing, reasons for orders.py and sales.py.",
+  "Second Dell run (on 5ed0c67): every deliberate change caught or recorded with a reason."
  ],
- "survivors": [
-  {
-   "where": "tools/gate.py run_one, the env= line (GIT_* taken out)",
-   "why": "Not reachable by the prover: its checks file needs git history the prover's copy does not have (above). Proved by hand instead, twice: the line changed back to the full environment -> the new check in gate_checks.py ('A CHECKS FILE THE GATE RUNS NEVER REACHES THE REPOSITORY BEING COMMITTED') FAILS; the fix back -> 133/133 pass. Follow-up: R820."
-  }
- ],
- "after_this_record": "The commits after this one add release records only; no line the prover tries changes."
+ "survivors": []
 }
