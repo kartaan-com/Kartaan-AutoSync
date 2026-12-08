@@ -253,7 +253,7 @@ def main() -> int:  # pragma: no cover - the only part that opens a connection
         # file opened, none marked read, and the night's summary saying so.
         record_the_sales=record_the_sales,
         # **AND WHERE HOW EACH LISTING IS DOING GOES (job 86 part A):** a record per listing in the seller's own database, a
-        # figure at a time, held to the newest sixty days.
+        # figure at a time, held to the newest `views.DAYS_KEPT` days.
         record_views=a_views_sink(their_login, their_project, today.isoformat(), views.DAYS_KEPT),
         # **AND THE LISTINGS A LISTING FILE NAMES (job 41):** one record each, for the ERP to put in front of the seller to let in.
         record_listings=a_listings_sink(their_login, their_project),

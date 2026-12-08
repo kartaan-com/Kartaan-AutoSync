@@ -756,6 +756,10 @@ check("the columns the ERP owns are the sheet's 'comes back from Kartaan' set an
 check("a reading naming the version is refused too",
       refused_by(lambda: tool.plan(as_sheet([_settled]), [a_reading("meesho orders", "2026-10-01", [a_sale("O5")],
                                                                         knows=("platform", "orderId", "sku", "rev"))])))
+for _theirs in ("returned", "returnReason"):
+    check(f"a reading naming {_theirs} is refused: the ERP's column (AS-R762-c)",
+          refused_by(lambda: tool.plan(as_sheet([_settled]), [a_reading("meesho orders", "2026-10-01", [a_sale("O5")],
+                                                                            knows=("platform", "orderId", "sku", _theirs))])))
 
 _priced = sales.the_row_for(a_sale("O8", qty=0, gmv=338.83))
 _unpriced = answered(lambda: tool.plan(
@@ -1103,7 +1107,7 @@ check("a 'Came back' no other item owns is not blanked by a file with no word ye
 
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
-WITH_HIS_FILES = 115 + 2 + 2 + 3 + 1 + 7 + 2 + 8 + 4 + 2 + 2 + 8 + 3 + 24
+WITH_HIS_FILES = 115 + 2 + 2 + 3 + 1 + 7 + 2 + 8 + 4 + 2 + 2 + 8 + 3 + 24 + 2
 EXPECTED = WITH_HIS_FILES - (9 if not_run else 0)
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")

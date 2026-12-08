@@ -346,7 +346,7 @@ def _what_is_held(transport, project: str, doc_ids: Sequence[str]) -> Dict[str, 
         got = _answered(transport.post(where, json={"documents": names}), "asking which days each listing already holds").records()
         if not isinstance(got, list):
             # **A REPLY THAT IS NOT A LIST IS NOT "NOTHING HELD".** Taken so, no old day would ever be dropped and a record would
-            # grow past its sixty days with no error.
+            # grow past the days it keeps with no error.
             raise TheirDatabaseSaidNo("asking which days each listing already holds: the answer was not a list of records.")
         for answer in got:
             found = answer.get("found")

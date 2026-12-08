@@ -608,7 +608,7 @@ def a_views_write(project: str, doc_id: str, platform: str, listing_id: str, day
     says the same day's ad spend; written whole, whichever came second would erase the other. Each figure is its own field path
     (days.`2026-10-04`.views), so a figure in the file replaces that figure and nothing else. **Days named in `drop` are in the
     mask and not in the record, which Firestore documents as deleting them** ("Fields referenced in the mask, but not present in
-    the input document, are deleted") -- that is how a record is held to its newest sixty days.
+    the input document, are deleted") -- that is how a record is held to its newest `views.DAYS_KEPT` days.
 
     A day is quoted in backticks because `2026-10-04` is not a simple field name (docs: Document.fields).
     """

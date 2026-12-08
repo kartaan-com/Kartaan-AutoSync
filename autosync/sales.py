@@ -211,7 +211,7 @@ COLUMNS = COLUMNS_BEFORE_ORDER_ITEM + ORDER_ITEM_COLUMNS
 # `ledger.plan` refuses a reading that would change one of these (`ledger_checks` pins this list to the sheet's own "comes back from Kartaan" set).
 ERP_OWNED_COLUMNS = (
     "state", "heldFor", "took", "taking", "cogs", "packagingCost", "earringCondition", "boxCondition", "chainCondition",
-    "itemLoss", "packingLoss", "chainLoss", "netPnl", "returnPnl", "rev",
+    "itemLoss", "packingLoss", "chainLoss", "netPnl", "returnPnl", "rev", "returned", "returnReason",
 ) + PACKAGING_OWED_COLUMNS
 
 # The fields that are figures. **A sheet hands back TEXT for everything**, so

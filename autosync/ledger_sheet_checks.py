@@ -675,7 +675,7 @@ check("every one of the twelve platform charges comes back from the payments rep
           for c in sales.CHARGE_COLUMNS))
 check("what the seller typed in Kartaan comes back from Kartaan, not from the files",
       all(tool.WHERE_A_COLUMN_COMES_BACK_FROM[c][0] == tool.FROM_KARTAAN
-          for c in ("cogs", "earringCondition", "itemLoss", "took")))
+          for c in ("cogs", "earringCondition", "itemLoss", "took", "returned", "returnReason")))
 check("and profit is named as a snapshot -- today's answer, not the day's (D151)",
       "today" in tool.WHERE_A_COLUMN_COMES_BACK_FROM["netPnl"][1])
 

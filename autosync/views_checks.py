@@ -219,6 +219,13 @@ answered(lambda: firestore_door.a_views_sink(old, "p", "2026-10-05", 60)("flipka
 check("a day older than all sixty already held is not written at all",
       not any("2026-01-01" in m for m in old.posts[1]["json"]["writes"][0]["updateMask"]["fieldPaths"]))
 
+check("the run keeps 180 days, the ERP's LISTING_VIEWS_DAYS_KEPT (AS-R762-c)", tool.DAYS_KEPT == 180)
+long_ago = [f"2026-{m:02d}-{d:02d}" for m in range(1, 7) for d in range(1, 31)]  # 180 days
+full = Transport(held={"flipkart__SKU-A": long_ago})
+answered(lambda: firestore_door.a_views_sink(full, "p", "2026-10-05", tool.DAYS_KEPT)("flipkart", {"SKU-A": {"2026-10-04": {"views": 1}}}))
+gone = [m for m in full.posts[1]["json"]["writes"][0]["updateMask"]["fieldPaths"] if m.startswith("days.`") and m.count(".") == 1]
+check("a record holding 180 days loses only its oldest when a new day arrives", gone == [f"days.`{long_ago[0]}`"])
+
 check("a database that says no stops the sink",
       refused(lambda: firestore_door.a_views_sink(Transport(fail_on=403), "p", "2026-10-05", 60)(
           "flipkart", {"A": {"2026-10-04": {"views": 1}}}), firestore_door.TheirDatabaseSaidNo))
@@ -408,7 +415,7 @@ check("and they write no ledger column", all(o.knows == () for o in reading.WHAT
 
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
-EXPECTED = 71
+EXPECTED = 73
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")

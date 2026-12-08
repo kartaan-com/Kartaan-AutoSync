@@ -35,8 +35,8 @@ import table
 # Whole numbers by nature; the others are money.
 COUNTS = frozenset({"views", "clicks", "sales", "adViews", "adClicks", "adSales"})
 
-# How many days a record keeps (the brief's 60), newest first. Kept by the writer, named here so one number serves both.
-DAYS_KEPT = 60
+# How many days a record keeps, newest first: the ERP's LISTING_VIEWS_DAYS_KEPT. Kept by the writer, named here so one number serves both.
+DAYS_KEPT = 180
 
 
 @dataclass(frozen=True)
