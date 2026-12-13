@@ -25,7 +25,8 @@ knowledge of its own.
 
 **THE FIVE RULES PAID FOR BY REAL FAILURES, all built in below:**
 
-1. **A lookup that matches more than one thing REFUSES.** Meesho added a chart
+1. **A lookup that would PRESS something and matches more than one thing
+   REFUSES** (a wait only looks, so it does not). Meesho added a chart
    whose legend read "Payments to Date", exactly like the menu item; the legend
    came first in the page, so the code clicked the chart, and payments were dead
    for nine days -- with an error blaming a button two steps later that was never

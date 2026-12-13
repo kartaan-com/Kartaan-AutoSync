@@ -2952,6 +2952,10 @@ check(`nothing above ended by throwing rather than by answering -- ${THREW}`, TH
     (await aWalk(aPortal({ notOnThePage: ['successfully'] }), aBook)('waits_for_a_banner', DAY)).state === FAILED);
   check('A WAIT WHOSE THING IS NOT THERE IS CONFIRMED BY THE ROW IT MAY COUNT INSTEAD',
     (await aWalk(aPortal({ notOnThePage: ['Generated'] }), aBook)('waits_exactly', DAY)).state === STILL_WAITING);
+  check('and by two such rows, a report asked twice for one day (R986)',
+    (await aWalk(aPortal({ notOnThePage: ['Generated'], matches: { Orders: 2 } }), aBook)('waits_exactly', DAY)).state === STILL_WAITING);
+  check('the confirmation shown twice confirms the request (R986)',
+    (await aWalk(aPortal({ matches: { successfully: 2 } }), aBook)('waits_for_a_banner', DAY)).state === STILL_WAITING);
   check('but an exact wait is not rescued by a banner, and fails when nothing else counts',
     (await aWalk(aPortal({ notOnThePage: ['Generated', 'Orders'], banners: [{ at: 1, words: 'Generated' }] }),
       aBook)('waits_exactly', DAY)).state === FAILED);
@@ -3351,17 +3355,17 @@ check(`nothing above ended by throwing rather than by answering -- ${THREW}`, TH
   const blockedGone = await aWalk(blockedForGood, book)('me_orders', DAY);
   check('and with nothing to close it is not tried again, and the file is not taken', blockedGone.state !== LANDED && blockedForGood.clickTries === 1 && blockedForGood.tookFile === 0 && THREW.length >= THREW_AT);
 
-  /* A wait that sees several rows is refused unless it is narrowed to a day; a press never is. */
+  /* A wait only looks, so it may see several (R986); a press never may. */
   const several = { matches: { Orders: 2 } };
   const severalWait = await aWalk(aPortal(several), book)('waitSeveral', DAY);
-  check('a wait that sees several of the thing and is not narrowed is refused', severalWait.state === FAILED);
+  check('a wait that sees the thing twice carries on', severalWait.state === STILL_WAITING);
   const narrowedWait = await aWalk(aPortal(several), book)('waitNarrowed', DAY);
-  check('a wait narrowed to a row of the day may see several', narrowedWait.state === STILL_WAITING);
+  check('and so does a wait narrowed to a row of the day', narrowedWait.state === STILL_WAITING);
   const narrowedClick = await aWalk(aPortal(several), book)('clickNarrowed', DAY);
   check('a press narrowed to a row that sees several is still refused', narrowedClick.state === FAILED);
 }
 
-const EXPECTED = 351 + 31 + 9 + 3 + 1 + 1 + 3 + 8 + 2 + 4 + 2 + 2 + 1 + 14 + 1 + 1 + 1 + 2 + 4 + 3 + 1 + 2 + 2 + 1 + 1 + 2 + 2;
+const EXPECTED = 351 + 31 + 9 + 3 + 1 + 1 + 3 + 8 + 2 + 4 + 2 + 2 + 1 + 14 + 1 + 1 + 1 + 2 + 4 + 3 + 1 + 2 + 2 + 1 + 1 + 2 + 2 + 2;
 if (ran !== EXPECTED) {
   console.log(`FAIL  checks went missing -- ${ran} ran, ${EXPECTED} expected`);
   failures++;

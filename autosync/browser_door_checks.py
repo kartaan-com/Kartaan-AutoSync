@@ -987,6 +987,23 @@ check("a reason for 'no row means nothing to fetch' on a step that is not a take
       answered(lambda: "take-file" in (pages.why_step_is_refused(pages.Step(
           pages.WAIT_FOR, find=pages.Find(pages.BY_TEXT, "x"), none_means_nothing_to_fetch="r", why="y")) or "")))
 
+# **A WAIT ONLY LOOKS, SO THE SAME WORDS TWICE CONFIRM IT (R986: Flipkart shows its "requested successfully" message twice); a press still refuses, above.**
+was = dict(book.RECIPES)
+try:
+    book.RECIPES["me_orders"] = book.Recipe(to_take=(
+        pages.Step(pages.GO, address=book.FULFILMENT + "/orders/", why="opening the page"),
+        pages.Step(pages.WAIT_FOR, find=pages.Find(pages.BY_TEXT, "successfully", exact=False),
+                   or_find=pages.Find(pages.BY_TEXT, "Orders"), why="confirming the request"),
+        pages.Step(pages.TAKE_FILE, find=pages.Find(pages.BY_PRESSABLE_TEXT, "Download"), why="taking the file"),
+    ))
+    got = a_fetch(FakeMeesho(matches={"successfully": 2}))("me_orders", DAY)
+    check("a wait that sees its words twice carries on", answered(lambda: got.state == tool.LANDED))
+    got = a_fetch(FakeMeesho(matches={"successfully": 0, "Orders": 2}))("me_orders", DAY)
+    check("and so does a wait confirmed by a second thing seen twice", answered(lambda: got.state == tool.LANDED))
+finally:
+    book.RECIPES.clear()
+    book.RECIPES.update(was)
+
 # **A WALK THAT TAKES EVERY NEW STATEMENT NEEDS TO ASK THE SELLER'S DRIVE WHAT IT HOLDS (N018)**, which only the extension can do, so this door refuses it before driving anything.
 was = dict(book.RECIPES)
 try:
@@ -1023,7 +1040,7 @@ finally:
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
 
-EXPECTED = 137
+EXPECTED = 139
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")

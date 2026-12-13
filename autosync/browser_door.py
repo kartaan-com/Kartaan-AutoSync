@@ -235,7 +235,7 @@ def do_the_steps(
         # platform lists a request under, when the banner came and went.
         if many == 0 and step.do == pages.WAIT_FOR and step.or_find is not None:
             if browser.find(step.or_find.how, step.or_find.what, step.or_find.exact, 1,
-                            step.or_find.near, step.or_find.also_saying) == 1:
+                            step.or_find.near, step.or_find.also_saying) >= 1:
                 say(f"{report_id}: {step.or_find.name()} was found instead, which confirms it.")
                 many = 1
         if many == 0:
@@ -248,10 +248,11 @@ def do_the_steps(
                 looking_for=step.find.name(), doing=step.why,
                 page_was=pages.capture(browser.page_text()),
             ))
-        if many > 1:
+        if many > 1 and step.do != pages.WAIT_FOR:
             # **AMBIGUITY IS A FAILURE, NOT A COIN TOSS.** Nine days of payments
             # were lost to a chart legend that read like a menu item, because the
-            # code took the first match.
+            # code took the first match. A wait only looks, so it is not refused
+            # (R986, the same rule as `extension/walk.js`).
             return _gave_up(report_id, data_date, pages.WentWrong(
                 kind=pages.FOUND_SEVERAL, looking_for=step.find.name(), doing=step.why,
                 page_was=pages.capture(browser.page_text()), matches=many,

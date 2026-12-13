@@ -537,6 +537,14 @@ function everyDateBox(page) {
   door.click(BY_THE_BUTTON_BESIDE, 'Orders');
   check('and it is that row button that is pressed, and not another',
     pressed.length === 1 && pressed[0] === 'Orders');
+  /* **FLIPKART MOVED ORDERS FROM THE FIRST ROW TO THE THIRD (his screenshot, 12 Dec 2026):** the row is found by its name, wherever it sits. */
+  const moved = thing('div');
+  moved.append(dialog.children[0], dialog.children[2], dialog.children[1]);
+  dialog.remove();
+  page.body.append(moved);
+  door.click(BY_THE_BUTTON_BESIDE, 'Orders');
+  check('with Orders moved to the third row, its own button is still the one pressed',
+    (await door.find(BY_THE_BUTTON_BESIDE, 'Orders')) === 1 && pressed.length === 2 && pressed[1] === 'Orders');
 }
 
 {
@@ -4131,7 +4139,7 @@ for (const [start, end, from, expectedMonth] of [
   }
 }
 
-const EXPECTED = 325 + 3 + 2 + 4 + 5 + 4 + 2 + 1 + 11 + 1 + 2 + 1 + 3 + 2 + 3 + 1 + 1 + 1 + 3 + 2 + 1 + 2 + 3 + 1 + 2 + 4 + 1 + 2 + 9 + 4 + 1 + 1 + 2 + 2 + 2 + 6 + 3 + 1 + 7 + 13 + 1 + 2 + 1 + 2 + 4;
+const EXPECTED = 325 + 3 + 2 + 4 + 5 + 4 + 2 + 1 + 11 + 1 + 2 + 1 + 3 + 2 + 3 + 1 + 1 + 1 + 3 + 2 + 1 + 2 + 3 + 1 + 2 + 4 + 1 + 2 + 9 + 4 + 1 + 1 + 2 + 2 + 2 + 6 + 3 + 1 + 7 + 13 + 1 + 2 + 1 + 2 + 4 + 1;
 if (ran !== EXPECTED) {
   console.log(`FAIL  checks went missing -- ${ran} ran, ${EXPECTED} expected`);
   failures++;
