@@ -526,6 +526,8 @@
         "pipeline-template/.github/workflows/autosync.yml",
         "autosync/nightly.py",
         "autosync/nightly_checks.py",
+        "autosync/history.py",
+        "autosync/history_checks.py",
         "autosync/start.py",
         "autosync/between_runs.py",
         "autosync/between_runs_checks.py",

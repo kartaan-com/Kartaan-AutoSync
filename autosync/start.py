@@ -23,6 +23,7 @@ Run: python autosync/start.py
 
 import os
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Sequence
@@ -30,6 +31,7 @@ from typing import List, Sequence
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import clock  # noqa: E402
+import history  # noqa: E402
 import ledger_sheet  # noqa: E402
 import returns_sheet  # noqa: E402
 import may_fetch  # noqa: E402
@@ -152,6 +154,12 @@ def main() -> int:  # pragma: no cover - the only part that opens a connection
         print(line)
 
     put_file = a_door(google, inside, say)
+
+    # **PAST AMAZON DAYS, BY THE BUTTON ONLY (R1003).** Instead of the night, never beside it: it writes report files and nothing else;
+    # the next night reads them like any other. Every rule is in `history.py`, where it is checked.
+    if os.environ.get("AMAZON_HISTORY", "").strip():
+        return history.run(amazon, put_file, say, time.sleep, os.environ["AMAZON_HISTORY"], clock.the_evening_of(now()))
+
     read_state, save_state = nightly._state_in_drive(google, inside)
     read_manifest, save_manifest = nightly._manifest_in_drive(google, inside)
     today = clock.the_evening_of(now())  # a late tick after midnight is the evening before's (AJ9 piece 4)
