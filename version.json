@@ -1,5 +1,5 @@
 {
-  "version": "0.1.53",
+  "version": "0.1.54",
   "url": "https://github.com/kartaan-com/Kartaan-AutoSync/releases/latest/download/kartaan-autosync-extension.zip",
-  "notes": "AutoSync now says when a run starts, ends, stops or fails."
+  "notes": "Flipkart orders and payments requests are accepted when Flipkart confirms twice."
 }
