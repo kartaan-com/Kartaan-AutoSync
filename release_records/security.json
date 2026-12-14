@@ -1,7 +1,7 @@
 {
  "record": "security",
- "commit": "d9ef458",
- "commit_note": "The code is 10246a3 (reviewed, proved); d9ef458 adds only release records.",
+ "commit": "e472156",
+ "commit_note": "The code is 10246a3 (reviewed, proved); 5279129 refreshes the vendored ERP prover; e472156 adds only release records.",
  "run_at": "14 Dec 2026, about 17:00 IST.",
  "tool": "The security part of the same independent Opus review (read-only).",
  "invoked_as": "Agent (model opus): secrets, addresses, permissions, libraries, what reaches logs.",
@@ -9,6 +9,7 @@
  "scope": "v0.1.53 to 10246a3, all eight changed files. No library is added, so there is nothing to audit.",
  "found": [
   "No security finding. No new secret, address, library or permission; manifest.json changes only the version; bridge.js only the build name.",
-  "Messages name the thing looked for only; nothing new reaches a log."
+  "Messages name the thing looked for only; nothing new reaches a log.",
+  "5279129, in this public repository: the 21 refreshed prover lines are check file paths only."
  ]
 }

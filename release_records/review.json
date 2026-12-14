@@ -1,7 +1,7 @@
 {
  "record": "review",
- "commit": "d9ef458",
- "commit_note": "The code is 10246a3 (reviewed, proved); d9ef458 adds only release records.",
+ "commit": "e472156",
+ "commit_note": "The code is 10246a3 (reviewed, proved); 5279129 refreshes the vendored ERP prover; e472156 adds only release records.",
  "run_at": "14 Dec 2026, about 17:00 IST, on the final code.",
  "tool": "Fresh independent Opus sub-agent, read-only (the earlier round review was also a fresh Opus sub-agent).",
  "invoked_as": "Agent (model opus): correctness, every other wait step in recipes.json, whether each new check can fail, dead code, secret handling.",
@@ -11,6 +11,7 @@
   "No blocking or correctness fault. walk.test.js 457, driver.test.js 455, browser_door_checks.py 139 pass.",
   "LOW, left: the Python door used to refuse every wait that saw two, also one narrowed to a day; it now allows all waits, the same as walk.js.",
   "LOW, left: a backup 'Download Listings Report' seen several times now confirms; the press after it still refuses two.",
-  "LOW, left: one walk check now repeats another."
+  "LOW, left: one walk check now repeats another.",
+  "5279129 refreshes the vendored ERP prover (21 lines of check mapping): a second Opus sub-agent found it equal to the ERP file, the hash right and nothing private."
  ]
 }
