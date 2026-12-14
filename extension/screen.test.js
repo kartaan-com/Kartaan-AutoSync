@@ -72,6 +72,8 @@ import {
   startASync,
   THE_QUEUE,
   startTheNextPlatform,
+  putTheNotStarted,
+  THE_NOT_STARTED,
   startTheScheduledSync,
   theSignInAlert,
   theSyncSummary,
@@ -3349,6 +3351,113 @@ check('AJ8: with nothing waiting the clock line on the screen says nothing about
   check('R253: the Run times words say the Evening run picks up the morning reports still failed or never tried',
     document.body.textContent.includes('still failed after the hourly tries, or never tried'));
 }
+
+{
+  /* R1003: the 13 Dec stop. A "may I fetch" question that gets no answer must not drop the rest of the queue. */
+  const yes = { status: 200, json: async () => ({ fetch: true, said: 'Go.' }) };
+  const answering = async (unanswered) => {
+    const { chrome } = installFakeChrome();
+    let asks = 0;
+    const fetch = async () => {
+      asks += 1;
+      if (asks <= unanswered) throw new TypeError('Failed to fetch');
+      return yes;
+    };
+    const parts = { book: BOOK, now: () => Date.UTC(2026, 11, 13, 10, 31), startTheNight, carryOn: async () => {}, fetch };
+    await answerThePanelsQuestion(chrome, parts, { do: 'save-the-panel-name', panel: 'xuptj' });
+    await answerThePanelsQuestion(chrome, parts, { do: 'check-the-drive' });
+    await saveTheRunPass(chrome, `${'abcDEF0123456789-_'.repeat(8)}.${'xyz789'.repeat(10)}`);
+    await chrome.storage.local.set({ [THE_QUEUE]: [['fk_returns'], ['me_orders']] });
+    return { chrome, parts, asks: () => asks };
+  };
+  const held = async (chrome, key) => (await chrome.storage.local.get(key))[key];
+
+  const once = await answering(1);
+  const first = await startTheNextPlatform(once.chrome, once.parts);
+  check('R1003: one unanswered question is asked again and the same platform starts',
+    (first.started || []).join() === 'fk_returns' && once.asks() === 2);
+  check('R1003: and the next platform is still queued', JSON.stringify(await held(once.chrome, THE_QUEUE)) === '[["me_orders"]]');
+
+  const twice = await answering(2);
+  const next = await startTheNextPlatform(twice.chrome, twice.parts);
+  check('R1003: unanswered twice, that platform is left and the next one starts',
+    (next.started || []).join() === 'me_orders' && twice.asks() === 3);
+  check('R1003: the platform left out is remembered for the end-of-sync word to Kartaan',
+    ((await held(twice.chrome, THE_SYNC_FAILED)) || []).join() === 'fk_returns');
+
+  const files = [];
+  await putTheNotStarted(twice.chrome, async () => { throw new Error('Drive said no'); });
+  await putTheNotStarted(twice.chrome, async (file) => { files.push(file); });
+  await putTheNotStarted(twice.chrome, async (file) => { files.push(file); });
+  const text = files.length ? new TextDecoder().decode(files[0].body) : '';
+  check('R1003: it is written in the run log once, and kept while Drive refuses',
+    files.length === 1 && files[0].reportId === 'run_log' && /^run_log_\d{4}-\d{2}-\d{2}T[0-9-]+Z\.txt$/.test(files[0].fileName)
+    && text.includes('fk_returns') && text.includes('could not be reached'));
+
+  const never = await answering(99);
+  const none = await startTheNextPlatform(never.chrome, never.parts);
+  check('R1003: with Kartaan never answering, each platform is asked twice and nothing starts',
+    none.started === null && none.refused.length === 2 && never.asks() === 4);
+  check('R1003: and both are remembered', ((await held(never.chrome, THE_SYNC_FAILED)) || []).join() === 'fk_returns,me_orders');
+
+  const refused = await answering(0);
+  refused.parts.fetch = async () => ({ status: 403, json: async () => ({ fetch: false, said: 'Not on your plan.' }) });
+  const no = await startTheNextPlatform(refused.chrome, refused.parts);
+  check('R1003: Kartaan\'s no is not asked again, and still stops the whole queue',
+    no.refused.length === 1 && (no.neverTried || []).join() === 'me_orders' && (await held(refused.chrome, THE_QUEUE)).length === 0);
+  const said = [];
+  await putTheNotStarted(refused.chrome, async (file) => { said.push(new TextDecoder().decode(file.body)); });
+  check('R1003: and the run log names the no and what was never tried',
+    said.length === 1 && said[0].includes('Not on your plan.') && said[0].includes('me_orders'));
+
+  /* Another platform noted while the log is being written is kept for the next write. */
+  const racing = await answering(99);
+  await startTheNextPlatform(racing.chrome, racing.parts);
+  const late = { at: 1, reportIds: ['az_ads'], why: 'late', neverTried: [] };
+  await putTheNotStarted(racing.chrome, async () => {
+    const now = await held(racing.chrome, THE_NOT_STARTED);
+    await racing.chrome.storage.local.set({ [THE_NOT_STARTED]: [...now, late] });
+  });
+  check('R1003: what is noted while Drive is being written is not lost',
+    JSON.stringify(await held(racing.chrome, THE_NOT_STARTED)) === JSON.stringify([late]));
+  await racing.chrome.storage.local.set({ [THE_NOT_STARTED]: [{ at: 'bad' }] });
+  let threw = false;
+  try { await putTheNotStarted(racing.chrome, async () => {}); } catch (wrong) { threw = true; }
+  check('R1003: a damaged note never stops the wake', !threw);
+
+  await racing.chrome.storage.local.set({ [THE_NOT_STARTED]: [{ at: 'bad' }, late] });
+  const written = [];
+  await putTheNotStarted(racing.chrome, async (one) => written.push(new TextDecoder().decode(one.body)));
+  check('R1003: a damaged note is dropped and the good one behind it is still written',
+    written.length === 1 && written[0].includes('az_ads') && (await held(racing.chrome, THE_NOT_STARTED)).length === 0);
+
+  /* A 429 the extension cannot read is still the Server speaking: asked once, and the queue stops. */
+  const busy = await answering(0);
+  let asks = 0;
+  busy.parts.fetch = async () => { asks += 1; return { status: 429, json: async () => { throw new Error('a web page'); } }; };
+  await startTheNextPlatform(busy.chrome, busy.parts);
+  check('R1003: an unreadable 429 is not asked again and stops the queue',
+    asks === 1 && (await held(busy.chrome, THE_QUEUE)).length === 0);
+  const down = await answering(0);
+  let tries = 0;
+  down.parts.fetch = async () => { tries += 1; return { status: 502, json: async () => { throw new Error('a web page'); } }; };
+  await startTheNextPlatform(down.chrome, down.parts);
+  check('R1003: an unreadable 502 is no answer: asked twice for each platform', tries === 4);
+
+  /* A night that begins while the question is out: the platform goes back to the front. */
+  const overtaken = await answering(0);
+  overtaken.parts.fetch = async () => {
+    await overtaken.chrome.storage.local.set({ [THE_NIGHT]: { startedAt: 1, finishedAt: null } });
+    throw new TypeError('Failed to fetch');
+  };
+  const waiting = await startTheNextPlatform(overtaken.chrome, overtaken.parts);
+  check('R1003: overtaken by another run, the platform waits at the front of the queue',
+    waiting.waiting === true && JSON.stringify(await held(overtaken.chrome, THE_QUEUE)) === '[["fk_returns"],["me_orders"]]');
+}
+
+/* `worker.js` has no checks of its own, so the one call that writes the run log is read from its text. */
+check('R1003: the wake writes the run log of what did not start',
+  readFileSync(new URL('worker.js', HERE), 'utf8').includes('await putTheNotStarted(chrome, putOneFileAway);'));
 
 reachedTheEnd = true;
 console.log(`\n${ran} checks, ${failures} failed.`);

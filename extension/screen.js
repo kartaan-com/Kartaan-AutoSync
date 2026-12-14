@@ -1298,13 +1298,49 @@ export async function startTheScheduledSync(chrome, parts, run = 'morning', at =
   return result;
 }
 
+/** Platforms Kartaan's no, or no answer, kept from starting, until they are written into a run log in Drive. */
+export const THE_NOT_STARTED = 'kartaan-autosync-not-started';
+
+/** NO ANSWER IS NOT A NO (R1003): `unreachable` and `garbled` are asked once more and never stop the other platforms. */
+const unanswered = (said) => Boolean(said && said.kartaanSaid && said.kartaanSaid !== 'no');
+
+/** Write what did not start into a run log of its own, then forget it. Kept for the next wake if Drive refuses. */
+export async function putTheNotStarted(chrome, put) {
+  /* Everything in the try: a throw here would stop the wake that also starts the idle-gated runs. */
+  try {
+    const held = async () => (await chrome.storage.local.get(THE_NOT_STARTED))[THE_NOT_STARTED] || [];
+    const all = await held();
+    if (!all.length) return;
+    /* A damaged note is dropped, so that it cannot hold back the good ones behind it. */
+    const list = all.filter((one) => !Number.isNaN(Date.parse(new Date(one.at).toJSON())) && one.reportIds && one.neverTried);
+    const lines = list.map((one) => `${new Date(one.at).toISOString()} Not started: ${one.reportIds.join(', ')}. ${one.why}`
+      + `${one.neverTried.length ? ` Not tried after it: ${one.neverTried.join(', ')}.` : ''}`);
+    if (list.length) await put({
+      reportId: 'run_log',
+      fileName: `run_log_${new Date(list[0].at).toISOString().replace(/[:.]/g, '-')}.txt`,
+      body: new TextEncoder().encode(`Kartaan AutoSync run log\n${lines.join('\n')}\n`),
+    });
+    /* Only what was written is forgotten: a platform can be noted while Drive is being written. */
+    const written = new Set(all.map((one) => JSON.stringify(one)));
+    await chrome.storage.local.set({ [THE_NOT_STARTED]: (await held()).filter((one) => !written.has(JSON.stringify(one))) });
+  } catch (wrong) {
+    console.warn('Kartaan Auto-sync: the run log could not be put in Drive.', wrong);
+  }
+}
+
 /** Start the next platform of the scheduled sync, if any is left. A sync already
  *  going keeps the queue, and the next platform starts when that one ends. */
 export async function startTheNextPlatform(chrome, parts) {
-  const left = [...((await chrome.storage.local.get(THE_QUEUE))[THE_QUEUE] || [])];
+  const queued = async () => [...((await chrome.storage.local.get(THE_QUEUE))[THE_QUEUE] || [])];
   const refused = [];
   const neverTried = [];
-  while (left.length) {
+  /* Once true, the failed ids already remembered are kept, by this loop and by the next start. */
+  let keeping = Boolean(parts.continuing);
+  for (;;) {
+    /* Read fresh each time: an unanswered ask takes half a minute, and another starter may have added to it. */
+    // eslint-disable-next-line no-await-in-loop
+    const left = await queued();
+    if (!left.length) break;
     /* A Run now entry carries its days (A61, Job 5b); a timed one is the ids alone. */
     const entry = left.shift();
     const { reportIds, ...how } = Array.isArray(entry) ? { reportIds: entry } : entry;
@@ -1315,29 +1351,60 @@ export async function startTheNextPlatform(chrome, parts) {
     if (night && !night.finishedAt) return { started: null, waiting: true, refused };
     // eslint-disable-next-line no-await-in-loop
     await chrome.storage.local.set({ [THE_QUEUE]: left });
-    // eslint-disable-next-line no-await-in-loop
-    const said = await startASync(chrome, parts, {
-      reportIds, ...how, run: how.run || (timed ? 'morning' : ''), timed, continuing: Boolean(parts.continuing),
+    const ask = () => startASync(chrome, parts, {
+      reportIds, ...how, run: how.run || (timed ? 'morning' : ''), timed, continuing: keeping,
     });
+    // eslint-disable-next-line no-await-in-loop
+    let said = await ask();
+    // eslint-disable-next-line no-await-in-loop
+    if (unanswered(said)) said = await ask();
     if (said && said.started) return { started: reportIds, refused };
+    /* A night that began while we were asking refuses this one: it goes back to the front and waits its turn. */
+    // eslint-disable-next-line no-await-in-loop
+    const meanwhile = await theNight(chrome);
+    if (meanwhile && !meanwhile.finishedAt) {
+      // eslint-disable-next-line no-await-in-loop
+      await chrome.storage.local.set({ [THE_QUEUE]: [entry, ...await queued()] });
+      return { started: null, waiting: true, refused };
+    }
     refused.push({ reportIds, wrong: (said && said.wrong) || '' });
+    /* A first platform with no answer is remembered too: a list left by an abandoned sync is cleared first. */
+    if (!keeping && unanswered(said)) {
+      // eslint-disable-next-line no-await-in-loop
+      await chrome.storage.local.remove(THE_SYNC_FAILED);
+      keeping = true;
+    }
     /* **A PLATFORM REFUSED IN THE MIDDLE OF A SYNC IS REMEMBERED AS NOT FETCHED (AJ9 3b review).** Otherwise a later platform
-     * that does start would end the sync and tell only what that one and the first one failed. Only for a sync already going. */
-    if (parts.continuing) {
+     * that does start would end the sync and tell only what that one and the first one failed. */
+    if (keeping) {
       // eslint-disable-next-line no-await-in-loop
       const before = (await chrome.storage.local.get(THE_SYNC_FAILED))[THE_SYNC_FAILED] || [];
       // eslint-disable-next-line no-await-in-loop
       await chrome.storage.local.set({ [THE_SYNC_FAILED]: [...new Set([...before, ...reportIds])] });
     }
-    /* **KARTAAN'S NO (OR NO ANSWER) STOPS THE WHOLE QUEUE.** The next platform would only ask the same question and
-     * get the same answer -- and the server counts every ask against a thirty-a-day allowance. */
+    /* **KARTAAN'S NO STOPS THE WHOLE QUEUE.** The next platform would only ask the same question and get the same
+     * answer -- and the server counts every ask against a thirty-a-day allowance. NO ANSWER goes on to the next. */
     if (said && said.kartaanSaid) {
       /* **THE PLATFORMS NEVER TRIED ARE KEPT (neverTried), AND THE EARLIER PLATFORMS' FAILED LIST IS KEPT TOO (AJ9 3b).** The
        * one place that tells (`tellForASyncThatCannotContinue`) names both, so a report that did not get fetched is not
        * left without a word to him just because Kartaan said no to starting the next platform. */
-      for (const rest of left) neverTried.push(...(Array.isArray(rest) ? rest : rest.reportIds));
-      await chrome.storage.local.set({ [THE_QUEUE]: [] });
-      break;
+      if (!unanswered(said)) {
+        // eslint-disable-next-line no-await-in-loop
+        for (const rest of await queued()) neverTried.push(...(Array.isArray(rest) ? rest : rest.reportIds));
+      }
+      // eslint-disable-next-line no-await-in-loop
+      const noted = (await chrome.storage.local.get(THE_NOT_STARTED))[THE_NOT_STARTED] || [];
+      // eslint-disable-next-line no-await-in-loop
+      await chrome.storage.local.set({
+        [THE_NOT_STARTED]: [...noted, {
+          at: (parts.now || Date.now)(), reportIds, why: said.wrong, neverTried: [...neverTried],
+        }].slice(-20),
+      });
+      if (!unanswered(said)) {
+        // eslint-disable-next-line no-await-in-loop
+        await chrome.storage.local.set({ [THE_QUEUE]: [] });
+        break;
+      }
     }
   }
   return { started: null, refused, neverTried };
@@ -1461,7 +1528,8 @@ async function startASyncInTurn(chrome, parts, asked) {
      * were. **ONLY A CLEAR YES, OR NO PASS SAVED, GOES ON** (`askMayFetch`). The same door serves Run now, resume,
      * the hourly re-check and the timed sync, so none of them can start a sync another could not. */
     const mayFetch = await askMayFetch(chrome, parts.fetch);
-    if (!mayFetch.go) return { wrong: mayFetch.said, kartaanSaid: mayFetch.kind };
+    /* A 403, 429 or 503 is the Server speaking, however garbled: not asked again. */
+    if (!mayFetch.go) return { wrong: mayFetch.said, kartaanSaid: [403, 429, 503].includes(mayFetch.status) ? 'no' : mayFetch.kind };
     /* **A NEW WHOLE SYNC STARTS WITH NO FAILED IDS REMEMBERED** (a list left by an abandoned sync is never sent).
      * The next platform of a sync already going (`asked.continuing`) keeps what the earlier ones left. */
     if (!asked.continuing) await chrome.storage.local.remove(THE_SYNC_FAILED);
