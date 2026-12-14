@@ -1,7 +1,7 @@
 {
  "record": "security",
- "commit": "10246a3",
- "commit_note": "10246a3 is the code. The commit after it adds release records only.",
+ "commit": "ce88bc4",
+ "commit_note": "The code is 10246a3 (reviewed, proved); ce88bc4 adds only release records.",
  "run_at": "14 Dec 2026, about 17:00 IST.",
  "tool": "The security part of the same independent Opus review (read-only).",
  "invoked_as": "Agent (model opus): secrets, addresses, permissions, libraries, what reaches logs.",
