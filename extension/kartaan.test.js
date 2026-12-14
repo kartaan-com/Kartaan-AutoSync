@@ -766,7 +766,7 @@ async function oneNightThatEnds({ chrome, tell, doing, failedId, at }) {
   check('PROOF: with the union removed from nightly.js that check goes red',
     !unions(NIGHTLY.replace('const ids = [...new Set([...before, ...thisNights])]', 'const ids = [...new Set([...thisNights])]')));
   const clearsAtStart = (t) => t.includes('if (!asked.continuing) await chrome.storage.local.remove(THE_SYNC_FAILED)')
-    && t.includes('timed, continuing: Boolean(parts.continuing)');
+    && t.includes('let keeping = Boolean(parts.continuing);') && t.includes('timed, continuing: keeping,');
   check('screen.js clears the list when a whole sync starts, but not for the next platform of one', clearsAtStart(SCREEN));
   check('PROOF: with the clearing removed from screen.js that check goes red',
     !clearsAtStart(SCREEN.replace('if (!asked.continuing) await', 'if (false) await')));

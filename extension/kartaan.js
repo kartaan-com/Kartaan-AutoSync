@@ -223,14 +223,14 @@ async function askMayFetchInWords(chrome, fetchImpl, timeoutMs) {
   const got = await postForm(fetchImpl, MAY_FETCH_ADDRESS, { pass }, timeoutMs);
   if (got.kind !== 'answered') {
     return {
-      go: false, asked: true, kind: got.kind, said: cleaned(whyNoAnswer(got, 'the sync was not started'), pass),
+      go: false, asked: true, kind: got.kind, status: got.status, said: cleaned(whyNoAnswer(got, 'the sync was not started'), pass),
     };
   }
   const { status, body } = got;
   const theirWords = typeof body.said === 'string' ? cleaned(body.said, pass) : '';
   if (typeof body.fetch !== 'boolean') {
     return {
-      go: false, asked: true, kind: 'garbled',
+      go: false, asked: true, kind: 'garbled', status,
       said: `Kartaan answered (status ${status}) but not with a yes or a no, so the sync was not started.`
         + `${theirWords ? ` It said: ${theirWords}` : ''}`,
     };
@@ -241,7 +241,7 @@ async function askMayFetchInWords(chrome, fetchImpl, timeoutMs) {
   if (body.fetch === true) {
     /* A yes under a 403, 429 or 503 contradicts itself; a refusal wins, because starting on a doubt is the wrong way round. */
     return {
-      go: false, asked: true, kind: 'garbled',
+      go: false, asked: true, kind: 'garbled', status,
       said: `Kartaan's answer did not agree with itself (status ${status}), so the sync was not started.`
         + `${theirWords ? ` It said: ${theirWords}` : ''}`,
     };
