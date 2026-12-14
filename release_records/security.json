@@ -1,7 +1,7 @@
 {
  "record": "security",
- "commit": "e472156",
- "commit_note": "The code is 10246a3 (reviewed, proved); 5279129 refreshes the vendored ERP prover; e472156 adds only release records.",
+ "commit": "36d055c",
+ "commit_note": "The code is 10246a3 (reviewed, proved); 5279129 and 3e25ed6 refresh the vendored ERP prover; 36d055c adds only release records.",
  "run_at": "14 Dec 2026, about 17:00 IST.",
  "tool": "The security part of the same independent Opus review (read-only).",
  "invoked_as": "Agent (model opus): secrets, addresses, permissions, libraries, what reaches logs.",

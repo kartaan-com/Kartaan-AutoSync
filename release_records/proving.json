@@ -1,7 +1,7 @@
 {
  "record": "proving",
- "commit": "e472156",
- "commit_note": "The code is 10246a3 (reviewed, proved); 5279129 refreshes the vendored ERP prover; e472156 adds only release records.",
+ "commit": "36d055c",
+ "commit_note": "The code is 10246a3 (reviewed, proved); 5279129 and 3e25ed6 refresh the vendored ERP prover; 36d055c adds only release records.",
  "run_at": "14 Dec 2026, about 17:05 to 17:20 IST, on this computer, 14 minutes.",
  "tool": "D:/Control/tools/proving_gate.py here (slot 1): one changed program line taken back out at a time, the covering checks run, the line restored.",
  "invoked_as": "proving_gate.py here R986 D:/Kartaan/work/r986-rel 10246a3 -- python r986-faults.py",
