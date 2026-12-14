@@ -34,7 +34,7 @@ import { VERSION_URL } from './update.js';
 import { aFreshInstallId, theLinesFor, theRecordNameFor } from './record.js';
 import {
   THE_PANEL_ASKS, alreadyCarriedOn, answerThePanelsQuestion, markCarriedOn, releaseCarriedOn, rememberTheNight,
-  startASync, startTheNextPlatform, startTheScheduledSync, tellForASyncThatCannotContinue, theSetup,
+  startASync, startTheNextPlatform, putTheNotStarted, startTheScheduledSync, tellForASyncThatCannotContinue, theSetup,
   theSignInAlert, theSyncSummary,
 } from './screen.js';
 
@@ -109,6 +109,8 @@ const carryOn = async () => {
       throw wrong;
     }
   }
+  /* What Kartaan's no, or no answer, kept from starting goes into the run log (R1003). */
+  await putTheNotStarted(chrome, putOneFileAway);
   return moved;
 };
 
