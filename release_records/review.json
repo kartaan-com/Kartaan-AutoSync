@@ -1,16 +1,16 @@
 {
  "record": "review",
- "commit": "024f545",
- "commit_note": "The code is 48b4646 (the reviewed staged change, moved onto 'Announce 0.1.52', which touches version.json only); 024f545 adds only release_records/asks.json.",
- "run_at": "8 Dec 2026 (CC1-5 run 1 about 13:00-14:00; run 2 about 21:05).",
- "tool": "Fresh independent Opus 5.5 sub-agents, read-only: two on the change as first built, a third on it re-applied on 0.1.52.",
- "invoked_as": "Agent (general-purpose, model opus): correctness, whether each new check can fail, network reach from the checks, overlap with 0.1.52, dead code, secret handling.",
- "ran_by": "Sub-agents that wrote none of the code. DeepSeek wrote autosync/run_notices.py; CC1-5 runs 1 and 2 (Sonnet 5.5) wrote the wiring, workflow step and checks.",
- "scope": "v0.1.52 to 48b4646: autosync run_notices, nightly, start and their checks; the autosync workflow; extension bridge.js and manifest.json (0.1.53); tools/work.json.",
+ "commit": "10246a3",
+ "commit_note": "10246a3 is the code. The commit after it adds release records only.",
+ "run_at": "14 Dec 2026, about 17:00 IST, on the final code.",
+ "tool": "Fresh independent Opus sub-agent, read-only (the earlier round review was also a fresh Opus sub-agent).",
+ "invoked_as": "Agent (model opus): correctness, every other wait step in recipes.json, whether each new check can fail, dead code, secret handling.",
+ "ran_by": "A sub-agent that wrote none of the code. The code was written by the R986 builder (Sonnet 5.5).",
+ "scope": "v0.1.53 to 10246a3: extension walk.js, bridge.js, manifest.json, walk and driver checks; autosync browser.py, browser_door.py and its checks.",
  "found": [
-  "Run 1 first read: 3 medium and low findings, all fixed; its second read passed.",
-  "Run 2 read: PASS, no high or medium finding; nothing 0.1.52 brought touches the same lines.",
-  "LOW, left: the subprocess check stays off the network only because the code honours an empty pass; the in-process check would go red first.",
-  "LOW, left: the checks' temporary folder is not deleted; it holds counts and report ids only."
+  "No blocking or correctness fault. walk.test.js 457, driver.test.js 455, browser_door_checks.py 139 pass.",
+  "LOW, left: the Python door used to refuse every wait that saw two, also one narrowed to a day; it now allows all waits, the same as walk.js.",
+  "LOW, left: a backup 'Download Listings Report' seen several times now confirms; the press after it still refuses two.",
+  "LOW, left: one walk check now repeats another."
  ]
 }

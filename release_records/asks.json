@@ -1,34 +1,24 @@
 {
   "record": "asks",
   "product": "Kartaan AutoSync",
-  "round": "CC1-5",
-  "commit": "48b4646",
-  "run_at": "8 Dec 2026 (CC1-5 run 2): the checks on this computer with a stand-in Server; nothing sent to the live Server.",
-  "ran_by": "CC1-5 run 2 (Sonnet 5.5, worker for Kartaan Control)",
+  "round": "R986",
+  "commit": "10246a3",
+  "run_at": "14 Dec 2026, on the HP by Control, 16:40 to 16:46 IST, and this computer's checks.",
+  "ran_by": "Kartaan Control (the HP run); the R986 release session (checks)",
   "asks": [
     {
       "id": "1",
-      "ask": "PLAN-CC1 CC1-5 (D1262): AutoSync says when its run starts",
-      "expected": "A run that really starts hands 'started' to the Server; a tick that is not due says nothing",
-      "status": "built, not seen live",
-      "seen_how": "Checks: the start sends one message; a tick that is not due calls nothing.",
-      "planned_check": "The first real run on 0.1.53: its run log, and the Discord runs channel once Discord is connected (R907)"
+      "ask": "R986: Flipkart orders and payments land every day",
+      "expected": "A request Flipkart confirms twice is taken as confirmed, and the files land",
+      "status": "works",
+      "seen_how": "HP run of 14 Dec: confirmation accepted; the orders file and the 12 Dec payments file landed in his Drive."
     },
     {
       "id": "2",
-      "ask": "AutoSync says when the run ends, stops or fails",
-      "expected": "A last step that always runs tells finished with counts, stopped, failed or cancelled",
-      "status": "built, not seen live",
-      "seen_how": "Checks: each ending sends its own words to both doors; the workflow step runs always and cannot turn the job red.",
-      "planned_check": "The first real run on 0.1.53. Not verified: that the step runs after the job's 60 minute limit."
-    },
-    {
-      "id": "3",
-      "ask": "Every message starts with the business name",
-      "expected": "The Server puts the name first; AutoSync's words carry no name and no customer data",
-      "status": "built, not seen live",
-      "seen_how": "Checks: the words hold counts and report names only. The name is added by the Server, read in its code by run 1.",
-      "planned_check": "The first message in the Discord runs channel"
+      "ask": "R986: days he placed by hand count as had",
+      "expected": "A day whose file he uploaded himself is not fetched again",
+      "status": "not built",
+      "seen_how": "Read in code: AutoSync may only see files it made. Days marked 'needs you' can be cleared with the panel button."
     }
   ]
 }

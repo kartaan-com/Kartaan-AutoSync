@@ -1,16 +1,15 @@
 {
  "record": "proving",
- "commit": "024f545",
- "commit_note": "The program lines tried are those of 48b4646; 024f545 adds only release_records/asks.json. No GitHub proving run: AutoSync's proving is by hand (R206, Control's ruling).",
- "run_at": "8 Dec 2026, about 20:55-21:10 (CC1-5 run 2).",
- "tool": "By hand on the Dell, in a copy: one changed line or statement taken out at a time, the covering checks file run, then restored.",
- "invoked_as": "faults.py <copy> autosync/run_notices.py autosync/nightly.py autosync/start.py .github/workflows/autosync.yml (run_notices_checks.py or nightly_checks.py for each).",
- "ran_by": "CC1-5 run 2 (Sonnet 5.5, worker for Kartaan Control).",
- "scope": "Every changed program line between v0.1.52 and the commit (comments and the two version lines not counted): 136 faults, 136 caught, 0 survived. A line that is only part of a statement was tried with its whole statement.",
+ "commit": "10246a3",
+ "commit_note": "The commit after 10246a3 adds release records only. No GitHub proving run.",
+ "run_at": "14 Dec 2026, about 17:05 to 17:20 IST, on this computer, 14 minutes.",
+ "tool": "D:/Control/tools/proving_gate.py here (slot 1): one changed program line taken back out at a time, the covering checks run, the line restored.",
+ "invoked_as": "proving_gate.py here R986 D:/Kartaan/work/r986-rel 10246a3 -- python r986-faults.py",
+ "ran_by": "The R986 release session (Sonnet 5.5, worker for Kartaan Control).",
+ "scope": "Every changed program line between v0.1.53 and the commit: the wait rule in extension/walk.js and autosync/browser_door.py. Comments and the two version lines are not counted.",
  "found": [
-  "First pass: 137 faults, 14 survived: no complaint with no RUNNER_TEMP, report-name underscores, silence for a taken message, the no-pass line at start and at end, the file run as the workflow runs it, start.py's import, the step's env line. A check was added for each.",
-  "One needless line the proving exposed (sys.exit(0) in run_notices.py) was removed.",
-  "Second pass on the final code: 136 of 136 caught."
+  "Six faults on the changed program lines, all six caught: backup words shown twice, a wait refusing two, and a press not refusing two, in both the extension and the Python door.",
+  "The two version lines (bridge.js BUILD, manifest.json) were also put back to the old number: no check goes red. They are held by the release itself, which refuses a tag the files do not name."
  ],
  "survivors": []
 }

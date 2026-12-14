@@ -1,0 +1,16 @@
+{
+  "code": "R986",
+  "commit": "10246a3",
+  "result": "PASS",
+  "run_at": "14 Dec 2026, 16:40 to 16:46 IST, on the HP (Control). The three extension files on the HP were compared with 10246a3 at 16:57 and are the same.",
+  "tried": [
+    "The extension loaded on the HP as 0.1.54; autosync_status said v0.1.54, ready.",
+    "One ask for Flipkart orders and payments of 13 Dec: the confirmation was accepted, the step that failed before.",
+    "Orders landed in his Drive: flipkart_fk_orders_2026-11-14_to_2026-12-13.xlsx, 88657 bytes.",
+    "Payments landed for 12 Dec: flipkart_fk_payments_2026-12-12.xlsx, 51838 bytes. Flipkart had not built 13 Dec."
+  ],
+  "not_tried": [
+    "The same rule in the Python door (autosync/browser_door.py), which runs in a seller's GitHub run: checked by its own checks only.",
+    "A press that finds two things still refusing: checks only."
+  ]
+}
