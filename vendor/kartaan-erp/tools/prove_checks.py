@@ -102,6 +102,9 @@ ROOT = Path(__file__).resolve().parent.parent
 # than one file -- job work's correction code is checked by its own files beside the old ones. A change is CAUGHT when any
 # of the files goes red, and SURVIVES only when all of them pass. A single name behaves exactly as it always did.
 COVERED_BY = {
+    # CC1-3: the page's calls to the Server for Discord are checked in the section's checks file, which draws the section with them.
+    'src/app/centre-discord.js': ['src/app/screens/discord-section.test.js'],
+    'src/app/screens/settings-screen.js': ['src/app/screens/settings-screen.test.js', 'src/app/screens/discord-section.test.js'],
     # The Ads screen (ER4f): the detail figures (keywords, placements, products, wasted spend, incrementality) are checked in the figures file.
     'src/modules/ads/ads-screen.js': ['src/modules/ads/ads-screen.test.js', 'src/modules/ads/ads-screen-views.test.js'],
     'src/modules/ads/ads-detail.js': ['src/modules/ads/ads-detail.test.js', 'src/modules/ads/ads-figures.test.js'],
@@ -166,6 +169,24 @@ def checks_list(checks):
     if checks is None:
         return []
     return [checks] if isinstance(checks, str) else list(checks)
+
+
+# R762-7b (J289): that each of these says a caught error in the shared sentence is held for all of them in one file.
+for _source in (
+    'src/app/alerts-storage.js', 'src/app/expiry-notices.js', 'src/app/screens/business-screen.js', 'src/app/shell.js',
+    'src/modules/items/items.js', 'src/modules/products/about-one-listing.js', 'src/modules/products/add-product.js',
+    'src/modules/products/assign-file-screen.js', 'src/modules/products/move-form.js',
+    'src/modules/products/needs-review.js', 'src/modules/products/product-kinds.js', 'src/modules/products/products.js',
+    'src/modules/products/reassign-screen.js', 'src/shared/components/form.js', 'src/shared/components/screen.js',
+    'src/shared/data/directory.js',
+):
+    COVERED_BY[_source] = [*checks_list(COVERED_BY.get(_source, _source[:-3] + '.test.js')),
+                           'src/shared/library-errors.test.js']
+# R991 (a bill line keeps one number): its checks drive these through a whole save, cancel and check.
+for _source in (
+    'src/modules/purchases/inspection.js', 'src/modules/purchases/purchases.js', 'src/modules/stock/stock.js', 'src/shared/definitions/purchases.js', 'src/shared/definitions/stock-ledger.js',
+):
+    COVERED_BY[_source] = [*checks_list(COVERED_BY.get(_source, _source[:-3] + '.test.js')), 'src/modules/stock/line-id.test.js']
 
 
 # Source files nothing can prove yet. Each one is a written admission, not an
