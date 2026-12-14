@@ -104,6 +104,10 @@ on:
         description: 'Run even if one already ran in the last 24 hours'
         type: boolean
         default: false
+      amazon_history:
+        description: 'Past Amazon orders and returns, e.g. 2026-01-01:2026-08-25,2026-09-01 (leave empty for a normal run)'
+        type: string
+        default: ''
 
   # **AND THE TRIGGER THAT LETS EVERY SELLER'S OWN GITHUB RUN THIS WITHOUT
   # HOLDING A COPY OF IT (D121, D122).**
@@ -166,6 +170,12 @@ on:
         default: ''
       merge_figures:
         description: 'For apply: the figures the plan printed, the whole line, e.g. moves=40 collisions=0 left=2 stamp=1a2b3c4d'
+        type: string
+        required: false
+        default: ''
+      # Past Amazon orders and returns for named days (R1003, `history.py`), by hand only. A caller from before it passes nothing.
+      amazon_history:
+        description: 'Past Amazon orders and returns, e.g. 2026-01-01:2026-08-25,2026-09-01 (leave empty for a normal run)'
         type: string
         required: false
         default: ''
@@ -457,6 +467,8 @@ jobs:
           # Set only by the button, only for the one-time merge (job 34); empty on every night.
           MERGE: ${{ inputs.merge }}
           MERGE_FIGURES: ${{ inputs.merge_figures }}
+          # Set only by the button: past Amazon days instead of a night (R1003); empty on every night.
+          AMAZON_HISTORY: ${{ inputs.amazon_history }}
           #
           # **THE HOUR THE SELLER CHOSE IS NOT HERE, and that is D114.** It used
           # to be a secret nobody set. It is now READ, every run, off the business
@@ -483,7 +495,7 @@ jobs:
       # notes it and sends it to the seller's Discord. A tick that was not due says nothing (`run_notices.py`),
       # and this step never changes how the job ends.
       - name: Tell Kartaan how the run ended
-        if: always() && inputs.merge == ''
+        if: always() && inputs.merge == '' && !inputs.amazon_history
         continue-on-error: true
         working-directory: autosync
         env:
