@@ -187,10 +187,10 @@ const withAPass = async (chrome) => saveTheRunPass(chrome, PASS);
     stuck.go === false && stuck.said.includes('did not answer'));
   const html = await askMayFetch(chrome, aServerThat({ status: 502, notJson: true }).fetch);
   check('garbled: an answer that is not JSON is a no, in words',
-    html.go === false && html.kind === 'garbled' && html.said.includes('502'));
+    html.go === false && html.kind === 'garbled' && html.said.includes('502') && html.status === 502);
   const odd = await askMayFetch(chrome, aServerThat({ body: { yes: 'please' } }).fetch);
   check('garbled: JSON of a shape the server never sends is a no, in words',
-    odd.go === false && odd.kind === 'garbled' && odd.said.includes('not with a yes or a no'));
+    odd.go === false && odd.kind === 'garbled' && odd.said.includes('not with a yes or a no') && odd.status === 200);
   const list = await askMayFetch(chrome, aServerThat({ body: [true] }).fetch);
   check('garbled: JSON that is not an object is a no', list.go === false && list.kind === 'garbled');
   const sayingIt = await askMayFetch(chrome, aServerThat({ body: { fetch: false, said: `your pass ${PASS} is bad` } }).fetch);
