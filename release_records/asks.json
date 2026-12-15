@@ -3,7 +3,7 @@
   "product": "Kartaan AutoSync",
   "round": "R254-A1",
   "commit": "413e35d",
-  "run_at": "15 Dec 2026, 17:03 to 17:40 IST, on the HP (builder, Control's slot 17:00 to 18:30), and this computer's checks.",
+  "run_at": "15 Dec 2026, 17:02 to 17:07 IST (files copied 17:02:57 by the Dell's clock, one run asked 17:06:41 and finished 17:06:42 by the extension's own log), on the HP (builder, Control's slot 17:00 to 18:30), and this computer's checks.",
   "ran_by": "The R254-A1 builder session",
   "asks": [
     {
