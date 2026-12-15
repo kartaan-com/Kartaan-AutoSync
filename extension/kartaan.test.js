@@ -164,7 +164,7 @@ const withAPass = async (chrome) => saveTheRunPass(chrome, PASS);
     bare.go === false && bare.said.includes('403'));
   const contradicts = await askMayFetch(chrome, aServerThat({ status: 403, body: { fetch: true, said: 'ok' } }).fetch);
   check('a yes under a 403 is not trusted: it is a no, said as such',
-    contradicts.go === false && contradicts.kind === 'garbled');
+    contradicts.go === false && contradicts.kind === 'garbled' && contradicts.status === 403);
 }
 
 {

@@ -3453,6 +3453,22 @@ check('AJ8: with nothing waiting the clock line on the screen says nothing about
   const waiting = await startTheNextPlatform(overtaken.chrome, overtaken.parts);
   check('R1003: overtaken by another run, the platform waits at the front of the queue',
     waiting.waiting === true && JSON.stringify(await held(overtaken.chrome, THE_QUEUE)) === '[["fk_returns"],["me_orders"]]');
+
+  /* Proving survivors of 0.1.55: the time in the log, an empty list, notes of the wrong shape, an old failed list. */
+  check('R1003: the run log line carries the time it was noted', text.includes('2026-12-13T10:31'));
+  const shapes = await answering(0);
+  const odd = { at: 1, reportIds: 'fk_returns', why: 'x', neverTried: [] };
+  const odder = { at: 1, reportIds: ['fk_returns'], why: 'x', neverTried: 'me_orders' };
+  await shapes.chrome.storage.local.set({ [THE_NOT_STARTED]: [odd, odder, late] });
+  const wrote = [];
+  await putTheNotStarted(shapes.chrome, async (one) => wrote.push(new TextDecoder().decode(one.body)));
+  check('R1003: a note whose lists are not lists is dropped, the good one is written',
+    wrote.length === 1 && wrote[0].includes('az_ads') && !wrote[0].includes('fk_returns'));
+  const abandoned = await answering(99);
+  await abandoned.chrome.storage.local.set({ [THE_SYNC_FAILED]: ['old_report'] });
+  await startTheNextPlatform(abandoned.chrome, abandoned.parts);
+  check('R1003: a failed list left by an abandoned sync is not carried into this one',
+    ((await held(abandoned.chrome, THE_SYNC_FAILED)) || []).join() === 'fk_returns,me_orders');
 }
 
 /* `worker.js` has no checks of its own, so the one call that writes the run log is read from its text. */
