@@ -1,7 +1,7 @@
 {
  "record": "review",
- "commit": "6fd6f34",
- "commit_note": "The code is dd86205 (reviewed, proved); the commits after it add only release records.",
+ "commit": "d35fd15",
+ "commit_note": "The code is dd86205 (reviewed, proved); the commits after it add only three checks in kartaan.test.js (each shown to go red when its program line is changed), the asks record and these release records.",
  "run_at": "15 Dec 2026, about 15:00 to 17:35 IST, on the final code.",
  "tool": "Fresh independent Opus sub-agent, read-only, resumed for each later change.",
  "invoked_as": "Agent (model opus): correctness of startTheNextPlatform and putTheNotStarted, loops, saved notes, whether each new check can fail, the vendored prover copy, then each later change.",
