@@ -8,51 +8,131 @@
   "asks": [
     {
       "ask": "A1: when Kartaan gives no answer to 'may I fetch', ask once more; a reply the Server sent but that cannot be read is not asked again",
-      "covers": {"BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": ["YES 1", "BUILD 1"]},
+      "covers": {
+        "BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": [
+          "YES 1",
+          "BUILD 1"
+        ],
+        "BRIEF_R254-A1-run2-RELEASE.md": [
+          "YES 1",
+          "YES 2",
+          "BUILD 1",
+          "BUILD 2"
+        ]
+      },
       "status": "works",
       "seen_how": "Checks with a stand-in Kartaan (screen.test.js 574 and kartaan.test.js 149 pass; unanswered once starts the platform, unanswered twice leaves it, an unreadable 502 asks once and stops the queue). NOT seen on the HP: Kartaan cannot be made silent there without changing the HP's network."
     },
     {
       "ask": "A1: a platform with no answer is left out and the next platform still starts; a real no still stops the queue",
-      "covers": {"BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": ["YES 1", "BUILD 1"]},
+      "covers": {
+        "BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": [
+          "YES 1",
+          "BUILD 1"
+        ],
+        "BRIEF_R254-A1-run2-RELEASE.md": [
+          "YES 1",
+          "BUILD 1"
+        ]
+      },
       "status": "works",
       "seen_how": "Same checks. NOT seen on the HP."
     },
     {
       "ask": "A1: what did not start is written to a run log in Drive",
-      "covers": {"BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": ["YES 1", "BUILD 1"]},
+      "covers": {
+        "BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": [
+          "YES 1",
+          "BUILD 1"
+        ],
+        "BRIEF_R254-A1-run2-RELEASE.md": [
+          "YES 1",
+          "BUILD 1"
+        ]
+      },
       "status": "works",
       "seen_how": "Checks (written once, kept while Drive refuses, a damaged note dropped). NOT seen on the HP for the same reason."
     },
     {
       "ask": "A1: 0.1.55 runs on the HP and the normal path is unharmed",
-      "covers": {"BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": ["YES 1", "BUILD 1"]},
+      "covers": {
+        "BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": [
+          "YES 1",
+          "BUILD 1"
+        ],
+        "BRIEF_R254-A1-run2-RELEASE.md": [
+          "YES 1",
+          "BUILD 1"
+        ]
+      },
       "status": "works",
       "seen_how": "HP, 15 Dec, twice: five files (then the final screen.js, hash matched) put in the folder Chrome loads, autosync_reload, autosync_status said running v0.1.55 ready_to_run true Drive connected; one by-hand Amazon report was asked (17:06:41 and 17:37) and finished saying the day was already fetched, so nothing new landed."
     },
     {
       "ask": "Read the code: how many times a report is tried and what is said when it gives up",
-      "covers": {"BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": ["BUILD 3"]},
+      "covers": {
+        "BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": [
+          "BUILD 3"
+        ]
+      },
       "status": "works",
       "seen_how": "Read in code, reported to Control 15 Dec: a failed report is already tried again in 0.1.54, hourly, up to 3 tries (screen.js panel note); 0.1.55 changes only the 'may I fetch' ask."
     },
     {
       "ask": "A second try keeps away from Dispatch's print hours",
-      "covers": {"BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": ["BUILD 3"]},
+      "covers": {
+        "BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": [
+          "BUILD 3"
+        ]
+      },
       "status": "other release",
       "row": "R1088"
     },
     {
       "ask": "A2: past Amazon orders for the history, 0.1.56, its own release after 0.1.55 is live",
-      "covers": {"BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": ["YES 2", "BUILD 2"]},
+      "covers": {
+        "BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": [
+          "YES 2",
+          "BUILD 2"
+        ],
+        "BRIEF_R254-A1-run2-RELEASE.md": [
+          "YES 3",
+          "BUILD 3"
+        ]
+      },
       "status": "other release",
       "row": "R1087"
     },
     {
       "ask": "Write nothing new beyond the round",
-      "covers": {"BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": ["BUILD 4"]},
+      "covers": {
+        "BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": [
+          "BUILD 4"
+        ]
+      },
       "status": "works",
       "seen_how": "The branch adds to 0.1.55 only: the version, two small fixes from review (note lists, missing reason), the Server-reply rule from the security read, the refreshed ERP prover copy the repository's own check demanded, and checks. No working report's page was opened except one by-hand Amazon run, which Control authorised for the try."
+    },
+    {
+      "ask": "Run 2: the three proving lines kartaan.js 226, 233, 244 are settled and the survivor count is corrected",
+      "covers": {
+        "BRIEF_R254-A1-run2-RELEASE.md": [
+          "BUILD 1"
+        ]
+      },
+      "status": "works",
+      "seen_how": "Each of the three lines changed by hand to asked: false makes 2 checks go red (kartaan.test.js, 149 pass on the real code); proving.json now says four survivors in screen.js and three in kartaan.js were counted, the three now caught. Commit 17cf869."
+    },
+    {
+      "ask": "Run 2: the What's new line goes out word for word",
+      "covers": {
+        "BRIEF_R254-A1-run2-RELEASE.md": [
+          "YES 2",
+          "BUILD 2"
+        ]
+      },
+      "status": "works",
+      "seen_how": "ROUND-autosync-v0.1.55.md and the announcement step use the line from the brief unchanged; checked again at the announcement."
     }
   ]
 }
