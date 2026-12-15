@@ -1,15 +1,37 @@
 {
  "record": "proving",
- "commit": "36d055c",
- "commit_note": "The code is 10246a3 (reviewed, proved); 5279129 and 3e25ed6 refresh the vendored ERP prover; 36d055c adds only release records.",
- "run_at": "14 Dec 2026, about 17:05 to 17:20 IST, on this computer, 14 minutes.",
- "tool": "D:/Control/tools/proving_gate.py here (slot 1): one changed program line taken back out at a time, the covering checks run, the line restored.",
- "invoked_as": "proving_gate.py here R986 D:/Kartaan/work/r986-rel 10246a3 -- python r986-faults.py",
- "ran_by": "The R986 release session (Sonnet 5.5, worker for Kartaan Control).",
- "scope": "Every changed program line between v0.1.53 and the commit: the wait rule in extension/walk.js and autosync/browser_door.py. Comments and the two version lines are not counted.",
+ "commit": "ae134f5",
+ "commit_note": "The code is dd86205; the commits after it add only three checks in kartaan.test.js (each shown to go red when its program line is changed), the copy of the ERP prover refreshed to the ERP GitHub master 0495b21 (a test tool, no program line), the asks record and these release records.",
+ "run_at": "15 Dec 2026, 17:38 to 17:43 IST, on this computer, 5 minutes.",
+ "tool": "D:/Control/tools/proving_gate.py here (slot 1): python tools/proving.py --against cd61c30, the ERP's prover pointed at this repository: each changed program line is changed on purpose and the covering checks must go red.",
+ "invoked_as": "proving_gate.py here R254-A1 D:/Kartaan/work/r254-a1-prove dd86205 -- python tools/proving.py --against cd61c30",
+ "ran_by": "The R254-A1 builder session (Sonnet 5.5, worker for Kartaan Control).",
+ "scope": "Every changed program line between v0.1.54 and dd86205 in extension/screen.js, kartaan.js and worker.js. Comments and the two version lines are not counted.",
  "found": [
-  "Six faults on the changed program lines, all six caught: backup words shown twice, a wait refusing two, and a press not refusing two, in both the extension and the Python door.",
-  "The two version lines (bridge.js BUILD, manifest.json) were also put back to the old number: no check goes red. They are held by the release itself, which refuses a tag the files do not name."
+  "Two earlier runs found 11 and then 7 changes no check noticed; checks were written for the time in the log, notes whose lists are not lists, a failed list left by an abandoned sync, and the status Kartaan answered with, each read by the reviewer and shown to fail when its line is removed.",
+  "The last run, on dd86205: 7 changes no check noticed: four in screen.js (named below with why) and three in kartaan.js (226, 233, 244). The earlier text said six and then three, which was wrong: it is four and three, seven in all.",
+  "The three kartaan.js lines flip `asked: true` to false on a refusal. That field is only written to the saved note (kartaan.js:209), and the caller (screen.js:1533) refuses on `go` alone, so the flip was harmless to the sync but unwatched. Three checks added in kartaan.test.js (a yes under 403, a 502 not JSON, JSON of a wrong shape) now say `asked === true`; each of the three lines changed by hand to `asked: false` makes 2 checks go red (run 15 Dec 2026, this computer, 149 checks). They no longer survive. Four survivors remain, each with its why."
  ],
- "survivors": []
+ "survivors": [
+  {
+   "where": "extension/screen.js:1314",
+   "line": "if (!all.length) return;",
+   "why": "An early exit: with it removed the next line (if (list.length)) stops the write anyway. Same behaviour; no check can tell them apart."
+  },
+  {
+   "where": "extension/screen.js:1328",
+   "line": "console.warn('Kartaan Auto-sync: the run log could not be put in Drive.', wrong);",
+   "why": "A console message only; the catch itself is watched (a Drive refusal keeps the note). The message changes nothing a check can see."
+  },
+  {
+   "where": "extension/screen.js:1369",
+   "line": "return { started: null, waiting: true, refused };",
+   "why": "The put-back return while a night is going; with it removed the loop top returns the same waiting answer with the same saved queue. Same behaviour."
+  },
+  {
+   "where": "extension/screen.js:1407",
+   "line": "break;",
+   "why": "After the queue was emptied the loop top finds it empty and stops; with the break removed the outcome is the same."
+  }
+ ]
 }

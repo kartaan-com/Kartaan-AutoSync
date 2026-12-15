@@ -164,7 +164,7 @@ const withAPass = async (chrome) => saveTheRunPass(chrome, PASS);
     bare.go === false && bare.said.includes('403'));
   const contradicts = await askMayFetch(chrome, aServerThat({ status: 403, body: { fetch: true, said: 'ok' } }).fetch);
   check('a yes under a 403 is not trusted: it is a no, said as such',
-    contradicts.go === false && contradicts.kind === 'garbled');
+    contradicts.go === false && contradicts.asked === true && contradicts.kind === 'garbled' && contradicts.status === 403);
 }
 
 {
@@ -187,10 +187,10 @@ const withAPass = async (chrome) => saveTheRunPass(chrome, PASS);
     stuck.go === false && stuck.said.includes('did not answer'));
   const html = await askMayFetch(chrome, aServerThat({ status: 502, notJson: true }).fetch);
   check('garbled: an answer that is not JSON is a no, in words',
-    html.go === false && html.kind === 'garbled' && html.said.includes('502'));
+    html.go === false && html.asked === true && html.kind === 'garbled' && html.said.includes('502') && html.status === 502);
   const odd = await askMayFetch(chrome, aServerThat({ body: { yes: 'please' } }).fetch);
   check('garbled: JSON of a shape the server never sends is a no, in words',
-    odd.go === false && odd.kind === 'garbled' && odd.said.includes('not with a yes or a no'));
+    odd.go === false && odd.asked === true && odd.kind === 'garbled' && odd.said.includes('not with a yes or a no') && odd.status === 200);
   const list = await askMayFetch(chrome, aServerThat({ body: [true] }).fetch);
   check('garbled: JSON that is not an object is a no', list.go === false && list.kind === 'garbled');
   const sayingIt = await askMayFetch(chrome, aServerThat({ body: { fetch: false, said: `your pass ${PASS} is bad` } }).fetch);
@@ -766,7 +766,7 @@ async function oneNightThatEnds({ chrome, tell, doing, failedId, at }) {
   check('PROOF: with the union removed from nightly.js that check goes red',
     !unions(NIGHTLY.replace('const ids = [...new Set([...before, ...thisNights])]', 'const ids = [...new Set([...thisNights])]')));
   const clearsAtStart = (t) => t.includes('if (!asked.continuing) await chrome.storage.local.remove(THE_SYNC_FAILED)')
-    && t.includes('timed, continuing: Boolean(parts.continuing)');
+    && t.includes('let keeping = Boolean(parts.continuing);') && t.includes('timed, continuing: keeping,');
   check('screen.js clears the list when a whole sync starts, but not for the next platform of one', clearsAtStart(SCREEN));
   check('PROOF: with the clearing removed from screen.js that check goes red',
     !clearsAtStart(SCREEN.replace('if (!asked.continuing) await', 'if (false) await')));

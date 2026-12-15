@@ -1,15 +1,18 @@
 {
  "record": "security",
- "commit": "36d055c",
- "commit_note": "The code is 10246a3 (reviewed, proved); 5279129 and 3e25ed6 refresh the vendored ERP prover; 36d055c adds only release records.",
- "run_at": "14 Dec 2026, about 17:00 IST.",
- "tool": "The security part of the same independent Opus review (read-only).",
- "invoked_as": "Agent (model opus): secrets, addresses, permissions, libraries, what reaches logs.",
+ "commit": "ae134f5",
+ "commit_note": "The code is dd86205 (read after the fix); the commits after it add only three checks in kartaan.test.js (each shown to go red when its program line is changed), the copy of the ERP prover refreshed to the ERP GitHub master 0495b21 (a test tool, no program line), the asks record and these release records.",
+ "run_at": "15 Dec 2026, about 17:15 IST, and the fix re-read by the reviewer before 17:35.",
+ "tool": "A separate Opus security read, read-only (secrets, addresses, permissions, what reaches logs, abuse of Kartaan's allowance).",
+ "invoked_as": "Agent (model opus): v0.1.54 to HEAD, extension files and vendor/kartaan-erp.",
  "ran_by": "A sub-agent that wrote none of the code.",
- "scope": "v0.1.53 to 10246a3, all eight changed files. No library is added, so there is nothing to audit.",
+ "scope": "cd61c30 to the code commit: manifest.json (version only), kartaan.js (a status field), screen.js, worker.js, bridge.js and the vendored prover copy. No library added.",
  "found": [
-  "No security finding. No new secret, address, library or permission; manifest.json changes only the version; bridge.js only the build name.",
-  "Messages name the thing looked for only; nothing new reaches a log.",
-  "5279129, in this public repository: the 21 refreshed prover lines are check file paths only."
+  "No secret, sign-in pass or address reaches the run log or console: every reason text goes through the cleaning that swaps the pass out, line breaks are removed and the length capped, so Kartaan's text cannot add lines. The file name is made only from the date.",
+  "No new permission, no new web address. The only new write is one run_log file per wake through the existing Drive upload, in a name and folder a page or Kartaan's answer cannot choose.",
+  "The new saved list holds only report ids and reasons, capped at 20 entries; web page scripts cannot read it.",
+  "ONE POINT FOUND AND FIXED: an unreadable reply from the Server (500, 502, 504, or a page that is not JSON) was asked again and the queue went on, so one run could send up to 8 asks counted against Kartaan's 30 a day, where it used to send 1. Now only a reply that never came back is asked again; an unreadable reply stops the queue like a no. Re-read by the reviewer: clean.",
+  "LEFT: a timed-out ask is still asked twice and the server may have counted both; worst case two asks for one slow platform.",
+  "vendor/kartaan-erp: only check rules removed from the prover copy and the matching hash; nothing changes at runtime."
  ]
 }
