@@ -1,17 +1,22 @@
 {
  "record": "review",
- "commit": "36d055c",
- "commit_note": "The code is 10246a3 (reviewed, proved); 5279129 and 3e25ed6 refresh the vendored ERP prover; 36d055c adds only release records.",
- "run_at": "14 Dec 2026, about 17:00 IST, on the final code.",
- "tool": "Fresh independent Opus sub-agent, read-only (the earlier round review was also a fresh Opus sub-agent).",
- "invoked_as": "Agent (model opus): correctness, every other wait step in recipes.json, whether each new check can fail, dead code, secret handling.",
- "ran_by": "A sub-agent that wrote none of the code. The code was written by the R986 builder (Sonnet 5.5).",
- "scope": "v0.1.53 to 10246a3: extension walk.js, bridge.js, manifest.json, walk and driver checks; autosync browser.py, browser_door.py and its checks.",
+ "commit": "6fd6f34",
+ "commit_note": "The code is dd86205 (reviewed, proved); the commits after it add only release records.",
+ "run_at": "15 Dec 2026, about 15:00 to 17:35 IST, on the final code.",
+ "tool": "Fresh independent Opus sub-agent, read-only, resumed for each later change.",
+ "invoked_as": "Agent (model opus): correctness of startTheNextPlatform and putTheNotStarted, loops, saved notes, whether each new check can fail, the vendored prover copy, then each later change.",
+ "ran_by": "A sub-agent that wrote none of the code. The code was written by the R1003 session and the R254-A1 builder (both Sonnet 5.5).",
+ "scope": "v0.1.54 (cd61c30) to dd86205: extension screen.js, kartaan.js, worker.js, manifest.json, bridge.js, their checks, and the vendored ERP prover copy.",
  "found": [
-  "No blocking or correctness fault. walk.test.js 457, driver.test.js 455, browser_door_checks.py 139 pass.",
-  "LOW, left: the Python door used to refuse every wait that saw two, also one narrowed to a day; it now allows all waits, the same as walk.js.",
-  "LOW, left: a backup 'Download Listings Report' seen several times now confirms; the press after it still refuses two.",
-  "LOW, left: one walk check now repeats another.",
-  "5279129 refreshes the vendored ERP prover (21 lines of check mapping): a second Opus sub-agent found it equal to the ERP file, the hash right and nothing private."
+  "No infinite loop: every pass of the queue loop removes one entry or returns. A real no (or 403, 429, 503) still empties the queue.",
+  "FIXED: a damaged saved note whose lists were strings would throw on every wake and block the run log; only real lists are accepted now.",
+  "FIXED: a note with no reason printed 'undefined' in the run log.",
+  "FIXED after the security read: an unreadable reply the Server sent no longer asks again or goes on; only 'nothing came back' does.",
+  "The new checks were each read and each fails when the line it watches is removed; one that could never fail was removed.",
+  "The two vendored prover files equal the ERP's file at origin/master and the recorded hashes; no extra code or network call.",
+  "LEFT, LOW: a Run now or timed start can overlap the loop for up to 30 seconds while an unanswered ask is out, so one platform could start twice; the same overlap existed before with a shorter window.",
+  "LEFT, LOW: the saved note list is read and written without a lock between the loop and the run-log writer, so a line can be lost or written twice.",
+  "LEFT, LOW: the list of failed report ids can stay saved when every platform gets no answer on a Run now, until the next fresh start clears it.",
+  "LEFT, LOW: a TIMED-OUT ask is still 'unreachable' and asked twice; the server may have counted both."
  ]
 }
