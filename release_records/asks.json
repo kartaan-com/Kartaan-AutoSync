@@ -2,8 +2,8 @@
   "record": "asks",
   "product": "Kartaan AutoSync",
   "round": "R254-A1",
-  "commit": "dd86205",
-  "run_at": "15 Dec 2026, 17:02 to 17:07 IST and again 17:36 to 17:41 IST on the HP (files copied 17:02:57, run asked 17:06:41; final code copied 17:36, run asked 17:37), Control's slot 17:00 to 18:30, and this computer's checks.",
+  "commit": "d62593f",
+  "run_at": "15 Dec 2026, 17:02 to 17:07 IST and again 17:36 to 17:41 IST on the HP (files copied 17:02:57, run asked 17:06:41; final code copied 17:36, run asked 17:37), Control's slot 17:00 to 18:30, and this computer's checks. Seen again on the final commit d62593f, 15 Dec 2026 evening, on this computer: every extension file except extension/kartaan.test.js is byte-for-byte what dd86205 had (git diff dd86205 d62593f over extension/ names that one file only), kartaan.test.js 149 checks and screen.test.js 574 checks pass, tools/proving_checks.py 30 checks pass against GitHub master of the ERP (0495b21).",
   "ran_by": "The R254-A1 builder session",
   "asks": [
     {
@@ -21,7 +21,7 @@
         ]
       },
       "status": "works",
-      "seen_how": "Checks with a stand-in Kartaan (screen.test.js 574 and kartaan.test.js 149 pass; unanswered once starts the platform, unanswered twice leaves it, an unreadable 502 asks once and stops the queue). NOT seen on the HP: Kartaan cannot be made silent there without changing the HP's network."
+      "seen_how": "Checks with a stand-in Kartaan (screen.test.js 574 and kartaan.test.js 149 pass; unanswered once starts the platform, unanswered twice leaves it, an unreadable 502 asks once and stops the queue). NOT seen on the HP: Kartaan cannot be made silent there without changing the HP's network. On d62593f: the program files are those of dd86205 (only three added checks in kartaan.test.js and the ERP prover copy changed), so what was seen on the HP stands; its checks pass again on d62593f."
     },
     {
       "ask": "A1: a platform with no answer is left out and the next platform still starts; a real no still stops the queue",
@@ -36,7 +36,7 @@
         ]
       },
       "status": "works",
-      "seen_how": "Same checks. NOT seen on the HP."
+      "seen_how": "Same checks. NOT seen on the HP. On d62593f: the program files are those of dd86205 (only three added checks in kartaan.test.js and the ERP prover copy changed), so what was seen on the HP stands; its checks pass again on d62593f."
     },
     {
       "ask": "A1: what did not start is written to a run log in Drive",
@@ -51,7 +51,7 @@
         ]
       },
       "status": "works",
-      "seen_how": "Checks (written once, kept while Drive refuses, a damaged note dropped). NOT seen on the HP for the same reason."
+      "seen_how": "Checks (written once, kept while Drive refuses, a damaged note dropped). NOT seen on the HP for the same reason. On d62593f: the program files are those of dd86205 (only three added checks in kartaan.test.js and the ERP prover copy changed), so what was seen on the HP stands; its checks pass again on d62593f."
     },
     {
       "ask": "A1: 0.1.55 runs on the HP and the normal path is unharmed",
@@ -66,7 +66,7 @@
         ]
       },
       "status": "works",
-      "seen_how": "HP, 15 Dec, twice: five files (then the final screen.js, hash matched) put in the folder Chrome loads, autosync_reload, autosync_status said running v0.1.55 ready_to_run true Drive connected; one by-hand Amazon report was asked (17:06:41 and 17:37) and finished saying the day was already fetched, so nothing new landed."
+      "seen_how": "HP, 15 Dec, twice: five files (then the final screen.js, hash matched) put in the folder Chrome loads, autosync_reload, autosync_status said running v0.1.55 ready_to_run true Drive connected; one by-hand Amazon report was asked (17:06:41 and 17:37) and finished saying the day was already fetched, so nothing new landed. On d62593f: the program files are those of dd86205 (only three added checks in kartaan.test.js and the ERP prover copy changed), so what was seen on the HP stands; its checks pass again on d62593f."
     },
     {
       "ask": "Read the code: how many times a report is tried and what is said when it gives up",
@@ -76,7 +76,7 @@
         ]
       },
       "status": "works",
-      "seen_how": "Read in code, reported to Control 15 Dec: a failed report is already tried again in 0.1.54, hourly, up to 3 tries (screen.js panel note); 0.1.55 changes only the 'may I fetch' ask."
+      "seen_how": "Read in code, reported to Control 15 Dec: a failed report is already tried again in 0.1.54, hourly, up to 3 tries (screen.js panel note); 0.1.55 changes only the 'may I fetch' ask. On d62593f: the program files are those of dd86205 (only three added checks in kartaan.test.js and the ERP prover copy changed), so what was seen on the HP stands; its checks pass again on d62593f."
     },
     {
       "ask": "A second try keeps away from Dispatch's print hours",
@@ -111,7 +111,7 @@
         ]
       },
       "status": "works",
-      "seen_how": "The branch adds to 0.1.55 only: the version, two small fixes from review (note lists, missing reason), the Server-reply rule from the security read, the refreshed ERP prover copy the repository's own check demanded, and checks. No working report's page was opened except one by-hand Amazon run, which Control authorised for the try."
+      "seen_how": "The branch adds to 0.1.55 only: the version, two small fixes from review (note lists, missing reason), the Server-reply rule from the security read, the refreshed ERP prover copy the repository's own check demanded, and checks. No working report's page was opened except one by-hand Amazon run, which Control authorised for the try. On d62593f: the program files are those of dd86205 (only three added checks in kartaan.test.js and the ERP prover copy changed), so what was seen on the HP stands; its checks pass again on d62593f."
     },
     {
       "ask": "Run 2: the three proving lines kartaan.js 226, 233, 244 are settled and the survivor count is corrected",
@@ -121,7 +121,7 @@
         ]
       },
       "status": "works",
-      "seen_how": "Each of the three lines changed by hand to asked: false makes 2 checks go red (kartaan.test.js, 149 pass on the real code); proving.json now says four survivors in screen.js and three in kartaan.js were counted, the three now caught. Commit 17cf869."
+      "seen_how": "Each of the three lines changed by hand to asked: false makes 2 checks go red (kartaan.test.js, 149 pass on the real code); proving.json now says four survivors in screen.js and three in kartaan.js were counted, the three now caught. Commits 17cf869 and d62593f. On d62593f: the program files are those of dd86205 (only three added checks in kartaan.test.js and the ERP prover copy changed), so what was seen on the HP stands; its checks pass again on d62593f."
     },
     {
       "ask": "Run 2: the What's new line goes out word for word",
@@ -132,7 +132,7 @@
         ]
       },
       "status": "works",
-      "seen_how": "ROUND-autosync-v0.1.55.md and the announcement step use the line from the brief unchanged; checked again at the announcement."
+      "seen_how": "The line is held word for word in ROUND-autosync-v0.1.55.md and in the release command; it is announced only after the release exists, and this record is updated with what was seen on the announcement."
     }
   ]
 }
