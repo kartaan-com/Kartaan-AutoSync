@@ -131,6 +131,7 @@ COVERED_BY = {
     'src/modules/orders/cancel-put-back.js': 'src/modules/orders/hb1-cancel.test.js',
     'src/modules/orders/undo-month.js': 'src/modules/orders/hb1-undo.test.js',
     'src/modules/returns/file-returns.js': 'src/modules/returns/file-returns.test.js',
+    'src/shared/definitions/returns.js': ['src/shared/definitions/returns.test.js', 'src/modules/returns/scanned-return.test.js'],
     'src/modules/returns/returns.js': ['src/modules/returns/returns.test.js', 'src/modules/orders/money-columns.test.js'],
     'src/shared/definitions/listing-files.js': 'src/modules/listings/reader.test.js',
     'src/shared/definitions/listing-blocks.js': 'src/modules/listings/reader.test.js',
@@ -182,6 +183,14 @@ for _source in (
 ):
     COVERED_BY[_source] = [*checks_list(COVERED_BY.get(_source, _source[:-3] + '.test.js')),
                            'src/shared/library-errors.test.js']
+# R991 (a bill line keeps one number): its checks drive these through a whole save, cancel and check.
+for _source in (
+    'src/modules/purchases/inspection.js', 'src/modules/purchases/purchases.js', 'src/modules/stock/stock.js', 'src/shared/definitions/purchases.js', 'src/shared/definitions/stock-ledger.js',
+):
+    COVERED_BY[_source] = [*checks_list(COVERED_BY.get(_source, _source[:-3] + '.test.js')), 'src/modules/stock/line-id.test.js']
+# R992: a changed bill re-costing its sales is driven through the whole save.
+for _source in ('src/modules/purchases/purchases.js', 'src/modules/stock/stock-adjust.js', 'src/modules/stock/stock.js'):
+    COVERED_BY[_source] = [*checks_list(COVERED_BY.get(_source, _source[:-3] + '.test.js')), 'src/modules/stock/sale-recost.test.js']
 
 
 # Source files nothing can prove yet. Each one is a written admission, not an
