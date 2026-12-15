@@ -1,7 +1,7 @@
 {
  "record": "security",
- "commit": "d35fd15",
- "commit_note": "The code is dd86205 (read after the fix); the commits after it add only three checks in kartaan.test.js (each shown to go red when its program line is changed), the asks record and these release records.",
+ "commit": "ae134f5",
+ "commit_note": "The code is dd86205 (read after the fix); the commits after it add only three checks in kartaan.test.js (each shown to go red when its program line is changed), the copy of the ERP prover refreshed to the ERP GitHub master 0495b21 (a test tool, no program line), the asks record and these release records.",
  "run_at": "15 Dec 2026, about 17:15 IST, and the fix re-read by the reviewer before 17:35.",
  "tool": "A separate Opus security read, read-only (secrets, addresses, permissions, what reaches logs, abuse of Kartaan's allowance).",
  "invoked_as": "Agent (model opus): v0.1.54 to HEAD, extension files and vendor/kartaan-erp.",
