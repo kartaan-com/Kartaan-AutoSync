@@ -3442,7 +3442,8 @@ check('AJ8: with nothing waiting the clock line on the screen says nothing about
   let tries = 0;
   down.parts.fetch = async () => { tries += 1; return { status: 502, json: async () => { throw new Error('a web page'); } }; };
   await startTheNextPlatform(down.chrome, down.parts);
-  check('R1003: an unreadable 502 is no answer: asked twice for each platform', tries === 4);
+  check('R1003: an unreadable 502 came from the Server, which counted it: asked once, and the queue stops',
+    tries === 1 && (await held(down.chrome, THE_QUEUE)).length === 0);
 
   /* A night that begins while the question is out: the platform goes back to the front. */
   const overtaken = await answering(0);

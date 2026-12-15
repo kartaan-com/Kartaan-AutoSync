@@ -1301,8 +1301,9 @@ export async function startTheScheduledSync(chrome, parts, run = 'morning', at =
 /** Platforms Kartaan's no, or no answer, kept from starting, until they are written into a run log in Drive. */
 export const THE_NOT_STARTED = 'kartaan-autosync-not-started';
 
-/** NO ANSWER IS NOT A NO (R1003): `unreachable` and `garbled` are asked once more and never stop the other platforms. */
-const unanswered = (said) => Boolean(said && said.kartaanSaid && said.kartaanSaid !== 'no');
+/** NO ANSWER IS NOT A NO (R1003): only `unreachable` (nothing came back, so the server counted nothing) is asked once more and
+ *  never stops the other platforms. A reply the Server sent that cannot be read (`garbled`) is counted by it, so it stops the queue like a no. */
+const unanswered = (said) => Boolean(said && said.kartaanSaid === 'unreachable');
 
 /** Write what did not start into a run log of its own, then forget it. Kept for the next wake if Drive refuses. */
 export async function putTheNotStarted(chrome, put) {
