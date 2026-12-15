@@ -1,24 +1,52 @@
 {
   "record": "asks",
   "product": "Kartaan AutoSync",
-  "round": "R986",
-  "commit": "10246a3",
-  "run_at": "14 Dec 2026, on the HP by Control, 16:40 to 16:46 IST, and this computer's checks.",
-  "ran_by": "Kartaan Control (the HP run); the R986 release session (checks)",
+  "round": "R254-A1",
+  "commit": "413e35d",
+  "run_at": "15 Dec 2026, 17:03 to 17:40 IST, on the HP (builder, Control's slot 17:00 to 18:30), and this computer's checks.",
+  "ran_by": "The R254-A1 builder session",
   "asks": [
     {
       "id": "1",
-      "ask": "R986: Flipkart orders and payments land every day",
-      "expected": "A request Flipkart confirms twice is taken as confirmed, and the files land",
+      "ask": "A1: when Kartaan gives no answer to 'may I fetch', ask once more",
+      "expected": "One more ask; a real no (or 403, 429, 503) is not asked again",
       "status": "works",
-      "seen_how": "HP run of 14 Dec: confirmation accepted; the orders file and the 12 Dec payments file landed in his Drive."
+      "seen_how": "Checks with a stand-in Kartaan (screen.test.js 575 and kartaan.test.js 149 pass; unanswered once starts the platform, unanswered twice leaves it). Not seen on the HP: Kartaan cannot be made silent there without changing the HP's network."
     },
     {
       "id": "2",
-      "ask": "R986: days he placed by hand count as had",
-      "expected": "A day whose file he uploaded himself is not fetched again",
-      "status": "not built",
-      "seen_how": "Read in code: AutoSync may only see files it made. Days marked 'needs you' can be cleared with the panel button."
+      "ask": "A1: a platform with no answer is left out and the next platform still starts",
+      "expected": "Only that platform is skipped; a real no still stops the queue",
+      "status": "works",
+      "seen_how": "Same checks (unanswered twice: next platform starts; a real no empties the queue). Not seen on the HP."
+    },
+    {
+      "id": "3",
+      "ask": "A1: what did not start is written to a run log in Drive",
+      "expected": "A text file in his Drive naming the report and why",
+      "status": "works",
+      "seen_how": "Checks (written once, kept while Drive refuses, a damaged note dropped). Not seen on the HP for the same reason."
+    },
+    {
+      "id": "4",
+      "ask": "A1: 0.1.55 runs on the HP and the normal path is unharmed",
+      "expected": "Loads, reports v0.1.55 ready, a by-hand run is asked and answered",
+      "status": "works",
+      "seen_how": "HP, 15 Dec 17:03: five files put in the folder Chrome loads, autosync_reload, autosync_status said running v0.1.55 ready_to_run true Drive connected; autosync_run of one Amazon report was asked and finished (it said already fetched), with its run log in Drive at 11:36 UTC."
+    },
+    {
+      "id": "5",
+      "ask": "Brief title: every failed report is tried again N times",
+      "expected": "A set number of tries, then said",
+      "status": "works",
+      "seen_how": "Not this round's code: already in 0.1.54 (hourly, up to 3 tries, screen.js panel note). Read in code only; 0.1.55 changes only the 'may I fetch' ask."
+    },
+    {
+      "id": "6",
+      "ask": "A1: a second try keeps away from Dispatch's print hours",
+      "expected": "No second try at 13:45, 14:00, 20:30 or from 07:00",
+      "status": "missing",
+      "seen_how": "Not built (Control, 15 Dec: left to Bridge's queue, A3 to A5). Size if built here: about 20 program lines plus a source for the print times."
     }
   ]
 }
