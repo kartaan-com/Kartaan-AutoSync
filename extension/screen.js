@@ -1312,8 +1312,8 @@ export async function putTheNotStarted(chrome, put) {
     const all = await held();
     if (!all.length) return;
     /* A damaged note is dropped, so that it cannot hold back the good ones behind it. */
-    const list = all.filter((one) => !Number.isNaN(Date.parse(new Date(one.at).toJSON())) && one.reportIds && one.neverTried);
-    const lines = list.map((one) => `${new Date(one.at).toISOString()} Not started: ${one.reportIds.join(', ')}. ${one.why}`
+    const list = all.filter((one) => !Number.isNaN(Date.parse(new Date(one.at).toJSON())) && Array.isArray(one.reportIds) && Array.isArray(one.neverTried));
+    const lines = list.map((one) => `${new Date(one.at).toISOString()} Not started: ${one.reportIds.join(', ')}. ${one.why || 'No reason was given.'}`
       + `${one.neverTried.length ? ` Not tried after it: ${one.neverTried.join(', ')}.` : ''}`);
     if (list.length) await put({
       reportId: 'run_log',
