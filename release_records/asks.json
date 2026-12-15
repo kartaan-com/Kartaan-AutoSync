@@ -2,7 +2,7 @@
   "record": "asks",
   "product": "Kartaan AutoSync",
   "round": "R254-A1",
-  "commit": "413e35d",
+  "commit": "dd86205",
   "run_at": "15 Dec 2026, 17:02 to 17:07 IST (files copied 17:02:57 by the Dell's clock, one run asked 17:06:41 and finished 17:06:42 by the extension's own log), on the HP (builder, Control's slot 17:00 to 18:30), and this computer's checks.",
   "ran_by": "The R254-A1 builder session",
   "asks": [
@@ -11,7 +11,7 @@
       "ask": "A1: when Kartaan gives no answer to 'may I fetch', ask once more",
       "expected": "One more ask; a real no (or 403, 429, 503) is not asked again",
       "status": "works",
-      "seen_how": "Checks with a stand-in Kartaan (screen.test.js 575 and kartaan.test.js 149 pass; unanswered once starts the platform, unanswered twice leaves it). Not seen on the HP: Kartaan cannot be made silent there without changing the HP's network."
+      "seen_how": "Checks with a stand-in Kartaan (screen.test.js 574 and kartaan.test.js 149 pass; an unreadable reply from the Server stops the queue, only 'nothing came back' is asked again; unanswered once starts the platform, unanswered twice leaves it). Not seen on the HP: Kartaan cannot be made silent there without changing the HP's network."
     },
     {
       "id": "2",
@@ -32,7 +32,7 @@
       "ask": "A1: 0.1.55 runs on the HP and the normal path is unharmed",
       "expected": "Loads, reports v0.1.55 ready, a by-hand run is asked and answered",
       "status": "works",
-      "seen_how": "HP, 15 Dec 17:03: five files put in the folder Chrome loads, autosync_reload, autosync_status said running v0.1.55 ready_to_run true Drive connected; autosync_run of one Amazon report was asked and finished (it said already fetched), with its run log in Drive at 11:36 UTC."
+      "seen_how": "HP, 15 Dec 17:03: five files put in the folder Chrome loads, autosync_reload, autosync_status said running v0.1.55 ready_to_run true Drive connected; autosync_run of one Amazon report was asked and finished (it said already fetched), with its run log in Drive at 11:36 UTC. Tried again on the final code dd86205 (screen.js hash matched on the HP, reload, v0.1.55 ready, Drive connected, same ask answered, finished 17:37 to 17:41 IST)."
     },
     {
       "id": "5",
