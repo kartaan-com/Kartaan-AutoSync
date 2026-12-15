@@ -9,13 +9,29 @@
  "scope": "Every changed program line between v0.1.54 and dd86205 in extension/screen.js, kartaan.js and worker.js. Comments and the two version lines are not counted.",
  "found": [
   "Two earlier runs found 11 and then 7 changes no check noticed; checks were written for the time in the log, notes whose lists are not lists, a failed list left by an abandoned sync, and the status Kartaan answered with, each read by the reviewer and shown to fail when its line is removed.",
-  "The last run, on dd86205: 7 changes no check noticed, all named below with why. Six are lines whose removal does not change what the product does; the last (three lines in kartaan.js) is not yet shown to be equivalent and is named for the next builder."
+  "The last run, on dd86205: 7 changes no check noticed: four in screen.js (named below with why) and three in kartaan.js (226, 233, 244). The earlier text said six and then three, which was wrong: it is four and three, seven in all.",
+  "The three kartaan.js lines flip `asked: true` to false on a refusal. That field is only written to the saved note (kartaan.js:209), and the caller (screen.js:1533) refuses on `go` alone, so the flip was harmless to the sync but unwatched. Three checks added in kartaan.test.js (a yes under 403, a 502 not JSON, JSON of a wrong shape) now say `asked === true`; each of the three lines changed by hand to `asked: false` makes 2 checks go red (run 15 Dec 2026, this computer, 149 checks). They no longer survive. Four survivors remain, each with its why."
  ],
  "survivors": [
-  {"where": "extension/screen.js:1314", "line": "if (!all.length) return;", "why": "An early exit: with it removed the next line (if (list.length)) stops the write anyway. Same behaviour; no check can tell them apart."},
-  {"where": "extension/screen.js:1328", "line": "console.warn('Kartaan Auto-sync: the run log could not be put in Drive.', wrong);", "why": "A console message only; the catch itself is watched (a Drive refusal keeps the note). The message changes nothing a check can see."},
-  {"where": "extension/screen.js:1369", "line": "return { started: null, waiting: true, refused };", "why": "The put-back return while a night is going; with it removed the loop top returns the same waiting answer with the same saved queue. Same behaviour."},
-  {"where": "extension/screen.js:1407", "line": "break;", "why": "After the queue was emptied the loop top finds it empty and stops; with the break removed the outcome is the same."},
-  {"where": "extension/kartaan.js:226, 233, 244", "line": "go: false, asked: true, kind: ..., status", "why": "Three lines the prover flips a boolean on; they existed before and only the status field was added to them, which the checks now watch (502, 200 and 403 replies). The flipped go: false is not told apart by a check and is NOT yet shown to be equivalent (the caller refuses on go false anyway). Named, not hidden: the next builder looks at it."}
+  {
+   "where": "extension/screen.js:1314",
+   "line": "if (!all.length) return;",
+   "why": "An early exit: with it removed the next line (if (list.length)) stops the write anyway. Same behaviour; no check can tell them apart."
+  },
+  {
+   "where": "extension/screen.js:1328",
+   "line": "console.warn('Kartaan Auto-sync: the run log could not be put in Drive.', wrong);",
+   "why": "A console message only; the catch itself is watched (a Drive refusal keeps the note). The message changes nothing a check can see."
+  },
+  {
+   "where": "extension/screen.js:1369",
+   "line": "return { started: null, waiting: true, refused };",
+   "why": "The put-back return while a night is going; with it removed the loop top returns the same waiting answer with the same saved queue. Same behaviour."
+  },
+  {
+   "where": "extension/screen.js:1407",
+   "line": "break;",
+   "why": "After the queue was emptied the loop top finds it empty and stops; with the break removed the outcome is the same."
+  }
  ]
 }
