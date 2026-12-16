@@ -1,7 +1,7 @@
 {
  "record": "proving",
- "commit": "ae134f5",
- "commit_note": "The code is dd86205; the commits after it add only three checks in kartaan.test.js (each shown to go red when its program line is changed), the copy of the ERP prover refreshed to the ERP GitHub master 0495b21 (a test tool, no program line), the asks record and these release records.",
+ "commit": "b732ab2",
+ "commit_note": "The code is dd86205; the commits after it add only three checks in kartaan.test.js (each shown to go red when its program line is changed), the copy of the ERP prover refreshed to the ERP GitHub master 0495b21 (a test tool, no program line), the asks record, the workflow list line naming merge 189d413 by his yes (a check file, no program line) and these release records.",
  "run_at": "15 Dec 2026, 17:38 to 17:43 IST, on this computer, 5 minutes.",
  "tool": "D:/Control/tools/proving_gate.py here (slot 1): python tools/proving.py --against cd61c30, the ERP's prover pointed at this repository: each changed program line is changed on purpose and the covering checks must go red.",
  "invoked_as": "proving_gate.py here R254-A1 D:/Kartaan/work/r254-a1-prove dd86205 -- python tools/proving.py --against cd61c30",
