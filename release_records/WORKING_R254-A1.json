@@ -1,15 +1,16 @@
 {
   "code": "R254-A1",
-  "commit": "aa2ec00",
+  "commit": "b732ab2",
   "code_commit": "dd86205",
   "result": "PASS",
-  "run_at": "15 Dec 2026 on the HP, twice, inside Control's slot 17:00 to 18:30: 17:02 to 17:07 (first copy of the five changed files, run asked 17:06:41) and 17:36 to 17:41 (final screen.js of dd86205, hash matched, run asked 17:37).",
+  "run_at": "15 Dec 2026 on the HP, twice, inside Control's slot 17:00 to 18:30: 17:02 to 17:07 (first copy of the five changed files, run asked 17:06:41) and 17:36 to 17:41 (final screen.js of dd86205, hash matched, run asked 17:37). Seen again on the final commit b732ab2, 16 Dec 2026, on this computer: git diff dd86205 b732ab2 over extension/ names only kartaan.test.js (three added checks), so every program file is byte-for-byte what was tried on the HP; kartaan.test.js 149 checks and screen.test.js 574 checks pass on b732ab2; the other changes since are the ERP prover copy and one accepted-merge line in the workflow, neither of which the extension runs.",
   "tried": [
     "The five changed extension files (manifest.json, bridge.js, kartaan.js, screen.js, worker.js) were put in the folder Chrome loads on the HP, the old five saved first; the manifest read 0.1.55.",
     "autosync_reload, then autosync_status said running v0.1.55, ready_to_run true, Drive connected, no run going, the computer not in use.",
     "The AI switch stayed on through the reload: the status was ready to run and the run below was accepted.",
     "One by-hand Amazon report (az_returns, 14 Dec) was asked and answered: Kartaan was asked 'may I fetch' and said yes, and the run finished saying the day was already fetched, so nothing new landed. Its run log is in his Drive.",
-    "After the security read changed screen.js (dd86205), the same file was copied again, its hash matched the repository, the extension was reloaded, v0.1.55 ready with Drive connected, and the same by-hand ask was answered again."
+    "After the security read changed screen.js (dd86205), the same file was copied again, its hash matched the repository, the extension was reloaded, v0.1.55 ready with Drive connected, and the same by-hand ask was answered again.",
+    "On the final commit b732ab2 the extension program files are identical to dd86205 (the HP run above), and both check files pass again."
   ],
   "not_tried": [
     "THE NO-ANSWER PATH WAS NOT SEEN ON THE HP. Kartaan could not be made silent there without changing the HP's network, so that path (ask once more, leave only that platform, write the run log of what did not start) is shown by the checks with a stand-in Kartaan only.",

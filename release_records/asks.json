@@ -2,8 +2,8 @@
   "record": "asks",
   "product": "Kartaan AutoSync",
   "round": "R254-A1",
-  "commit": "d62593f",
-  "run_at": "15 Dec 2026, 17:02 to 17:07 IST and again 17:36 to 17:41 IST on the HP (files copied 17:02:57, run asked 17:06:41; final code copied 17:36, run asked 17:37), Control's slot 17:00 to 18:30, and this computer's checks. Seen again on the final commit d62593f, 15 Dec 2026 evening, on this computer: every extension file except extension/kartaan.test.js is byte-for-byte what dd86205 had (git diff dd86205 d62593f over extension/ names that one file only), kartaan.test.js 149 checks and screen.test.js 574 checks pass, tools/proving_checks.py 30 checks pass against GitHub master of the ERP (0495b21).",
+  "commit": "b732ab2",
+  "run_at": "15 Dec 2026, 17:02 to 17:07 IST and again 17:36 to 17:41 IST on the HP (files copied 17:02:57, run asked 17:06:41; final code copied 17:36, run asked 17:37), Control's slot 17:00 to 18:30, and this computer's checks. Seen again on the final commit d62593f, 15 Dec 2026 evening, on this computer: every extension file except extension/kartaan.test.js is byte-for-byte what dd86205 had (git diff dd86205 d62593f over extension/ names that one file only), kartaan.test.js 149 checks and screen.test.js 574 checks pass, tools/proving_checks.py 30 checks pass against GitHub master of the ERP (0495b21). Seen again on the final commit b732ab2, 16 Dec 2026, on this computer: git diff dd86205 b732ab2 over extension/ names only kartaan.test.js (three added checks), so every program file is byte-for-byte what was tried on the HP; kartaan.test.js 149 checks and screen.test.js 574 checks pass on b732ab2; the other changes since are the ERP prover copy and one accepted-merge line in the workflow, neither of which the extension runs.",
   "ran_by": "The R254-A1 builder session",
   "asks": [
     {
