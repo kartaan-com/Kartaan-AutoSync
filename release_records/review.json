@@ -1,6 +1,6 @@
 {
  "record": "review",
- "commit": "1a7997e",
+ "commit": "1aed46d",
  "commit_note": "The code is dd86205 (reviewed, proved); the commits after it add only three checks in kartaan.test.js (each shown to go red when its program line is changed), the copy of the ERP prover refreshed to the ERP GitHub master 0495b21 (a test tool, no program line), the asks record, the workflow list line naming merge 189d413 by his yes (a check file, no program line) and these release records.",
  "merge_note": "Merge 189d413 (pull request 11) has exactly the files of branch tip 8e0eff1 (git diff 8e0eff1 189d413 is empty); the review, security and proving records name ae134f5 and the program is dd86205, so this review covers every code file in the merge. The merge message lacked the [PM-REVIEWED] line; this commit records that.",
  "run_at": "15 Dec 2026, about 15:00 to 17:35 IST, on the final code.",
