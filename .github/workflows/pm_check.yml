@@ -219,6 +219,8 @@ jobs:
           #   v0.1.25 (PR1, PR1c): review, security, proving and real-files records
           #   on 2198a06; the release commits and both announces change only the
           #   version (version.json, extension/manifest.json) and the record notes.
+          #   v0.1.55: his own yes of 16 Dec 2026 to this one merge by name. Its files are
+          #   exactly those of 8e0eff1, which the review, security and proving records cover.
           D852_ACCEPTED='
           d2e94b1d6115fee6b742279d3e794880f6023ec3 v0.1.24-records-on-ae7d023
           be205b961ae8b78f6c0f1b08c25ccd0a8c9334cc v0.1.24-records-on-ae7d023
@@ -252,6 +254,7 @@ jobs:
           899a09d5c7a41c74eab957cdb27eb15e1d030427 v0.1.25-announce-version-only
           f37931e2f557ec7c13cc30de6004b23b53358c63 v0.1.28-merge-of-main-into-pl2-refusals
           53bbcf29163019e3a233a412bc6e75b5b1c0ec2e v0.1.49-github-merge-of-pr-4
+          189d41306ac4e07f5372efecf3f4713ce3868a2e v0.1.55-github-merge-of-pr-11
           '
           MISSING=0
           for sha in $(git rev-list "${{ steps.changed.outputs.range }}"); do
