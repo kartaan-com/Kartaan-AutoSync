@@ -1,6 +1,6 @@
 {
   "code": "R254-A1",
-  "commit": "b732ab2",
+  "commit": "1a7997e",
   "code_commit": "dd86205",
   "result": "PASS",
   "run_at": "15 Dec 2026 on the HP, twice, inside Control's slot 17:00 to 18:30: 17:02 to 17:07 (first copy of the five changed files, run asked 17:06:41) and 17:36 to 17:41 (final screen.js of dd86205, hash matched, run asked 17:37). Seen again on the final commit b732ab2, 16 Dec 2026, on this computer: git diff dd86205 b732ab2 over extension/ names only kartaan.test.js (three added checks), so every program file is byte-for-byte what was tried on the HP; kartaan.test.js 149 checks and screen.test.js 574 checks pass on b732ab2; the other changes since are the ERP prover copy and one accepted-merge line in the workflow, neither of which the extension runs.",
