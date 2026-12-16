@@ -1,6 +1,6 @@
 {
  "record": "security",
- "commit": "b732ab2",
+ "commit": "1a7997e",
  "commit_note": "The code is dd86205 (read after the fix); the commits after it add only three checks in kartaan.test.js (each shown to go red when its program line is changed), the copy of the ERP prover refreshed to the ERP GitHub master 0495b21 (a test tool, no program line), the asks record, the workflow list line naming merge 189d413 by his yes (a check file, no program line) and these release records.",
  "run_at": "15 Dec 2026, about 17:15 IST, and the fix re-read by the reviewer before 17:35.",
  "tool": "A separate Opus security read, read-only (secrets, addresses, permissions, what reaches logs, abuse of Kartaan's allowance).",
