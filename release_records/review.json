@@ -1,7 +1,7 @@
 {
  "record": "review",
- "commit": "26cc4e1",
- "commit_note": "Program commits: 1db0280 (M2, M3, the two version lines), 4d02eca (M1) and 261de97 (one redundant condition removed, checks); 261de97 and f022d55 add checks only after that; 217f5bf adds only the asks and working records; the commit these records name (26cc4e1) refreshes the test tool copy to the ERP a9d7aa9, and the commit that holds these three adds only these three files.",
+ "commit": "31d9c5d",
+ "commit_note": "Program commits: 1db0280 (M2, M3, the two version lines), 4d02eca (M1) and 261de97 (one redundant condition removed, checks); 261de97 and f022d55 add checks only after that; 217f5bf adds only the asks and working records; 26cc4e1 and 31d9c5d refresh the test tool copy (ERP a9d7aa9, then 9bfabfb), and a3fe1f6 lists the merge of PR 13 by name (D2061); the commit these records name is 31d9c5d, and the commit that holds these three adds only these three files.",
  "run_at": "23 Dec 2026, afternoon IST: first read of 1db0280 (M2, M3), second read of the M1 change before 4d02eca.",
  "tool": "Two fresh independent Opus sub-agents, read-only, no stake in the code (one review, one security read on the first diff); a third fresh Opus sub-agent read the M1 diff.",
  "invoked_as": "Agent (model opus): git diff --cached of each commit, the touched functions in autosync/ledger.py, orders.py, ledger_sheet.py, reading.py, and a run of the checks files.",
