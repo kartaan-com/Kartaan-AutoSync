@@ -1,7 +1,7 @@
 {
  "record": "proving",
- "commit": "217f5bf",
- "commit_note": "Proved on f022d55 (217f5bf adds no program line), the final program commit state (program lines last changed in 261de97; f022d55 adds one check). The commit named above (217f5bf) adds only the asks and working records (no program line); proving ran on f022d55, its parent's program state.",
+ "commit": "26cc4e1",
+ "commit_note": "Proved on f022d55 (217f5bf adds no program line), the final program commit state (program lines last changed in 261de97; f022d55 adds one check). 217f5bf adds only the asks and working records; the commit named above (26cc4e1) refreshes the test tool copy (no program line); proving ran on f022d55, its parent's program state.",
  "run_at": "23 Dec 2026, 17:21 to about 18:30 IST, three runs on this computer, about 2 minutes each, slot 1.",
  "tool": "D:/Control/tools/proving_gate.py here (slot 1): python tools/proving.py --against v0.1.56, the ERP's prover pointed at this repository: each changed program line is changed on purpose and the covering checks must go red.",
  "invoked_as": "proving_gate.py here R1203 D:/Kartaan/work/r1200m-prove <commit> -- python tools/proving.py --against v0.1.56 (run from a clone with LF endings, Python 3.12 first in PATH, KARTAAN = a fresh ERP clone at D:/Kartaan/work/r1200m-erp)",

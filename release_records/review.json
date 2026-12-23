@@ -1,7 +1,7 @@
 {
  "record": "review",
- "commit": "217f5bf",
- "commit_note": "Program commits: 1db0280 (M2, M3, the two version lines), 4d02eca (M1) and 261de97 (one redundant condition removed, checks); 261de97 and f022d55 add checks only after that; the commit these records name (217f5bf) adds only the asks and working records, and the commit that holds these three adds only these three files.",
+ "commit": "26cc4e1",
+ "commit_note": "Program commits: 1db0280 (M2, M3, the two version lines), 4d02eca (M1) and 261de97 (one redundant condition removed, checks); 261de97 and f022d55 add checks only after that; 217f5bf adds only the asks and working records; the commit these records name (26cc4e1) refreshes the test tool copy to the ERP a9d7aa9, and the commit that holds these three adds only these three files.",
  "run_at": "23 Dec 2026, afternoon IST: first read of 1db0280 (M2, M3), second read of the M1 change before 4d02eca.",
  "tool": "Two fresh independent Opus sub-agents, read-only, no stake in the code (one review, one security read on the first diff); a third fresh Opus sub-agent read the M1 diff.",
  "invoked_as": "Agent (model opus): git diff --cached of each commit, the touched functions in autosync/ledger.py, orders.py, ledger_sheet.py, reading.py, and a run of the checks files.",
@@ -13,7 +13,8 @@
   {"what": "M1: a Meesho delivered line beside a cancelled line of the same sub-order and SKU reads as one delivered sale; a later file holding only the cancelled line leaves a delivered sale alone", "files": ["autosync/orders.py", "autosync/ledger.py", "autosync/orders_checks.py", "autosync/ledger_checks.py"], "belongs_to": {"BRIEF_R1200-M-AUTOSYNC-MEESHO.md": ["YES 1", "BUILD 1"]}},
   {"what": "M2: a Meesho payment goes on its sub-order's one sale row whatever the SKU spelling; an orders line takes the sub-order's one existing row; two sale rows are said, never guessed", "files": ["autosync/ledger.py", "autosync/ledger_checks.py"], "belongs_to": {"BRIEF_R1200-M-AUTOSYNC-MEESHO.md": ["YES 2", "BUILD 2"]}},
   {"what": "M3: one pass moves the money of Meesho rows with no day onto their sale row, said line by line, nothing deleted", "files": ["autosync/ledger.py", "autosync/ledger_sheet.py", "autosync/ledger_checks.py"], "belongs_to": {"BRIEF_R1200-M-AUTOSYNC-MEESHO.md": ["YES 3", "BUILD 3"]}},
-  {"what": "version 0.1.56 to 0.1.57 in the manifest and the extension's build name", "files": ["extension/manifest.json", "extension/bridge.js"], "needed_by": {"BRIEF_R1200-M-AUTOSYNC-MEESHO.md": ["BUILD 1"]}, "reason": "a release has its own version number; every AutoSync release moves these two lines (checklist E2)"}
+  {"what": "version 0.1.56 to 0.1.57 in the manifest and the extension's build name", "files": ["extension/manifest.json", "extension/bridge.js"], "needed_by": {"BRIEF_R1200-M-AUTOSYNC-MEESHO.md": ["BUILD 1"]}, "reason": "a release has its own version number; every AutoSync release moves these two lines (checklist E2)"},
+  {"what": "test tool copy refreshed to the ERP prove_checks.py (a9d7aa9) and its hash line", "files": ["vendor/kartaan-erp/tools/prove_checks.py", "vendor/kartaan-erp/PROVER-SHA256.txt"], "needed_by": {"BRIEF_R1200-M-AUTOSYNC-MEESHO.md": ["BUILD 1"]}, "reason": "the GitHub pm-discipline check refuses a stale copy; same as 0.1.56"}
  ],
  "found": [
   "First read (M2, M3): HIGH an orders file listed again after adoption made a second row; MEDIUM M3 overwrote the sale row's payment-day marker; LOW rows with an unreadable day counted as no day. All fixed with checks.",
