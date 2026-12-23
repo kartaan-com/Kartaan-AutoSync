@@ -2,7 +2,7 @@
   "record": "asks",
   "product": "Kartaan AutoSync",
   "round": "R1203",
-  "commit": "31d9c5d",
+  "commit": "18f19a7",
   "run_at": "23 Dec 2026, on this computer: autosync/ledger_checks.py (204 checks) and autosync/orders_checks.py (105 checks) on synthetic ids, the whole check suite in the commit gate, and a January replay of his real Meesho files read in memory (reading._rows_in -> ledger.plan), aggregates only, nothing written to his sheet, Drive or the ERP.",
   "ran_by": "The R1203 Round M builder session (Sonnet 5.5, worker for Kartaan Control)",
   "asks": [
