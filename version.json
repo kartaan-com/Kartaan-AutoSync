@@ -1,5 +1,5 @@
 {
-  "version": "0.1.56",
+  "version": "0.1.57",
   "url": "https://github.com/kartaan-com/Kartaan-AutoSync/releases/latest/download/kartaan-autosync-extension.zip",
-  "notes": "AutoSync can fetch Amazon orders and returns for past days a person names, by hand, and files them in the seller's Drive."
+  "notes": "Meesho money lands on its sale rows; a delivered then cancelled sub-order counts once; dateless Meesho money rows moved onto their sales"
 }
