@@ -1,7 +1,7 @@
 {
  "record": "security",
- "commit": "3b85845",
- "commit_note": "Program commits 1db0280, 4d02eca and 261de97 (one redundant condition removed); f022d55 is checks only; 217f5bf adds only the asks and working records; 26cc4e1 and 31d9c5d only refresh the test tool copy and a3fe1f6 only lists a merge in the workflow (no program line); the commit named above is 3b85845 (31d9c5d plus the asks and working records only).",
+ "commit": "ccd1e86",
+ "commit_note": "Program commits 1db0280, 4d02eca and 261de97 (one redundant condition removed); f022d55 is checks only; 217f5bf adds only the asks and working records; 26cc4e1 and 31d9c5d only refresh the test tool copy and a3fe1f6 only lists a merge in the workflow (no program line); the commit named above is ccd1e86 (31d9c5d plus the asks and working records only).",
  "run_at": "23 Dec 2026, afternoon IST.",
  "tool": "A separate fresh Opus security read of 1db0280 (the cso lens: secrets, logs, what is sent, what a seller's own repository now holds); the M1 change was read by a third fresh Opus sub-agent with the same questions.",
  "invoked_as": "Agent (model opus), read-only: git diff --cached, the run-note line in ledger_sheet.py, the test data of the new checks.",
