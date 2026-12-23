@@ -1,12 +1,12 @@
 {
   "code": "R1087",
-  "commit": "815d77d",
-  "code_commit": "815d77d",
+  "commit": "feb76aa",
+  "code_commit": "feb76aa",
   "result": "PASS",
-  "run_at": "23 Dec 2026, on this computer, on commit 815d77d.",
+  "run_at": "23 Dec 2026, on this computer, on commit feb76aa.",
   "tried": [
-    "git diff v0.1.55 815d77d over extension/ names only manifest.json and bridge.js, one line each (the version, 0.1.55 to 0.1.56): every extension program file is byte-for-byte the released 0.1.55, which has run on the HP since 15 Dec 17:36 and was seen working there (WORKING_R254-A1.json).",
-    "The changed program of this round is python run by GitHub in the seller's own repository, not by the extension: autosync/history_checks.py, 19 checks, all pass on 815d77d against a stand-in Amazon and a stand-in Drive, and the whole check suite of the commit gate passes.",
+    "git diff v0.1.55 feb76aa over extension/ names only manifest.json and bridge.js, one line each (the version, 0.1.55 to 0.1.56): every extension program file is byte-for-byte the released 0.1.55, which has run on the HP since 15 Dec 17:36 and was seen working there (WORKING_R254-A1.json).",
+    "The changed program of this round is python run by GitHub in the seller's own repository, not by the extension: autosync/history_checks.py, 23 checks, all pass on feb76aa against a stand-in Amazon and a stand-in Drive, and the whole check suite of the commit gate passes.",
     "The extension's own checks (screen.test.js, kartaan.test.js) run in the same commit gate and pass."
   ],
   "not_tried": [

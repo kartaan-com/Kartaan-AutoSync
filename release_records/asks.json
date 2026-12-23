@@ -2,8 +2,8 @@
   "record": "asks",
   "product": "Kartaan AutoSync",
   "round": "R1087",
-  "commit": "815d77d",
-  "run_at": "23 Dec 2026, on this computer: autosync/history_checks.py (19 checks, stand-in Amazon and Drive) and the whole check suite in the commit gate. Not run against the real Amazon: Golden Rule 1 forbids trying a live platform call, and the real fetch is Control's step after 0.1.56 is live.",
+  "commit": "feb76aa",
+  "run_at": "23 Dec 2026, on this computer: autosync/history_checks.py (23 checks, stand-in Amazon and Drive) and the whole check suite in the commit gate. Not run against the real Amazon: Golden Rule 1 forbids trying a live platform call, and the real fetch is Control's step after 0.1.56 is live.",
   "ran_by": "The R1087 builder session (Sonnet 5.5, worker for Kartaan Control)",
   "asks": [
     {
@@ -22,7 +22,7 @@
       "ask": "Past Amazon orders (A2), for the history: AutoSync fetches orders and returns for days a person names, and files them in Drive",
       "covers": { "BRIEF_R254-A1-run2-RELEASE.md": ["YES 3", "BUILD 3"] },
       "status": "works",
-      "seen_how": "autosync/history_checks.py, 19 checks, pass on this branch: a bad or future day refuses the whole line before Amazon is asked, a span is cut into requests of the smaller of Amazon's limit and 31 days, more than 24 requests are refused, a piece Amazon has nothing for is said, an empty file is not written, a report still building is looked at again, one that never finishes is named and turns the run red. Branch cut from released main e4b953c, commit 18a2405 carried over with its own records, version lines moved to 0.1.56. NOT seen against real Amazon: that is Control's step once 0.1.56 is live."
+      "seen_how": "autosync/history_checks.py, 23 checks, pass on this branch: a bad or future day refuses the whole line before Amazon is asked, a span is cut into requests of the smaller of Amazon's limit and 31 days, more than 24 requests are refused, a piece Amazon has nothing for is said, an empty file is not written, a report still building is looked at again, one that never finishes is named and turns the run red. Branch cut from released main e4b953c, commit 18a2405 carried over with its own records, version lines moved to 0.1.56. NOT seen against real Amazon: that is Control's step once 0.1.56 is live."
     }
   ]
 }
