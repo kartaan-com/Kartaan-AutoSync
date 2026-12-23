@@ -1,5 +1,5 @@
 {
-  "version": "0.1.55",
+  "version": "0.1.56",
   "url": "https://github.com/kartaan-com/Kartaan-AutoSync/releases/latest/download/kartaan-autosync-extension.zip",
-  "notes": "AutoSync asks Kartaan once more when it gets no answer, a platform it cannot start no longer stops the others, and what did not start is written to a run log in Drive."
+  "notes": "AutoSync can fetch Amazon orders and returns for past days a person names, by hand, and files them in the seller's Drive."
 }
