@@ -1,7 +1,7 @@
 {
  "record": "security",
- "commit": "a74678c",
- "commit_note": "The program is 9ad8371 (the carried-over commit 18a2405) plus 815d77d (two version lines and the copy of the ERP prover, a test tool) plus feb76aa (four added checks and one survivor-list entry, no program line); the commit named above adds only the asks and working records.",
+ "commit": "c3f0512",
+ "commit_note": "The program is 9ad8371 (the carried-over commit 18a2405) plus 815d77d (two version lines and the copy of the ERP prover, a test tool) plus feb76aa (four added checks and one survivor-list entry, no program line); the commit named above adds only the asks and working records (a74678c, c3f0512).",
  "run_at": "23 Dec 2026, about 11:20 to 11:25 IST.",
  "tool": "A separate fresh Opus security read, read-only, no stake in the code (the cso lens: secrets, injection, addresses, permissions, what a seller's own repository now holds).",
  "invoked_as": "Agent (model opus): injection from the new amazon_history input, secrets or data in logs and in what is sent to Kartaan or Discord, request amplification, reach to another seller's data, the secrets block of the called workflow.",

@@ -1,7 +1,7 @@
 {
  "record": "proving",
- "commit": "a74678c",
- "commit_note": "The program is 9ad8371 plus the version lines and prover copy (815d77d) and four added checks (feb76aa); proving ran on feb76aa. The commit named above adds only the asks and working records.",
+ "commit": "c3f0512",
+ "commit_note": "The program is 9ad8371 plus the version lines and prover copy (815d77d) and four added checks (feb76aa); proving ran on feb76aa. The commit named above adds only the asks and working records (a74678c, c3f0512).",
  "run_at": "23 Dec 2026, a first run 11:4x to 11:5x IST and a second 12:4x to 12:5x IST, on this computer, 5 minutes each.",
  "tool": "D:/Control/tools/proving_gate.py here (slot 1 or 2): python tools/proving.py --against v0.1.55, the ERP's prover pointed at this repository: each changed program line is changed on purpose and the covering checks must go red.",
  "invoked_as": "proving_gate.py here R1087 D:/Kartaan/work/r1087-prove feb76aa -- python tools/proving.py --against v0.1.55 (run from inside the clone, KARTAAN = a fresh ERP clone at origin/master 033d055a)",
