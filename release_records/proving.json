@@ -1,16 +1,17 @@
 {
  "record": "proving",
- "commit": "c3f0512",
- "commit_note": "The program is 9ad8371 plus the version lines and prover copy (815d77d) and four added checks (feb76aa); proving ran on feb76aa. The commit named above adds only the asks and working records (a74678c, c3f0512).",
- "run_at": "23 Dec 2026, a first run 11:4x to 11:5x IST and a second 12:4x to 12:5x IST, on this computer, 5 minutes each.",
- "tool": "D:/Control/tools/proving_gate.py here (slot 1 or 2): python tools/proving.py --against v0.1.55, the ERP's prover pointed at this repository: each changed program line is changed on purpose and the covering checks must go red.",
- "invoked_as": "proving_gate.py here R1087 D:/Kartaan/work/r1087-prove feb76aa -- python tools/proving.py --against v0.1.55 (run from inside the clone, KARTAAN = a fresh ERP clone at origin/master 033d055a)",
- "ran_by": "The R1087 builder session (Sonnet 5.5, worker for Kartaan Control).",
- "scope": "Every changed program line between v0.1.55 and feb76aa in autosync/history.py (the new file), autosync/start.py and the two workflows' inputs; the two version lines are not counted.",
+ "commit": "26cc4e1",
+ "commit_note": "Proved on f022d55 (217f5bf adds no program line), the final program commit state (program lines last changed in 261de97; f022d55 adds one check). 217f5bf adds only the asks and working records; the commit named above (26cc4e1) refreshes the test tool copy (no program line); proving ran on f022d55, its parent's program state.",
+ "run_at": "23 Dec 2026, 17:21 to about 18:30 IST, three runs on this computer, about 2 minutes each, slot 1.",
+ "tool": "D:/Control/tools/proving_gate.py here (slot 1): python tools/proving.py --against v0.1.56, the ERP's prover pointed at this repository: each changed program line is changed on purpose and the covering checks must go red.",
+ "invoked_as": "proving_gate.py here R1203 D:/Kartaan/work/r1200m-prove <commit> -- python tools/proving.py --against v0.1.56 (run from a clone with LF endings, Python 3.12 first in PATH, KARTAAN = a fresh ERP clone at D:/Kartaan/work/r1200m-erp)",
+ "ran_by": "The R1203 Round M builder session (Sonnet 5.5, worker for Kartaan Control).",
+ "scope": "Every changed program line between v0.1.56 and f022d55 in autosync/ledger.py, autosync/ledger_sheet.py and autosync/orders.py; the two version lines are not counted.",
  "found": [
-  "First run, on 815d77d: 93 deliberate changes, 61 run, 33 caught, 23 ended in a crash (the checks file could not load), 1 hung and stopped (counted caught), 5 survived: history.py lines 78, 85, 88, 101 and 110 (the asked message, the wait between looks, the piece label, the landed message, the loop that names unfinished pieces). 23 crashes had no reason recorded.",
-  "What was done: four checks added to autosync/history_checks.py, each read by the independent reader and shown to go red when its line is changed; one entry for autosync/history.py in tools/proven_survivors.json saying why the import and constant lines can only be noticed by the load.",
-  "Second run, on feb76aa: 93 changes, 61 run, 38 caught, 23 crashed with their reason now recorded, 1 hung and stopped, 0 survived, 0 accepted survivors, 0 stale entries, 0 coverage problems: 'every deliberate change was either caught or recorded with a reason'."
+  "First run, on 4d02eca: 111 deliberate changes, 13 survived (the order id disagrees-with-name guard, the left-over counts, the payout key move and the notes cell sent, the adoption test in the orders path, the run-note line).",
+  "Second run, on 261de97, after checks were added for those lines: 3 survived (the left count for a typed order id cell, the order of his own notes word and the moved key, the Meesho-only test on adoption).",
+  "Final run, on f022d55: 109 deliberate changes, 84 run (25 would not parse), 67 caught by a check, 17 ended in a crash (noticed by the checks file failing to load, with their reasons recorded by the prover), 0 hung, 0 survived. 'every deliberate change was either caught or recorded with a reason', exit 0.",
+  "Survivors: none. Each earlier survivor became a check that goes red when the line is changed (a fresh Opus reader confirmed the last three by flipping the lines on throwaway copies)."
  ],
  "survivors": []
 }
