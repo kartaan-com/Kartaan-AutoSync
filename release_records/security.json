@@ -1,18 +1,17 @@
 {
  "record": "security",
- "commit": "c3f0512",
- "commit_note": "The program is 9ad8371 (the carried-over commit 18a2405) plus 815d77d (two version lines and the copy of the ERP prover, a test tool) plus feb76aa (four added checks and one survivor-list entry, no program line); the commit named above adds only the asks and working records (a74678c, c3f0512).",
- "run_at": "23 Dec 2026, about 11:20 to 11:25 IST.",
- "tool": "A separate fresh Opus security read, read-only, no stake in the code (the cso lens: secrets, injection, addresses, permissions, what a seller's own repository now holds).",
- "invoked_as": "Agent (model opus): injection from the new amazon_history input, secrets or data in logs and in what is sent to Kartaan or Discord, request amplification, reach to another seller's data, the secrets block of the called workflow.",
- "ran_by": "A sub-agent that wrote none of the code, on a higher model than the one that wrote it.",
- "scope": "9ad8371: autosync/history.py, autosync/start.py, .github/workflows/autosync.yml, pipeline-template/.github/workflows/autosync.yml, and what they call (amazon_door.py, drive_door.py, landing.py). Then 815d77d and feb76aa: two version lines, a test-tool copy, four added checks and a list of reasons, no secret or address.",
+ "commit": "217f5bf",
+ "commit_note": "Program commits 1db0280, 4d02eca and 261de97 (one redundant condition removed); f022d55 is checks only; the commit named above (217f5bf) adds only the asks and working records.",
+ "run_at": "23 Dec 2026, afternoon IST.",
+ "tool": "A separate fresh Opus security read of 1db0280 (the cso lens: secrets, logs, what is sent, what a seller's own repository now holds); the M1 change was read by a third fresh Opus sub-agent with the same questions.",
+ "invoked_as": "Agent (model opus), read-only: git diff --cached, the run-note line in ledger_sheet.py, the test data of the new checks.",
+ "ran_by": "Sub-agents that wrote none of the code, on a higher model than the one that wrote it.",
+ "scope": "v0.1.56 to f022d55: autosync/ledger.py, ledger_sheet.py, orders.py, the new checks, the two version lines.",
  "found": [
-  "No injection: amazon_history reaches the job only as an env value and in an if: test, never in a run: line; history.py reads it with date.fromisoformat alone, so anything else refuses the whole line before Amazon is asked; only date objects reach the request body and the file name, and the folder and file kind come from a fixed report id.",
-  "No secret or customer data in the run log, in Kartaan or in Discord: the log holds report id, dates, a byte count and Amazon's HTTP status; the 'Tell Kartaan how the run ended' step is skipped when the input is set, and history.run returns before any Firestore or run-note work. The existing may-fetch question to Kartaan still goes first and carries no data (unchanged, not part of this round).",
-  "Bounded: every request is counted before the first is asked, more than 24 stops with nothing asked, the createReport rate (one a minute after a burst of 15) is kept, collecting is at most 12 rounds, no ask is ever sent twice, and the job's own 60-minute limit stands.",
-  "No reach to another seller's data or outside the seller's own Drive folder: the Amazon keys are the repository's own secrets and the files go through the existing Drive door under the seller's own Kartaan folder.",
-  "The secrets: block of the called workflow is unchanged; the diff adds inputs, one env line and the if: condition only.",
-  "LEFT, LOW: a box holding only spaces runs a normal night and skips the end-of-run report to Kartaan (nothing leaks; Kartaan is just not told). Waiting time can reach the job's 60-minute limit with many requests; the run then ends cancelled, not green."
+  "No order id or amount newly reaches a log, note or test: the run note gains one line kind (MEESHO MONEY MOVED) that names sheet rows with !r quoting like the restated and unmatched lines, with no amount; the checks use made-up ids only (S1, S2, S3, S7, S8, OD1).",
+  "No secret, key or address in code or tests; nothing new is sent anywhere or read from outside; the two extension files change only the version.",
+  "A row name with a line break cannot forge a log line (every row name goes through !r).",
+  "Two weak spots, fixed: a hand-typed order id cell could move money onto another sub-order's row, and a blank order id could match another blank one; both paths now need a non-blank order id that agrees with the row's own name, with a check.",
+  "SEC2 section 6 rows 33, 30, 06/10, 08, 47, 48, 13: none sits in autosync/ledger.py, ledger_sheet.py or orders.py; named for the rounds that touch them. SEC1 items checked: secrets in code, data in logs, injection through a cell, what a seller's repository holds."
  ]
 }
