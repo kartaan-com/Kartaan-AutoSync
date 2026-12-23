@@ -1,28 +1,34 @@
 {
   "record": "asks",
   "product": "Kartaan AutoSync",
-  "round": "R1087",
-  "commit": "feb76aa",
-  "run_at": "23 Dec 2026, on this computer: autosync/history_checks.py (23 checks, stand-in Amazon and Drive) and the whole check suite in the commit gate. Not run against the real Amazon: Golden Rule 1 forbids trying a live platform call, and the real fetch is Control's step after 0.1.56 is live.",
-  "ran_by": "The R1087 builder session (Sonnet 5.5, worker for Kartaan Control)",
+  "round": "R1203",
+  "commit": "f022d55",
+  "run_at": "23 Dec 2026, on this computer: autosync/ledger_checks.py (204 checks) and autosync/orders_checks.py (105 checks) on synthetic ids, the whole check suite in the commit gate, and a January replay of his real Meesho files read in memory (reading._rows_in -> ledger.plan), aggregates only, nothing written to his sheet, Drive or the ERP.",
+  "ran_by": "The R1203 Round M builder session (Sonnet 5.5, worker for Kartaan Control)",
   "asks": [
     {
-      "ask": "This round, as the plan says (YES 1): Plan One round A1 released as 0.1.55",
-      "covers": { "BRIEF_R254-A1-run2-RELEASE.md": ["YES 1", "BUILD 1"] },
+      "ask": "M1 (D2056 fault 1, as he set it in D2059): a Meesho sub-order with a delivered line and a later cancelled line is one row and counts as a sale",
+      "covers": { "BRIEF_R1200-M-AUTOSYNC-MEESHO.md": ["YES 1", "BUILD 1"] },
       "status": "works",
-      "seen_how": "Released earlier as 0.1.55 (tag v0.1.55, announced by commit e4b953c on main) and not touched by this round: this branch is cut from that main and changes no 0.1.55 file but the two version lines."
+      "seen_how": "January replay: Meesho sales lines not cancelled 516 -> 517; the sub-order is one row, Delivered, qty 1; AutoSync's me_returns reader reads that sub-order's return (Customer Return, created 20 Jan, closed 28 Jan) from the returns file. Checks: a delivered plus cancelled pair reads as one delivered sale, a cancelled line alone stays cancelled, a later file with only the cancelled line leaves the delivered sale alone, Flipkart untouched. The January replay gives the delivered sale back (516 -> 517 sales lines); the ERP's 45 DJ-7 pieces is an ERP count by item and was not played here. First step done: no stable field exists in the orders file for a second row, reported to Control, who got his answer D2059 (one row, delivered wins)."
     },
     {
-      "ask": "The What's new line of 0.1.55 goes out word for word (YES 2)",
-      "covers": { "BRIEF_R254-A1-run2-RELEASE.md": ["YES 2", "BUILD 2"] },
+      "ask": "M2 (D2056 fault 3): Meesho money lands on its sale's row whatever the SKU spelling",
+      "covers": { "BRIEF_R1200-M-AUTOSYNC-MEESHO.md": ["YES 2", "BUILD 2"] },
       "status": "works",
-      "seen_how": "version.json on main (e4b953c) holds the line word for word; this round does not change it before its own announcement."
+      "seen_how": "January replay: Meesho sale rows with money 391 -> 517 of 517; settlement on sale rows 41,389.16 -> 54,403.39 (the surplus over 54,082.41 is money on cancelled sub-orders). Checks: other SKU spelling lands on the one sale row, same spelling unchanged, money before the order makes its row and the orders line adopts it, an orders file listed again makes no second row, two sale rows are said not guessed. The two-rows-by-Live-Order-Status case cannot arise now (M1 keeps one row per sub-order): said instead."
     },
     {
-      "ask": "Past Amazon orders (A2), for the history: AutoSync fetches orders and returns for days a person names, and files them in Drive",
-      "covers": { "BRIEF_R254-A1-run2-RELEASE.md": ["YES 3", "BUILD 3"] },
+      "ask": "M3 (D2057): old dateless Meesho money moved onto its sales, nothing deleted",
+      "covers": { "BRIEF_R1200-M-AUTOSYNC-MEESHO.md": ["YES 3", "BUILD 3"] },
       "status": "works",
-      "seen_how": "autosync/history_checks.py, 23 checks, pass on this branch: a bad or future day refuses the whole line before Amazon is asked, a span is cut into requests of the smaller of Amazon's limit and 31 days, more than 24 requests are refused, a piece Amazon has nothing for is said, an empty file is not written, a report still building is looked at again, one that never finishes is named and turns the run red. Branch cut from released main e4b953c, commit 18a2405 carried over with its own records, version lines moved to 0.1.56. NOT seen against real Amazon: that is Control's step once 0.1.56 is live."
+      "seen_how": "Replay on the sheet the live code writes from the January files: one pass moved 126 dateless rows' money onto their sales and said each line; a second pass moved 0; rows are emptied of money, none deleted; rows with no sale yet (1,187 here, from other months) are left and counted in one line. Checks: money, charge columns and payment day move; a sale row already holding money takes none; a typed order id cell that disagrees with the name moves nothing."
+    },
+    {
+      "ask": "Round of up to 200 lines",
+      "covers": { "BRIEF_R1200-M-AUTOSYNC-MEESHO.md": ["YES 4"] },
+      "status": "works",
+      "seen_how": "git diff v0.1.56 f022d55: 85 program lines (ledger.py 76, ledger_sheet.py 2, orders.py 6, two version lines), tests not counted."
     }
   ]
 }

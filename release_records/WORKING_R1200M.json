@@ -1,0 +1,16 @@
+{
+  "code": "R1200M",
+  "commit": "f022d55",
+  "code_commit": "f022d55",
+  "result": "PASS",
+  "run_at": "23 Dec 2026, on this computer, on commit f022d55.",
+  "tried": [
+    "January replay of his real Meesho files in memory through the run's own readers and planner (reading._rows_in, orders.read_orders, payments.read_payments, ledger.plan), aggregates only: sale rows with money 391 -> 517 of 517, sales lines 516 -> 517, 126 dateless rows moved onto their sales by one pass and 0 by a second pass.",
+    "ledger_checks.py (204 checks), orders_checks.py (105 checks) and ledger_sheet_checks.py (196 checks) pass on synthetic ids; the new ones go red when the old code is put back; the whole commit gate (59 Python and 18 JavaScript check files) passed on both program commits.",
+    "Extension: git diff v0.1.56 f022d55 over extension/ names only manifest.json and bridge.js, one line each (the version, 0.1.56 to 0.1.57). Every extension program file is the released 0.1.56, so self-reload (D1725), AI driving through the Bridge (C25), seen working (C26) and the AI switch surviving updates (D1749) are unchanged by this round and need no new extension code: this round changes no extension code."
+  ],
+  "not_tried": [
+    "The extension was not loaded on the HP for this round (the brief says never use the HP: Control does). Loading 0.1.57 there is Control's step once the release is live.",
+    "The real run on his live sheet (M3 on the next nightly) is Control's check after release."
+  ]
+}
