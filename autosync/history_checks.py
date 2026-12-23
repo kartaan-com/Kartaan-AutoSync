@@ -116,5 +116,24 @@ code, said, put, _ = a_run(door, "2026-01-01")
 check("what never finishes is named, turns the run red and is not asked twice",
       code == 1 and not put and len(door.asked) == 2 and "Run the same days again" in " ".join(said))
 
+code, said, put, slept = a_run(Door(), "2026-01-01")
+check("each piece is said as asked and then as landed, with its name and size",
+      "az_orders 2026-01-01 to 2026-01-01: asked Amazon for it." in said
+      and "az_returns 2026-01-01 to 2026-01-01: asked Amazon for it." in said
+      and "az_orders 2026-01-01 to 2026-01-01: landed amazon_az_orders_2026-01-01.csv (11 bytes)." in said)
+
+code, said, put, slept = a_run(Door(slow=1), "2026-01-01")
+check("a report still building is looked at again after the waits Amazon's guide gives, in order",
+      code == 0 and slept == [amazon.how_long_to_wait(0), amazon.how_long_to_wait(1)])
+
+code, said, put, slept = a_run(Door(slow=10_000), "2026-01-01")
+check("every piece left unfinished is named, orders and returns each",
+      code == 1 and "az_orders 2026-01-01 to 2026-01-01: Amazon had not finished it. Run the same days again." in said
+      and "az_returns 2026-01-01 to 2026-01-01: Amazon had not finished it. Run the same days again." in said)
+
+code, said, put, slept = a_run(Door(states={"id-1": amazon.FAILED}), "2026-01-01")
+check("a failed piece is said against its own name",
+      any(line.startswith("az_orders 2026-01-01 to 2026-01-01: FAILED.") for line in said))
+
 print(f"\n{ran} checks, {len(failures)} failed.")
 sys.exit(1 if failures else 0)
