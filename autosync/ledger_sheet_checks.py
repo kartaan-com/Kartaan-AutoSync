@@ -465,6 +465,17 @@ tool.recording_into(LedgerDoor(PretendSheets(rows=list(THE_HEADER)), "s"), say=h
     [A_READING])
 check("what was written is said in the run's own words", any("added" in one for one in heard))
 
+# **MEESHO MONEY MOVED ONTO ITS SALE IS SAID, ONE LINE EACH (R1204).**
+_paid_first = ledger.plan([list(sales.the_header())], [ledger.Reading(report="me_payments", on="2026-02-05", knows=("settlement", "paymentsOn"), which="p1", only_existing=True,
+                          sales=(sales.Sale(platform="meesho", order_id="M-1", sku="x", settlement="9", payments_on="2026-02-05"),))])
+_sold_after = ledger.plan([list(sales.the_header())], [ledger.Reading(report="me_orders", on="2026-01-31", knows=("platform", "orderId", "on", "sku", "qty"), which="o1",
+                          sales=(sales.Sale(platform="meesho", order_id="M-1", sku="Y", on="2026-01-10", qty=1),))])
+_moved_heard = []
+answered(lambda: tool.recording_into(LedgerDoor(PretendSheets(rows=[list(sales.the_header())] + [list(r) for r in _paid_first.append + _sold_after.append]), "s"),
+                                     say=_moved_heard.append)([A_READING]))
+check("the money moved onto a Meesho sale is said, one line for the move (R1204)",
+      sum(1 for one in _moved_heard if one.startswith("SALES LEDGER MEESHO MONEY MOVED") and "moved onto" in one) == 1)
+
 # **A CLAIM WITH NO ORDER ROW IS COUNTED, NOT LISTED AS MONEY WITH NO ORDER (D459)**; a payment with no order beside it is still listed (R20 proving).
 _claims_heard = []
 _NO_ROW_CLAIMS = ledger.Reading(report="me_claims", on="2026-10-14", knows=("claimId", "claimStatus", "claimRecovered", "claimsOn"), which="cl-1",
@@ -1412,7 +1423,7 @@ check("a row whose cell somebody typed over is named by itself even when it is n
       tool.the_older_lines([_Old("a"), _Old("b"), _Old("BAD", True)])
       == ["SALES LEDGER OLDER THAN THE ROW  BAD", "SALES LEDGER OLDER THAN THE ROW  a  (2 row(s) in this file, first shown)"])
 
-EXPECTED = 144 + 12 + 9 + 2 + 2 + 5 + 6 + 2 + 1 + 5 + 3 + 3 + 1
+EXPECTED = 144 + 12 + 9 + 2 + 2 + 5 + 6 + 2 + 1 + 5 + 3 + 3 + 1 + 1
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")

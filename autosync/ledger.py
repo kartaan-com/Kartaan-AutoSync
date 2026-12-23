@@ -873,7 +873,7 @@ def _meesho_money_to_its_sale(now: Dict[str, Dict[str, str]], poisoned, changed:
         money = ("settlement",) + CHARGE_COLUMNS
         if not any(str(row.get(c, "")).strip() for c in money):
             continue
-        if not row.get("orderId") or name.split("::")[1:2] != [row.get("orderId")]:
+        if name.split("::")[1:2] != [row.get("orderId")]:
             left += 1  # its order id cell is blank or does not agree with its name: not moved on a cell somebody typed
             continue
         sales = _meesho_rows_of(now, poisoned, row.get("orderId", ""), True)

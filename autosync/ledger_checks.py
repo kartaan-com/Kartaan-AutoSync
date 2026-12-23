@@ -1167,7 +1167,26 @@ for _r in _held[1:]:
     if _r[AT["id"]] == "meesho::S3::SPELT-ORDER":
         _r[AT["settlement"]] = "9"
 _held_plan = tool.plan(_held, [])
-check("M3: a sale row that already holds money takes none, and the money is left where it is", not _held_plan.update)
+check("M3: a sale row that already holds money takes none, and the money is left where it is, said once",
+      not _held_plan.update and len(_held_plan.moves) == 1)
+_keyed = [list(r) for r in _old_sheet]
+for _r in _keyed[1:]:
+    if _r[AT["id"]] == "meesho::S3::spelt-pay":
+        _r[AT["notes"]] = "mine fkpay:ABCDEFGH123"
+_keyed_plan = tool.plan(_keyed, [])
+_keyed_after = {r[AT["id"]]: r for _, r in _keyed_plan.update}
+check("M3: the payout key moves with the money, his own words in the notes stay where they were, and the notes cell is sent",
+      "fkpay:ABCDEFGH123" in _keyed_after["meesho::S3::SPELT-ORDER"][AT["notes"]]
+      and _keyed_after["meesho::S3::spelt-pay"][AT["notes"]] == "mine"
+      and all(any(c == "notes" for c, _ in cells) for _, cells in _keyed_plan.cells))
+_typed_name = [list(r) for r in _old_sheet] + [list(r) for r in _meesho_rows(tool.plan(HEADER, [_meesho_orders("2026-01-31", "S3", "ANOTHER")])).values()]
+for _r in _typed_name[1:]:
+    if _r[AT["id"]] == "meesho::S3::SPELT-ORDER":
+        _r[AT["orderId"]] = "S5"
+_own = tool.plan(_typed_name, [a_reading("meesho orders", "2026-02-10", [a_sale("S3", "SPELT-ORDER", on="2026-01-10", qty=2, orders_on="2026-02-10")], knows=reading.WHAT_ORDERS_KNOWS)])
+_own_rows = {r[AT["id"]]: r for _, r in _own.update}
+check("M2: an orders line whose own row exists updates that row, never another row of the sub-order",
+      _own_rows.get("meesho::S3::SPELT-ORDER", [""] * len(AT))[AT["qty"]] == "2" and _own_rows.get("meesho::S3::ANOTHER", [""] * len(AT))[AT["qty"]] != "2" and not _own.append)
 _next = tool.plan(as_sheet([r for _, r in _moved.update]), [])
 check("M3: a second run moves nothing", not _next.update and not _next.moves)
 _lone = tool.plan(as_sheet(_old_dateless), [])
@@ -1179,7 +1198,7 @@ check("M1: a later file listing only the cancelled line of an already delivered 
 _plain_cancel = tool.plan(as_sheet(tool.plan(HEADER, [a_reading("meesho orders", "2026-01-31", [a_sale("S8", "A", on="2026-01-11", qty=1, status="SHIPPED", orders_on="2026-01-31")], knows=reading.WHAT_ORDERS_KNOWS)]).append),
                           [a_reading("meesho orders", "2026-02-10", [a_sale("S8", "A", on="2026-01-11", qty=0, status="CANCELLED", what_happened=orders.CANCELLED, orders_on="2026-02-10")], knows=reading.WHAT_ORDERS_KNOWS)])
 check("M1: a Meesho sub-order that was only shipped is still cancelled by a cancelled line", len(_plain_cancel.update) == 1)
-_typed = [list(r) for r in _old_sheet]
+_typed = [list(r) for r in _old_sheet] + [list(r) for r in _meesho_rows(tool.plan(HEADER, [_meesho_orders("2026-01-31", "S9", "OTHER")])).values()]
 for _r in _typed[1:]:
     if _r[AT["id"]] == "meesho::S3::spelt-pay":
         _r[AT["orderId"]] = "S9"
@@ -1191,7 +1210,7 @@ check("a Flipkart payment is untouched by the Meesho rule: it still makes its ow
 
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
-WITH_HIS_FILES = 115 + 16 + 2 + 2 + 3 + 1 + 7 + 2 + 8 + 4 + 2 + 2 + 8 + 3 + 24 + 2
+WITH_HIS_FILES = 115 + 18 + 2 + 2 + 3 + 1 + 7 + 2 + 8 + 4 + 2 + 2 + 8 + 3 + 24 + 2
 EXPECTED = WITH_HIS_FILES - (9 if not_run else 0)
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
