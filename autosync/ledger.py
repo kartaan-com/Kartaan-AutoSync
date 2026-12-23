@@ -1139,6 +1139,11 @@ def plan(
         for name, sale in sales_here:
             if name in poisoned:
                 continue
+            if (sale.platform == "meesho" and "status" in reading.knows and sale.what_happened == CANCELLED
+                    and name in now and now[name].get("whatHappened") == DELIVERED):
+                # **A MEESHO SUB-ORDER ALREADY DELIVERED IS NOT CANCELLED BY A LATER LINE OF IT (R1203 fault 1, D2059):** cancelled is only what was cancelled before
+                # the courier picked it up, so a file that lists just that later line (another download's date range) leaves the sale as it is; the returns file books the return.
+                continue
             says = _what_a_sale_says(sale, reading.knows)
 
             # **RULE 2 ACROSS TWO NIGHTS, and this line is what D157'S FOUR

@@ -533,6 +533,12 @@ def read_orders(rows: Table, platform: str,
             # aside, and the rest of the file still read.
             not_read.append(NotRead(line=row.line, why=str(wrong)))
 
+    if how.platform == MEESHO:
+        # **A MEESHO SUB-ORDER WITH A DELIVERED LINE AND A CANCELLED ONE IS ONE SALE, THE DELIVERED LINE (R1203 fault 1, D2059).** His words: cancelled is
+        # only what was cancelled before the courier picked it up, so a cancelled line beside a delivered one of the same sub-order and SKU is the
+        # customer's return, which the returns file books. Without this the two lines share one row name and the later one overwrote the sale.
+        delivered = {(one.order_id, one.sku) for one in sales if one.what_happened == DELIVERED}
+        sales = [one for one in sales if not (one.what_happened == CANCELLED and (one.order_id, one.sku) in delivered)]
     return WhatWasRead(
         platform=how.platform,
         sales=tuple(sales),

@@ -1172,6 +1172,13 @@ _next = tool.plan(as_sheet([r for _, r in _moved.update]), [])
 check("M3: a second run moves nothing", not _next.update and not _next.moves)
 _lone = tool.plan(as_sheet(_old_dateless), [])
 check("M3: a dateless row with no sale row is left as it is and said", not _lone.update and len(_lone.moves) == 1)
+_delivered_sheet = as_sheet(tool.plan(HEADER, [a_reading("meesho orders", "2026-01-31", [a_sale("S7", "A", on="2026-01-11", qty=1, status="DELIVERED", what_happened=orders.DELIVERED, orders_on="2026-01-31")], knows=reading.WHAT_ORDERS_KNOWS)]).append)
+_late_cancel = tool.plan(_delivered_sheet, [a_reading("meesho orders", "2026-02-10", [a_sale("S7", "A", on="2026-01-17", qty=1, status="CANCELLED", what_happened=orders.CANCELLED, orders_on="2026-02-10")], knows=reading.WHAT_ORDERS_KNOWS)])
+check("M1: a later file listing only the cancelled line of an already delivered Meesho sub-order leaves the sale delivered",
+      not _late_cancel.update)
+_plain_cancel = tool.plan(as_sheet(tool.plan(HEADER, [a_reading("meesho orders", "2026-01-31", [a_sale("S8", "A", on="2026-01-11", qty=1, status="SHIPPED", orders_on="2026-01-31")], knows=reading.WHAT_ORDERS_KNOWS)]).append),
+                          [a_reading("meesho orders", "2026-02-10", [a_sale("S8", "A", on="2026-01-11", qty=0, status="CANCELLED", what_happened=orders.CANCELLED, orders_on="2026-02-10")], knows=reading.WHAT_ORDERS_KNOWS)])
+check("M1: a Meesho sub-order that was only shipped is still cancelled by a cancelled line", len(_plain_cancel.update) == 1)
 _typed = [list(r) for r in _old_sheet]
 for _r in _typed[1:]:
     if _r[AT["id"]] == "meesho::S3::spelt-pay":
@@ -1184,7 +1191,7 @@ check("a Flipkart payment is untouched by the Meesho rule: it still makes its ow
 
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
-WITH_HIS_FILES = 115 + 14 + 2 + 2 + 3 + 1 + 7 + 2 + 8 + 4 + 2 + 2 + 8 + 3 + 24 + 2
+WITH_HIS_FILES = 115 + 16 + 2 + 2 + 3 + 1 + 7 + 2 + 8 + 4 + 2 + 2 + 8 + 3 + 24 + 2
 EXPECTED = WITH_HIS_FILES - (9 if not_run else 0)
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")

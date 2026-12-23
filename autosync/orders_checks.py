@@ -146,6 +146,22 @@ rows = a_file(GOOD, ("S1", "AAA", "2", "2026-08-30", "SHIPPED", "174.0"))
 r = answered(lambda: tool.read_orders(rows, "meesho"))
 check("a good file reads", r is not None and len(r.sales) == 1)
 
+# --------------------- A DELIVERED LINE BESIDE A CANCELLED ONE OF ONE SUB-ORDER AND SKU IS ONE SALE (R1203 fault 1, D2059)
+_both = answered(lambda: tool.read_orders(a_file(GOOD, ("S1", "AAA", "1", "2026-08-30", "DELIVERED", "174.0"),
+                                                 ("S1", "AAA", "1", "2026-09-05", "CANCELLED", "174.0")), "meesho"))
+check("M1: a Meesho sub-order with a delivered line and a later cancelled line reads as the one delivered sale",
+      _both is not None and [(s.order_id, s.what_happened) for s in _both.sales] == [("S1", tool.DELIVERED)])
+_cancel_only = answered(lambda: tool.read_orders(a_file(GOOD, ("S2", "AAA", "1", "2026-08-30", "CANCELLED", "174.0")), "meesho"))
+check("M1: a cancelled line with no delivered line stays a cancel",
+      _cancel_only is not None and [s.what_happened for s in _cancel_only.sales] == [tool.CANCELLED])
+_other_sku = answered(lambda: tool.read_orders(a_file(GOOD, ("S3", "AAA", "1", "2026-08-30", "DELIVERED", "174.0"),
+                                                      ("S3", "BBB", "1", "2026-08-30", "CANCELLED", "174.0")), "meesho"))
+check("M1: a cancelled line of another SKU of the same sub-order is not dropped", _other_sku is not None and len(_other_sku.sales) == 2)
+_flip_cancel = answered(lambda: tool.read_orders(a_file(("order_id", "sku", "quantity", "order_date", "order_item_status", "order_item_id"),
+                                                        ("F1", "S", "1", "2026-08-30", "DELIVERED", "OI:1"),
+                                                        ("F1", "S", "1", "2026-08-30", "CANCELLED", "OI:2")), "flipkart"))
+check("M1: Flipkart is untouched: its delivered and cancelled items both stay", _flip_cancel is not None and len(_flip_cancel.sales) == 2)
+
 # ------------------------------------ WHICH DAY'S FILE THE SALE CAME OUT OF (D157)
 
 # **ONE ROW OF EACH PLATFORM'S OWN FILE, in that platform's own column names.**
@@ -409,7 +425,7 @@ check("THE FILE THE ALL ORDERS PAGE GIVES IS READ BY THE SAME READER, on its own
 
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
-WITH_HIS_FILES = 101
+WITH_HIS_FILES = 105
 WITHOUT = WITH_HIS_FILES - 7 * len(REAL) - 3
 EXPECTED = WITH_HIS_FILES if not not_run else WITHOUT
 if ran != EXPECTED:
