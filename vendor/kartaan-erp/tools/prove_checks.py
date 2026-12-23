@@ -201,6 +201,8 @@ for _source in (
 # R992: a changed bill re-costing its sales is driven through the whole save.
 for _source in ('src/modules/purchases/purchases.js', 'src/modules/stock/stock-adjust.js', 'src/modules/stock/stock.js'):
     COVERED_BY[_source] = [*checks_list(COVERED_BY.get(_source, _source[:-3] + '.test.js')), 'src/modules/stock/sale-recost.test.js']
+# R1003 L3, L5: what was made from a bill's goods following its corrected cost is driven through the whole save.
+COVERED_BY['src/modules/stock/stock-adjust.js'] = [*checks_list(COVERED_BY['src/modules/stock/stock-adjust.js']), 'src/modules/stock/bill-followers.test.js']
 
 
 # Source files nothing can prove yet. Each one is a written admission, not an
