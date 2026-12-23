@@ -1,138 +1,28 @@
 {
   "record": "asks",
   "product": "Kartaan AutoSync",
-  "round": "R254-A1",
-  "commit": "b732ab2",
-  "run_at": "15 Dec 2026, 17:02 to 17:07 IST and again 17:36 to 17:41 IST on the HP (files copied 17:02:57, run asked 17:06:41; final code copied 17:36, run asked 17:37), Control's slot 17:00 to 18:30, and this computer's checks. Seen again on the final commit d62593f, 15 Dec 2026 evening, on this computer: every extension file except extension/kartaan.test.js is byte-for-byte what dd86205 had (git diff dd86205 d62593f over extension/ names that one file only), kartaan.test.js 149 checks and screen.test.js 574 checks pass, tools/proving_checks.py 30 checks pass against GitHub master of the ERP (0495b21). Seen again on the final commit b732ab2, 16 Dec 2026, on this computer: git diff dd86205 b732ab2 over extension/ names only kartaan.test.js (three added checks), so every program file is byte-for-byte what was tried on the HP; kartaan.test.js 149 checks and screen.test.js 574 checks pass on b732ab2; the other changes since are the ERP prover copy and one accepted-merge line in the workflow, neither of which the extension runs.",
-  "ran_by": "The R254-A1 builder session",
+  "round": "R1087",
+  "commit": "815d77d",
+  "run_at": "23 Dec 2026, on this computer: autosync/history_checks.py (19 checks, stand-in Amazon and Drive) and the whole check suite in the commit gate. Not run against the real Amazon: Golden Rule 1 forbids trying a live platform call, and the real fetch is Control's step after 0.1.56 is live.",
+  "ran_by": "The R1087 builder session (Sonnet 5.5, worker for Kartaan Control)",
   "asks": [
     {
-      "ask": "A1: when Kartaan gives no answer to 'may I fetch', ask once more; a reply the Server sent but that cannot be read is not asked again",
-      "covers": {
-        "BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": [
-          "YES 1",
-          "BUILD 1"
-        ],
-        "BRIEF_R254-A1-run2-RELEASE.md": [
-          "YES 1",
-          "YES 2",
-          "BUILD 1",
-          "BUILD 2"
-        ]
-      },
+      "ask": "This round, as the plan says (YES 1): Plan One round A1 released as 0.1.55",
+      "covers": { "BRIEF_R254-A1-run2-RELEASE.md": ["YES 1", "BUILD 1"] },
       "status": "works",
-      "seen_how": "Checks with a stand-in Kartaan (screen.test.js 574 and kartaan.test.js 149 pass; unanswered once starts the platform, unanswered twice leaves it, an unreadable 502 asks once and stops the queue). NOT seen on the HP: Kartaan cannot be made silent there without changing the HP's network. On d62593f: the program files are those of dd86205 (only three added checks in kartaan.test.js and the ERP prover copy changed), so what was seen on the HP stands; its checks pass again on d62593f."
+      "seen_how": "Released earlier as 0.1.55 (tag v0.1.55, announced by commit e4b953c on main) and not touched by this round: this branch is cut from that main and changes no 0.1.55 file but the two version lines."
     },
     {
-      "ask": "A1: a platform with no answer is left out and the next platform still starts; a real no still stops the queue",
-      "covers": {
-        "BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": [
-          "YES 1",
-          "BUILD 1"
-        ],
-        "BRIEF_R254-A1-run2-RELEASE.md": [
-          "YES 1",
-          "BUILD 1"
-        ]
-      },
+      "ask": "The What's new line of 0.1.55 goes out word for word (YES 2)",
+      "covers": { "BRIEF_R254-A1-run2-RELEASE.md": ["YES 2", "BUILD 2"] },
       "status": "works",
-      "seen_how": "Same checks. NOT seen on the HP. On d62593f: the program files are those of dd86205 (only three added checks in kartaan.test.js and the ERP prover copy changed), so what was seen on the HP stands; its checks pass again on d62593f."
+      "seen_how": "version.json on main (e4b953c) holds the line word for word; this round does not change it before its own announcement."
     },
     {
-      "ask": "A1: what did not start is written to a run log in Drive",
-      "covers": {
-        "BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": [
-          "YES 1",
-          "BUILD 1"
-        ],
-        "BRIEF_R254-A1-run2-RELEASE.md": [
-          "YES 1",
-          "BUILD 1"
-        ]
-      },
+      "ask": "Past Amazon orders (A2), for the history: AutoSync fetches orders and returns for days a person names, and files them in Drive",
+      "covers": { "BRIEF_R254-A1-run2-RELEASE.md": ["YES 3", "BUILD 3"] },
       "status": "works",
-      "seen_how": "Checks (written once, kept while Drive refuses, a damaged note dropped). NOT seen on the HP for the same reason. On d62593f: the program files are those of dd86205 (only three added checks in kartaan.test.js and the ERP prover copy changed), so what was seen on the HP stands; its checks pass again on d62593f."
-    },
-    {
-      "ask": "A1: 0.1.55 runs on the HP and the normal path is unharmed",
-      "covers": {
-        "BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": [
-          "YES 1",
-          "BUILD 1"
-        ],
-        "BRIEF_R254-A1-run2-RELEASE.md": [
-          "YES 1",
-          "BUILD 1"
-        ]
-      },
-      "status": "works",
-      "seen_how": "HP, 15 Dec, twice: five files (then the final screen.js, hash matched) put in the folder Chrome loads, autosync_reload, autosync_status said running v0.1.55 ready_to_run true Drive connected; one by-hand Amazon report was asked (17:06:41 and 17:37) and finished saying the day was already fetched, so nothing new landed. On d62593f: the program files are those of dd86205 (only three added checks in kartaan.test.js and the ERP prover copy changed), so what was seen on the HP stands; its checks pass again on d62593f."
-    },
-    {
-      "ask": "Read the code: how many times a report is tried and what is said when it gives up",
-      "covers": {
-        "BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": [
-          "BUILD 3"
-        ]
-      },
-      "status": "works",
-      "seen_how": "Read in code, reported to Control 15 Dec: a failed report is already tried again in 0.1.54, hourly, up to 3 tries (screen.js panel note); 0.1.55 changes only the 'may I fetch' ask. On d62593f: the program files are those of dd86205 (only three added checks in kartaan.test.js and the ERP prover copy changed), so what was seen on the HP stands; its checks pass again on d62593f."
-    },
-    {
-      "ask": "A second try keeps away from Dispatch's print hours",
-      "covers": {
-        "BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": [
-          "BUILD 3"
-        ]
-      },
-      "status": "other release",
-      "row": "R1088"
-    },
-    {
-      "ask": "A2: past Amazon orders for the history, 0.1.56, its own release after 0.1.55 is live",
-      "covers": {
-        "BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": [
-          "YES 2",
-          "BUILD 2"
-        ],
-        "BRIEF_R254-A1-run2-RELEASE.md": [
-          "YES 3",
-          "BUILD 3"
-        ]
-      },
-      "status": "other release",
-      "row": "R1087"
-    },
-    {
-      "ask": "Write nothing new beyond the round",
-      "covers": {
-        "BRIEF_R254-A1-AUTOSYNC-RETRY-RELEASE.md": [
-          "BUILD 4"
-        ]
-      },
-      "status": "works",
-      "seen_how": "The branch adds to 0.1.55 only: the version, two small fixes from review (note lists, missing reason), the Server-reply rule from the security read, the refreshed ERP prover copy the repository's own check demanded, and checks. No working report's page was opened except one by-hand Amazon run, which Control authorised for the try. On d62593f: the program files are those of dd86205 (only three added checks in kartaan.test.js and the ERP prover copy changed), so what was seen on the HP stands; its checks pass again on d62593f."
-    },
-    {
-      "ask": "Run 2: the three proving lines kartaan.js 226, 233, 244 are settled and the survivor count is corrected",
-      "covers": {
-        "BRIEF_R254-A1-run2-RELEASE.md": [
-          "BUILD 1"
-        ]
-      },
-      "status": "works",
-      "seen_how": "Each of the three lines changed by hand to asked: false makes 2 checks go red (kartaan.test.js, 149 pass on the real code); proving.json now says four survivors in screen.js and three in kartaan.js were counted, the three now caught. Commits 17cf869 and d62593f. On d62593f: the program files are those of dd86205 (only three added checks in kartaan.test.js and the ERP prover copy changed), so what was seen on the HP stands; its checks pass again on d62593f."
-    },
-    {
-      "ask": "Run 2: the What's new line goes out word for word",
-      "covers": {
-        "BRIEF_R254-A1-run2-RELEASE.md": [
-          "YES 2",
-          "BUILD 2"
-        ]
-      },
-      "status": "works",
-      "seen_how": "The line is held word for word in ROUND-autosync-v0.1.55.md and in the release command; it is announced only after the release exists, and this record is updated with what was seen on the announcement."
+      "seen_how": "autosync/history_checks.py, 19 checks, pass on this branch: a bad or future day refuses the whole line before Amazon is asked, a span is cut into requests of the smaller of Amazon's limit and 31 days, more than 24 requests are refused, a piece Amazon has nothing for is said, an empty file is not written, a report still building is looked at again, one that never finishes is named and turns the run red. Branch cut from released main e4b953c, commit 18a2405 carried over with its own records, version lines moved to 0.1.56. NOT seen against real Amazon: that is Control's step once 0.1.56 is live."
     }
   ]
 }
