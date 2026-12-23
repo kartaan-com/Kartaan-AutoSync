@@ -1173,12 +1173,18 @@ _keyed = [list(r) for r in _old_sheet]
 for _r in _keyed[1:]:
     if _r[AT["id"]] == "meesho::S3::spelt-pay":
         _r[AT["notes"]] = "mine fkpay:ABCDEFGH123"
+    if _r[AT["id"]] == "meesho::S3::SPELT-ORDER":
+        _r[AT["notes"]] = "his"
 _keyed_plan = tool.plan(_keyed, [])
 _keyed_after = {r[AT["id"]]: r for _, r in _keyed_plan.update}
 check("M3: the payout key moves with the money, his own words in the notes stay where they were, and the notes cell is sent",
-      "fkpay:ABCDEFGH123" in _keyed_after["meesho::S3::SPELT-ORDER"][AT["notes"]]
+      _keyed_after["meesho::S3::SPELT-ORDER"][AT["notes"]] == "his fkpay:ABCDEFGH123"
       and _keyed_after["meesho::S3::spelt-pay"][AT["notes"]] == "mine"
       and all(any(c == "notes" for c, _ in cells) for _, cells in _keyed_plan.cells))
+_flip_same = tool.plan(as_sheet(_old_sale), [tool.Reading(report="fk_orders", on="2026-02-10", knows=reading.WHAT_ORDERS_KNOWS, which="f1",
+                       sales=(sales.Sale(platform="flipkart", order_id="S3", sku="Z", on="2026-01-10", qty=1, orders_on="2026-02-10"),))])
+check("M2: a Flipkart order that shares its number with a Meesho sub-order still makes its own row",
+      [r[AT["id"]] for r in _flip_same.append] == ["flipkart::S3::Z"])
 _typed_name = [list(r) for r in _old_sheet] + [list(r) for r in _meesho_rows(tool.plan(HEADER, [_meesho_orders("2026-01-31", "S3", "ANOTHER")])).values()]
 for _r in _typed_name[1:]:
     if _r[AT["id"]] == "meesho::S3::SPELT-ORDER":
@@ -1203,14 +1209,14 @@ for _r in _typed[1:]:
     if _r[AT["id"]] == "meesho::S3::spelt-pay":
         _r[AT["orderId"]] = "S9"
 _typed_plan = tool.plan(_typed, [])
-check("M3: a row whose order id cell disagrees with its own name moves nothing", not _typed_plan.update)
+check("M3: a row whose order id cell disagrees with its own name moves nothing, and is counted as left", not _typed_plan.update and len(_typed_plan.moves) == 1)
 _flip = tool.plan(HEADER, [tool.Reading(report="fk_payments", on="2026-02-05", knows=reading.WHAT_PAYMENTS_KNOW, only_existing=True,
                   sales=(sales.Sale(platform="flipkart", order_id="OD1", sku="S", settlement="5", payments_on="2026-02-05"),))])
 check("a Flipkart payment is untouched by the Meesho rule: it still makes its own row", len(_flip.append) == 1 and not _flip.moves)
 
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
-WITH_HIS_FILES = 115 + 18 + 2 + 2 + 3 + 1 + 7 + 2 + 8 + 4 + 2 + 2 + 8 + 3 + 24 + 2
+WITH_HIS_FILES = 115 + 19 + 2 + 2 + 3 + 1 + 7 + 2 + 8 + 4 + 2 + 2 + 8 + 3 + 24 + 2
 EXPECTED = WITH_HIS_FILES - (9 if not_run else 0)
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
