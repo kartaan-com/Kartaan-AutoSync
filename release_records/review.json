@@ -11,6 +11,7 @@
  "reader": "fresh Opus sub-agent, wrote none of it",
  "changes": [
   {"what": "past Amazon orders and returns for days a person names (the amazon_history button): history.py and its 19 checks, one start.py branch, the input in both workflows, the two files named in tools/work.json", "files": ["autosync/history.py", "autosync/history_checks.py", "autosync/start.py", ".github/workflows/autosync.yml", "pipeline-template/.github/workflows/autosync.yml", "tools/work.json"], "belongs_to": {"BRIEF_R254-A1-run2-RELEASE.md": ["YES 3", "BUILD 3"]}},
+  {"what": "the announcement of 0.1.55 (commit e4b953c, made after the v0.1.55 tag): version.json carries the What's new line word for word", "files": ["version.json"], "belongs_to": {"BRIEF_R254-A1-run2-RELEASE.md": ["YES 2", "BUILD 2"]}},
   {"what": "version 0.1.55 to 0.1.56 in the manifest and the extension's build name", "files": ["extension/manifest.json", "extension/bridge.js"], "needed_by": {"BRIEF_R254-A1-run2-RELEASE.md": ["BUILD 3"]}, "reason": "a release has its own version number; every AutoSync release moves these two lines (checklist E2)"},
   {"what": "the stored copy of the ERP prover refreshed to ERP master 033d055a", "files": ["vendor/kartaan-erp/tools/prove_checks.py", "vendor/kartaan-erp/PROVER-SHA256.txt"], "needed_by": {"BRIEF_R254-A1-run2-RELEASE.md": ["BUILD 3"]}, "reason": "the commit check compares the copy with the ERP's own file and refused the commit until it matched; the ERP had moved since 0.1.55"}
  ],
