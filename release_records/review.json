@@ -1,23 +1,26 @@
 {
  "record": "review",
- "commit": "1aed46d",
- "commit_note": "The code is dd86205 (reviewed, proved); the commits after it add only three checks in kartaan.test.js (each shown to go red when its program line is changed), the copy of the ERP prover refreshed to the ERP GitHub master 0495b21 (a test tool, no program line), the asks record, the workflow list line naming merge 189d413 by his yes (a check file, no program line) and these release records.",
- "merge_note": "Merge 189d413 (pull request 11) has exactly the files of branch tip 8e0eff1 (git diff 8e0eff1 189d413 is empty); the review, security and proving records name ae134f5 and the program is dd86205, so this review covers every code file in the merge. The merge message lacked the [PM-REVIEWED] line; this commit records that.",
- "run_at": "15 Dec 2026, about 15:00 to 17:35 IST, on the final code.",
- "tool": "Fresh independent Opus sub-agent, read-only, resumed for each later change.",
- "invoked_as": "Agent (model opus): correctness of startTheNextPlatform and putTheNotStarted, loops, saved notes, whether each new check can fail, the vendored prover copy, then each later change.",
- "ran_by": "A sub-agent that wrote none of the code. The code was written by the R1003 session and the R254-A1 builder (both Sonnet 5.5).",
- "scope": "v0.1.54 (cd61c30) to dd86205: extension screen.js, kartaan.js, worker.js, manifest.json, bridge.js, their checks, and the vendored ERP prover copy.",
+ "commit": "c3f0512",
+ "commit_note": "The program is 9ad8371 (the carried-over commit 18a2405, read in full) plus 815d77d (the two version lines and the stored copy of the ERP prover, a test tool) and feb76aa (four checks added after proving found five unwatched lines, and one survivor-list entry); no program line changed after the read. The commit named above adds only the asks and working records (a74678c, c3f0512).",
+ "run_at": "23 Dec 2026, about 11:20 to 11:30 IST.",
+ "tool": "Fresh independent Opus sub-agent, read-only, no stake in the code.",
+ "invoked_as": "Agent (model opus): correctness of autosync/history.py against amazon.py, amazon_door.py, landing.py and reports.py; the workflow and start.py changes; whether each of the 19 checks in history_checks.py can fail; ran python autosync/history_checks.py.",
+ "ran_by": "A sub-agent that wrote none of the code. The code was written by the R1003 session (Sonnet 5.5); this round's builder is also Sonnet 5.5, the reader is a higher model (Opus).",
+ "scope": "v0.1.55 (e4b953c) to 9ad8371: autosync/history.py, autosync/history_checks.py, autosync/start.py, .github/workflows/autosync.yml, pipeline-template/.github/workflows/autosync.yml, tools/work.json; then 815d77d (two version lines, prover copy).",
+ "builder": "R1087 (Sonnet 5.5): carried over 18a2405 unchanged, moved the version lines, refreshed the prover copy",
+ "reader": "fresh Opus sub-agent, wrote none of it",
+ "changes": [
+  {"what": "past Amazon orders and returns for days a person names (the amazon_history button): history.py and its 19 checks, one start.py branch, the input in both workflows, the two files named in tools/work.json", "files": ["autosync/history.py", "autosync/history_checks.py", "autosync/start.py", ".github/workflows/autosync.yml", "pipeline-template/.github/workflows/autosync.yml", "tools/work.json"], "belongs_to": {"BRIEF_R254-A1-run2-RELEASE.md": ["YES 3", "BUILD 3"]}},
+  {"what": "the announcement of 0.1.55 (commit e4b953c, made after the v0.1.55 tag): version.json carries the What's new line word for word", "files": ["version.json"], "belongs_to": {"BRIEF_R254-A1-run2-RELEASE.md": ["YES 2", "BUILD 2"]}},
+  {"what": "version 0.1.55 to 0.1.56 in the manifest and the extension's build name", "files": ["extension/manifest.json", "extension/bridge.js"], "needed_by": {"BRIEF_R254-A1-run2-RELEASE.md": ["BUILD 3"]}, "reason": "a release has its own version number; every AutoSync release moves these two lines (checklist E2)"},
+  {"what": "the stored copy of the ERP prover refreshed to ERP master 033d055a", "files": ["vendor/kartaan-erp/tools/prove_checks.py", "vendor/kartaan-erp/PROVER-SHA256.txt"], "needed_by": {"BRIEF_R254-A1-run2-RELEASE.md": ["BUILD 3"]}, "reason": "the commit check compares the copy with the ERP's own file and refused the commit until it matched; the ERP had moved since 0.1.55"}
+ ],
  "found": [
-  "No infinite loop: every pass of the queue loop removes one entry or returns. A real no (or 403, 429, 503) still empties the queue.",
-  "FIXED: a damaged saved note whose lists were strings would throw on every wake and block the run log; only real lists are accepted now.",
-  "FIXED: a note with no reason printed 'undefined' in the run log.",
-  "FIXED after the security read: an unreadable reply the Server sent no longer asks again or goes on; only 'nothing came back' does.",
-  "The new checks were each read and each fails when the line it watches is removed; one that could never fail was removed.",
-  "The two vendored prover files equal the ERP's file at origin/master and the recorded hashes; no extra code or network call.",
-  "LEFT, LOW: a Run now or timed start can overlap the loop for up to 30 seconds while an unanswered ask is out, so one platform could start twice; the same overlap existed before with a shorter window.",
-  "LEFT, LOW: the saved note list is read and written without a lock between the loop and the run-log writer, so a line can be lost or written twice.",
-  "LEFT, LOW: the list of failed report ids can stay saved when every platform gets no answer on a Run now, until the next fresh start clears it.",
-  "LEFT, LOW: a TIMED-OUT ask is still 'unreachable' and asked twice; the server may have counted both."
+  "No fault that writes a wrong file name, puts the wrong days in a file, writes an empty file, or ends green after a piece failed: each file name comes from that same request's first and last day, pieces never exceed 31 days, an empty body is refused, a refused request or an unknown status raises and turns the run red, and a piece still waiting at the end turns it red.",
+  "The 30-day orders limit, the 60-day returns limit (cut to 31 by the range-file cap), the one-a-minute createReport rate after a burst of 15, the 24-request cap checked before Amazon is asked and the 12 look-again rounds are each true against amazon.py, landing.py and amazon_door.py.",
+  "A normal night is unchanged: with the input empty start.py runs as before, the workflow input defaults to empty for callers that pass nothing, and the end-of-run report step is skipped only when the input is set.",
+  "All 19 checks can fail for what they are named for; python autosync/history_checks.py gives 19 checks, 0 failed. Two are half as wide as their names (the 'every day covered' and 'no day twice' checks look only at the orders requests); the 'nothing' check looks for the word anywhere in the output. Left as they are: no program line is unwatched because of them (the proving record shows the changed lines).",
+  "Second read, after proving found five unwatched lines: the four checks added in feb76aa each go red when the line they watch is deleted or its sentence changed (the asked and landed messages, the waits 30 then 60 seconds, the unfinished-pieces loop, the failed piece's own name), and every expected sentence matches history.py exactly; the file runs 11 times in a row at 23 checks, 0 failed. One wording point in the survivor list, left: its reason says 'deleting or changing' a module constant, but only deleting stops the load (a changed ROUNDS or MOST_ASKS is not what proving tried; it deletes the line); it goes to Control's wording queue and blocks nothing.",
+  "LEFT, LOW, no harm to the normal path: the docstring at history.py:23 says about 40 minutes, the waits add to about 47.5 minutes; 24 requests plus the waits can reach the job's 60-minute limit, so a press naming many months may be cut off by GitHub (a month needs about 4 requests, so January alone is well inside); a box holding only spaces runs a normal night but skips the end-of-run report to Kartaan; a Server answer 'may not fetch' ends a history press green with no files and the reason printed (this was already so before this round). These go to Control as next-round notes."
  ]
 }

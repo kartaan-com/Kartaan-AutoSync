@@ -1,0 +1,17 @@
+{
+  "code": "R1087",
+  "commit": "a74678c",
+  "code_commit": "feb76aa",
+  "result": "PASS",
+  "run_at": "23 Dec 2026, on this computer, on commit feb76aa.",
+  "tried": [
+    "git diff v0.1.55 feb76aa over extension/ names only manifest.json and bridge.js, one line each (the version, 0.1.55 to 0.1.56): every extension program file is byte-for-byte the released 0.1.55, which has run on the HP since 15 Dec 17:36 and was seen working there (WORKING_R254-A1.json).",
+    "The changed program of this round is python run by GitHub in the seller's own repository, not by the extension: autosync/history_checks.py, 23 checks, all pass on feb76aa against a stand-in Amazon and a stand-in Drive, and the whole check suite of the commit gate passes.",
+    "The extension's own checks (screen.test.js, kartaan.test.js) run in the same commit gate and pass."
+  ],
+  "not_tried": [
+    "The extension was not loaded on the HP for this round: the brief says not to touch the HP. Loading 0.1.56 there (autosync_reload, status v0.1.56) is Control's step once the release is live.",
+    "The real fetch of past Amazon orders was not tried: it asks the live Amazon account, so it is Control's step after 0.1.56 is live (Golden Rule 1).",
+    "The AI switch surviving a self-reload is not touched by this round: no extension program line changed since the release where it was seen."
+  ]
+}

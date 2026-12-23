@@ -108,6 +108,8 @@ COVERED_BY = {
     # The Ads screen (ER4f): the detail figures (keywords, placements, products, wasted spend, incrementality) are checked in the figures file.
     'src/modules/ads/ads-screen.js': ['src/modules/ads/ads-screen.test.js', 'src/modules/ads/ads-screen-views.test.js'],
     'src/modules/ads/ads-detail.js': ['src/modules/ads/ads-detail.test.js', 'src/modules/ads/ads-figures.test.js'],
+    # R1144: placing on opening is reached through Needs Review's Assign and the Products screen, whose checks drive it.
+    'src/modules/listings/bring-in-screen.js': ['src/modules/listings/bring-in-screen.test.js', 'src/modules/products/needs-review.test.js', 'src/modules/products/products.test.js'],
     # The Data tab's map (DT1b, R203): the list-versus-board mismatches have a checks file of their own beside the old one,
     # and the screen's checks draw every row the map builds.
     'src/modules/autosync/data-map.js': ['src/modules/autosync/data-map.test.js', 'src/modules/autosync/data-map-list.test.js', 'src/modules/autosync/autosync-screens.test.js'],
@@ -115,7 +117,7 @@ COVERED_BY = {
     'src/modules/listing-health/platform-says-rows.js': ['src/modules/listing-health/platform-says.test.js'],
     # Packs by product type and the sheet's money columns (EJ3, N014/D801): the checks sit in files of their own beside the old ones.
     'src/modules/packaging/packaging.js': ['src/modules/packaging/packaging.test.js', 'src/modules/packaging/pack-by-type.test.js'],
-    'src/shared/definitions/packaging.js': ['src/shared/definitions/packaging.test.js', 'src/modules/packaging/pack-by-type.test.js', 'src/modules/packaging/packaging-sale.test.js'],
+    'src/shared/definitions/packaging.js': ['src/shared/definitions/packaging.test.js', 'src/modules/packaging/pack-by-type.test.js', 'src/modules/packaging/packaging-sale.test.js', 'src/modules/orders/shared-box.test.js', 'src/modules/orders/shared-box-review.test.js'],
     'src/modules/packaging/packaging-screen.js': ['src/modules/packaging/packaging-screen.test.js', 'src/modules/packaging/pack-by-type-screen.test.js', 'src/modules/failed-reads.test.js'],
     # R762-7a (a failed read never says "nothing yet"): what each of these says when its read fails is checked in one file for all of them.
     **{source: [source[:-3] + '.test.js', 'src/modules/failed-reads.test.js'] for source in (
@@ -124,15 +126,23 @@ COVERED_BY = {
         'src/modules/purchases/purchases-screen.js', 'src/modules/recipes/recipes-screen.js', 'src/modules/returns/returns-screen.js',
         'src/modules/settlement/claims-screen.js', 'src/modules/stock/stock-screen.js', 'src/modules/tax/tax-screen.js',
         'src/shared/components/screen.js', 'src/shared/components/table.js')},
-    'src/modules/orders/orders.js': ['src/modules/orders/orders.test.js', 'src/modules/packaging/packaging-sale.test.js', 'src/modules/orders/hb1-count.test.js'],
+    'src/modules/orders/orders.js': ['src/modules/orders/orders.test.js', 'src/modules/packaging/packaging-sale.test.js', 'src/modules/orders/hb1-count.test.js', 'src/modules/orders/shared-box.test.js', 'src/modules/orders/shared-box-review.test.js'],
     # Round HB1 (counting platform sales): each new piece is checked by a file of its own, named for the round.
     'src/modules/orders/orders-screen.js': ['src/modules/orders/orders-screen.test.js', 'src/modules/orders/hb1-count-screen.test.js'],
-    'src/shared/definitions/orders.js': ['src/shared/definitions/orders.test.js', 'src/modules/orders/hb1-count.test.js', 'src/modules/orders/hb1-cancel.test.js', 'src/modules/orders/hb1-undo.test.js'],
-    'src/modules/orders/cancel-put-back.js': 'src/modules/orders/hb1-cancel.test.js',
+    'src/shared/definitions/orders.js': ['src/shared/definitions/orders.test.js', 'src/modules/orders/hb1-count.test.js', 'src/modules/orders/hb1-cancel.test.js', 'src/modules/orders/hb1-undo.test.js', 'src/modules/orders/shared-box-review.test.js'],
+    'src/modules/orders/cancel-put-back.js': ['src/modules/orders/hb1-cancel.test.js', 'src/modules/orders/shared-box.test.js', 'src/modules/orders/shared-box-review.test.js'],
     'src/modules/orders/undo-month.js': 'src/modules/orders/hb1-undo.test.js',
     'src/modules/returns/file-returns.js': 'src/modules/returns/file-returns.test.js',
     'src/shared/definitions/returns.js': ['src/shared/definitions/returns.test.js', 'src/modules/returns/scanned-return.test.js'],
-    'src/modules/returns/returns.js': ['src/modules/returns/returns.test.js', 'src/modules/orders/money-columns.test.js'],
+    'src/modules/returns/returns.js': ['src/modules/returns/returns.test.js', 'src/modules/orders/money-columns.test.js', 'src/modules/orders/shared-box-review.test.js'],
+    # Round R1014L (the shared box): its checks live in two files of their own, named for the round, and drive every
+    # file the round touched through the counting, the fill, the cancel, the shelf and the money columns.
+    'src/modules/orders/shared-box.js': ['src/modules/orders/shared-box.test.js', 'src/modules/orders/shared-box-review.test.js'],
+    'src/modules/orders/owed-packaging.js': ['src/modules/orders/owed-packaging.test.js', 'src/modules/orders/shared-box.test.js', 'src/modules/orders/shared-box-review.test.js'],
+    'src/modules/orders/replacements.js': ['src/modules/orders/replacements.test.js', 'src/modules/orders/shared-box.test.js', 'src/modules/orders/shared-box-review.test.js'],
+    'src/modules/analysis/views.js': ['src/modules/analysis/views.test.js', 'src/modules/orders/shared-box-review.test.js'],
+    'src/shared/definitions/return-loss.js': ['src/shared/definitions/return-loss.test.js', 'src/modules/orders/shared-box-review.test.js'],
+    'src/shared/definitions/stock-adjust.js': ['src/shared/definitions/stock-adjust.test.js', 'src/modules/orders/shared-box-review.test.js'],
     'src/shared/definitions/listing-files.js': 'src/modules/listings/reader.test.js',
     'src/shared/definitions/listing-blocks.js': 'src/modules/listings/reader.test.js',
     # Storing and reading who else may use a business. It has no checks file of
@@ -279,6 +289,10 @@ NOT_PROVEN = {
         'mutate it. WHAT HOLDS IT: it pins how many faults it puts back, and it fails any '
         'loosening that changes nothing. WHAT THIS EXEMPTION DOES NOT COVER: nothing proves '
         'those two guards in turn.',
+    'test/rules/listings-placed.js':
+        'Places run listings on opening under the real rules (R1144). It runs only inside the '
+        'emulator, so this tool cannot mutate it and see a check go red. WHAT HOLDS IT: `run.js` '
+        'pins the tally, and each of its refusals was shown red with the rule it guards removed.',
 }
 
 # WHAT CAME OFF THIS LIST ON 2026-09-06, AND WHAT IT COST.
@@ -1059,7 +1073,10 @@ def sources():
                  + sorted((ROOT / 'extension').rglob('*.js'))
                  + sorted((ROOT / 'test').rglob('*.js'))):
         rel = path.relative_to(ROOT).as_posix()
-        if rel.endswith('.test.js'):
+        # The emulator's installed tools (test/rules/node_modules, ignored by git) are
+        # somebody else's code, never the product's: 7908 of their files were counted
+        # as product files with no checks (R1144).
+        if rel.endswith('.test.js') or 'node_modules' in path.relative_to(ROOT).parts:
             continue
         sibling = path.with_name(path.stem + '.test.js')
         if rel in COVERED_BY:

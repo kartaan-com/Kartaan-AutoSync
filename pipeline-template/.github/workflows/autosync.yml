@@ -83,6 +83,10 @@ on:
         description: 'For apply: the figures the plan printed, the whole line, e.g. moves=40 collisions=0 left=2 stamp=1a2b3c4d'
         type: string
         default: ''
+      amazon_history:
+        description: 'Past Amazon orders and returns, e.g. 2026-01-01:2026-08-25,2026-09-01 (leave empty for a normal run)'
+        type: string
+        default: ''
 
 # **NO `concurrency:` HERE, DELIBERATELY.** The called workflow already carries
 # `group: autosync`, and a group evaluated in this repository is this
@@ -113,6 +117,7 @@ jobs:
       even_if_not_due: ${{ inputs.even_if_not_due || false }}
       merge: ${{ inputs.merge || '' }}
       merge_figures: ${{ inputs.merge_figures || '' }}
+      amazon_history: ${{ inputs.amazon_history || '' }}
     # **EACH ONE BY NAME, AND `inherit` IS NOT AVAILABLE.** From GitHub's own
     # documentation, `secrets: inherit` works only for a called workflow in the
     # same organisation or enterprise. A seller's GitHub is a personal account,
