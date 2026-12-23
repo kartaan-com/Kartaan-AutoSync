@@ -638,6 +638,8 @@ def recording_into(
             speak(f"SALES LEDGER PAYMENT KEPT OLD FIGURE  {one}")
         for one in what.shared:
             speak(f"SALES LEDGER SHARED ORDER CHARGE  {one}")
+        for one in what.moves:
+            speak(f"SALES LEDGER MEESHO MONEY MOVED  {one}")
         for each in readings or ():
             for line in each.set_aside:
                 speak(f"SALES LEDGER PAYMENT FILE SET ASIDE  {each.report} of {each.on}: {line}")

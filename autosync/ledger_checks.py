@@ -1105,9 +1105,86 @@ _wordless = _by_name(_items("2026-11-05", ("OI:100", 1, "APPROVED", None), exist
 check("a 'Came back' no other item owns is not blanked by a file with no word yet",
       _wordless[_BASE][AT["whatHappened"]] == orders.CAME_BACK)
 
+# ------------------------------------------- MEESHO MONEY ON ITS SALE'S ROW (R1203 fault 3, R1204; D2056, D2057)
+
+def _meesho_orders(on, order, sku, day="2026-01-10"):
+    return a_reading("meesho orders", on, [a_sale(order, sku, on=day, qty=1, orders_on=on)], knows=reading.WHAT_ORDERS_KNOWS)
+
+
+def _meesho_pay(on, order, sku, money="100"):
+    return tool.Reading(report="me_payments", on=on, knows=reading.WHAT_PAYMENTS_KNOW, only_existing=True,
+                        sales=(a_sale(order, sku, settlement=money, payments_on=on),))
+
+
+def _meesho_rows(made):
+    return {r[AT["id"]]: r for r in list(made.append) + [r for _, r in made.update]}
+
+
+_sold = _meesho_orders("2026-01-31", "S1", "SPELT-ONE")
+_sheet_one = as_sheet(_meesho_rows(tool.plan(HEADER, [_sold])).values())
+_paid = tool.plan(_sheet_one, [_meesho_pay("2026-02-05", "S1", "spelt-one")])
+_paid_rows = _meesho_rows(_paid)
+check("M2: a payment line spelling the SKU another way lands on its sub-order's sale row, no second row",
+      not _paid.append and list(_paid_rows) == ["meesho::S1::SPELT-ONE"] and _paid_rows["meesho::S1::SPELT-ONE"][AT["settlement"]] == "100")
+_same = _meesho_rows(tool.plan(_sheet_one, [_meesho_pay("2026-02-05", "S1", "SPELT-ONE")]))
+check("M2: a SKU spelt the same in both files is as before: the same row", list(_same) == ["meesho::S1::SPELT-ONE"])
+_early = tool.plan(HEADER, [_meesho_pay("2026-02-05", "S2", "spelt-pay")])
+check("M2: money before the order still makes its row", len(_early.append) == 1)
+_adopted = tool.plan(as_sheet(_early.append), [_meesho_orders("2026-02-10", "S2", "SPELT-ORDER")])
+_adopted_rows = _meesho_rows(_adopted)
+check("M2: the orders line adopts that money-only row, never a second row; the row keeps the money and gains its day",
+      not _adopted.append and list(_adopted_rows) == ["meesho::S2::spelt-pay"]
+      and _adopted_rows["meesho::S2::spelt-pay"][AT["on"]] == "2026-01-10" and _adopted_rows["meesho::S2::spelt-pay"][AT["settlement"]] == "100")
+_after_adoption = as_sheet([r for _, r in _adopted.update])
+_again = tool.plan(_after_adoption, [_meesho_orders("2026-02-12", "S2", "SPELT-ORDER")])
+check("M2: the same sub-order listed again by a later orders file, under the orders file's spelling, still makes no second row",
+      not _again.append)
+_two_rows = as_sheet(list(_meesho_rows(tool.plan(HEADER, [_sold])).values()) + list(_meesho_rows(tool.plan(HEADER, [_meesho_orders("2026-01-31", "S1", "OTHER")])).values()))
+_unsaid = tool.plan(_two_rows, [_meesho_pay("2026-02-05", "S1", "third")])
+check("M2: a sub-order with two rows that have a day takes no guessed money; the line is said",
+      not _unsaid.append and not _unsaid.update and len(_unsaid.unmatched) == 1)
+
+_old_dateless = list(_meesho_rows(tool.plan(HEADER, [_meesho_pay("2026-02-05", "S3", "spelt-pay", "250")])).values())
+_old_sale = list(_meesho_rows(tool.plan(HEADER, [_meesho_orders("2026-01-31", "S3", "SPELT-ORDER")])).values())
+_old_sheet = as_sheet(_old_dateless + _old_sale)
+_moved = tool.plan(_old_sheet, [])
+_after = {r[AT["id"]]: r for _, r in _moved.update}
+check("M3: a dateless Meesho row's money moves onto its sub-order's sale row and the dateless row is emptied, not deleted",
+      _after["meesho::S3::SPELT-ORDER"][AT["settlement"]] == "250" and _after["meesho::S3::spelt-pay"][AT["settlement"]] == ""
+      and len(_moved.update) == 2 and not _moved.append)
+check("M3: each move is said line by line", len(_moved.moves) == 1 and "S3" in _moved.moves[0])
+_charged = [list(r) for r in _old_sheet]
+for _r in _charged[1:]:
+    if _r[AT["id"]] == "meesho::S3::spelt-pay":
+        _r[AT["charge_commission"]], _r[AT["paymentsOn"]] = "7", "2026-02-05"
+_charged_plan = tool.plan(_charged, [])
+_charged_after = {r[AT["id"]]: r for _, r in _charged_plan.update}
+check("M3: the charge columns and the payment day move with the settlement",
+      _charged_after["meesho::S3::SPELT-ORDER"][AT["charge_commission"]] == "7"
+      and _charged_after["meesho::S3::SPELT-ORDER"][AT["paymentsOn"]] == "2026-02-05")
+_held = [list(r) for r in _old_sheet]
+for _r in _held[1:]:
+    if _r[AT["id"]] == "meesho::S3::SPELT-ORDER":
+        _r[AT["settlement"]] = "9"
+_held_plan = tool.plan(_held, [])
+check("M3: a sale row that already holds money takes none, and the money is left where it is", not _held_plan.update)
+_next = tool.plan(as_sheet([r for _, r in _moved.update]), [])
+check("M3: a second run moves nothing", not _next.update and not _next.moves)
+_lone = tool.plan(as_sheet(_old_dateless), [])
+check("M3: a dateless row with no sale row is left as it is and said", not _lone.update and len(_lone.moves) == 1)
+_typed = [list(r) for r in _old_sheet]
+for _r in _typed[1:]:
+    if _r[AT["id"]] == "meesho::S3::spelt-pay":
+        _r[AT["orderId"]] = "S9"
+_typed_plan = tool.plan(_typed, [])
+check("M3: a row whose order id cell disagrees with its own name moves nothing", not _typed_plan.update)
+_flip = tool.plan(HEADER, [tool.Reading(report="fk_payments", on="2026-02-05", knows=reading.WHAT_PAYMENTS_KNOW, only_existing=True,
+                  sales=(sales.Sale(platform="flipkart", order_id="OD1", sku="S", settlement="5", payments_on="2026-02-05"),))])
+check("a Flipkart payment is untouched by the Meesho rule: it still makes its own row", len(_flip.append) == 1 and not _flip.moves)
+
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
-WITH_HIS_FILES = 115 + 2 + 2 + 3 + 1 + 7 + 2 + 8 + 4 + 2 + 2 + 8 + 3 + 24 + 2
+WITH_HIS_FILES = 115 + 14 + 2 + 2 + 3 + 1 + 7 + 2 + 8 + 4 + 2 + 2 + 8 + 3 + 24 + 2
 EXPECTED = WITH_HIS_FILES - (9 if not_run else 0)
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")

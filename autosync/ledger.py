@@ -534,6 +534,8 @@ class Plan:
     kept_quietly: Tuple["KeptFigure", ...] = ()
     # **A CHARGE SHARED ACROSS AN ORDER'S ROWS (D563).** The ledger has no column to mark a share, so each is named here and in the night's lines.
     shared: Tuple[SharedCharge, ...] = ()
+    # **MEESHO MONEY MOVED ONTO ITS SALE'S ROW, OR LEFT AND WHY (R1204).** One line each, never a count on its own.
+    moves: Tuple[str, ...] = ()
 
     def says(self) -> str:
         """One line for the run log. **Every count, even the noughts.**"""
@@ -850,6 +852,55 @@ def _is_nought(quantity) -> bool:
         return False
 
 
+def _meesho_rows_of(now: Dict[str, Dict[str, str]], poisoned, order_id: str, with_a_day: bool) -> List[str]:
+    """The Meesho rows of one sub-order (R1203 fault 3): the ones with an order day, or the ones with none (money only, made by a payment line first)."""
+    # A row is of the sub-order only when its order id cell is not blank and agrees with the order part of its own name: a typed-over cell moves nothing.
+    return [n for n, r in now.items() if order_id and n not in poisoned and r.get("platform") == "meesho" and r.get("orderId") == order_id
+            and n.split("::")[1:2] == [order_id] and (_is_a_day(r.get("on", "")) if with_a_day else not str(r.get("on", "")).strip())]
+
+
+def _meesho_money_to_its_sale(now: Dict[str, Dict[str, str]], poisoned, changed: Dict[str, bool],
+                              columns_changed: Dict[str, set]) -> List[str]:
+    """**ONE PASS, EVERY RUN (R1204, D2057): the money of a Meesho row with no day moves onto its sub-order's sale row.**
+
+    Only when the sub-order has exactly one row with a day and that row holds no money yet; anything else is left and said (rows with no sale yet as one count), never guessed.
+    The dateless row is emptied of that money, never deleted (Golden Rule 9). A second run finds nothing to move. Each line is said.
+    """
+    said: List[str] = []
+    left = 0
+    for name in [n for n, r in now.items() if r.get("platform") == "meesho" and n not in poisoned and not str(r.get("on", "")).strip()]:
+        row = now[name]
+        money = ("settlement",) + CHARGE_COLUMNS
+        if not any(str(row.get(c, "")).strip() for c in money):
+            continue
+        if not row.get("orderId") or name.split("::")[1:2] != [row.get("orderId")]:
+            left += 1  # its order id cell is blank or does not agree with its name: not moved on a cell somebody typed
+            continue
+        sales = _meesho_rows_of(now, poisoned, row.get("orderId", ""), True)
+        if len(sales) != 1:
+            left += 1
+            continue
+        there = now[sales[0]]
+        if any(str(there.get(c, "")).strip() for c in money):
+            left += 1
+            continue
+        keys = [k for k in (row.get("notes", "") or "").split() if is_payout_key(k)]
+        for column in money:
+            there[column], row[column] = row.get(column, ""), ""
+        # The newer of the two payment days stays on the sale row, so an older payments file is still held back by it.
+        there["paymentsOn"] = max(str(there.get("paymentsOn", "")), str(row.get("paymentsOn", "")))
+        if keys:
+            there["notes"] = " ".join(filter(None, [there.get("notes", "") or "", *keys]))
+            row["notes"] = " ".join(k for k in (row.get("notes", "") or "").split() if k not in keys)
+        for each in (name, sales[0]):
+            changed[each] = True
+            columns_changed.setdefault(each, set()).update(money + ("paymentsOn", "notes"))
+        said.append(f"{name!r}: money moved onto {sales[0]!r}")
+    if left:
+        said.append(f"{left} row(s) with money and no day left as they are: their sub-order has no single row with a day yet, or that row holds money already")
+    return said
+
+
 def _put_each_on_its_row(
     reading: "Reading",
     now: Dict[str, Dict[str, str]],
@@ -879,6 +930,18 @@ def _put_each_on_its_row(
     by_sku: set = set()
     for sale in reading.sales:
         target = sale.id if sale.id in now else None
+        if sale.platform == "meesho" and sale.sku and target not in poisoned and not (target and _is_a_day(now[target].get("on", ""))):
+            # **A MEESHO PAYMENT LINE GOES ON ITS SUB-ORDER'S SALE ROW WHATEVER SKU THE PAYMENTS FILE SPELLS (R1203 fault 3, D2056).** A sub-order is one
+            # line, so when it has exactly one row with an order day that is the row; with several, which one is not said, never guessed.
+            dated = _meesho_rows_of(now, poisoned, sale.order_id, True)
+            if len(dated) == 1:
+                target = dated[0]
+            elif len(dated) > 1:
+                said.append(Unmatched(
+                    name=sale.id, why=f"this sub-order has {len(dated)} rows with a day, so which one the money belongs to cannot be said",
+                    from_report=reading.report, on=reading.on, from_file=reading.one_statement, amount=_the_money_of(sale),
+                ))
+                continue
         if target is None and sale.id in poisoned:
             continue  # reported already, as an unreadable row; written to nowhere
         if target is None:
@@ -965,6 +1028,12 @@ def _each_item_on_its_row(
     out: List[Tuple[str, Sale]] = []
     for sale in sorted(reading.sales, key=lambda s: (len(s.order_item_id or ""), s.order_item_id or "")):
         item, name = sale.order_item_id, sale.id
+        if sale.platform == "meesho" and name not in now:
+            # **A MEESHO LINE GOES ON ITS SUB-ORDER'S ONE ROW, never a second row (R1203 fault 3):** a payment made the row first with its own SKU spelling, and a
+            # row adopted that way is listed again by later orders files under the orders file's spelling.
+            there = [n for n in _meesho_rows_of(now, poisoned, sale.order_id, True) + _meesho_rows_of(now, poisoned, sale.order_id, False) if n not in taken]
+            if len(there) == 1:
+                name = there[0]
         if item and item in row_holding:
             name = row_holding[item]
         elif item:
@@ -1048,6 +1117,7 @@ def plan(
     kept: List[KeptFigure] = []
     shared: List[SharedCharge] = []
     columns_changed: Dict[str, set] = {}
+    moves = _meesho_money_to_its_sale(now, poisoned, changed, columns_changed)
 
     for reading in in_order:
         payouts_at_start: Dict[str, set] = {}
@@ -1345,4 +1415,5 @@ def plan(
         kept=tuple(k for k in kept if _worth_naming(k, now)),
         kept_quietly=tuple(k for k in kept if not _worth_naming(k, now)),
         shared=tuple(shared),
+        moves=tuple(moves),
     )
