@@ -44,7 +44,7 @@ import {
   A_CAMPAIGN_ID, FAILED, TOO_BIG_TO_CARRY, theDaysOfARangeName, whyTheDayIsRefused, whyTheRangeIsRefused,
 } from './walk.js';
 import {
-  ASKS_A_RANGE, RECHECK_ALARM, SPENDS_THE_ALLOWANCE, TAB_CLOSED_SAY, carryTheNightOn, rememberLastLanded,
+  ASKS_A_RANGE, CATCH_UP_REACH_DAYS, ONE_AT_A_TIME, RECHECK_ALARM, SPENDS_THE_ALLOWANCE, TAB_CLOSED_SAY, carryTheNightOn, rememberLastLanded, theDay,
 } from './nightly.js';
 import { IDLE_ALARM, askAgainIfWaiting, carryOnWaiting, computerInUse, startWhenFree } from './idle.js';
 
@@ -61,7 +61,7 @@ function theDayInAFileName(fileName) {
  *  name, and nothing at all for a name that only looks like a range. **A RANGE IS ASKED FIRST,
  *  because `theDayInAFileName` above would read its `_to_TO` as a campaign and answer the FROM day
  *  alone** -- and the days inside would then look like holes. Same rule as `landing.days_in_name`. */
-function theDaysInAFileName(fileName) {
+export function theDaysInAFileName(fileName) {
   const ofARange = theDaysOfARangeName(fileName);
   if (ofARange) return ofARange;
   const one = theDayInAFileName(fileName);
@@ -83,7 +83,11 @@ function theDaysInAFileName(fileName) {
  * the same fault a single "last landed" scalar could never see round.
  */
 export async function afterALanding(chrome, { reportId, fileName, alreadyThere = [] }) {
-  const days = theDaysInAFileName(fileName);
+  /* **A PAST PIECE ASKED BY HAND FOR A ONE-A-NIGHT REPORT IS NOT KEPT IN THE RECORD OF LANDED DAYS**: Drive's file names say what it holds (`theDaysInDrive`), and a January file would otherwise become the report's first landed day and make every day since look missed. */
+  const reach = new Date(Date.now());
+  reach.setDate(reach.getDate() - CATCH_UP_REACH_DAYS);
+  const notTooOld = (day) => !ONE_AT_A_TIME.includes(reportId) || day >= theDay(reach);
+  const days = theDaysInAFileName(fileName).filter(notTooOld);
   /* **ONE AT A TIME, NOT `Promise.all`.** `rememberLastLanded` reads, adds and
    * writes back the whole record in one storage read/write; several run
    * together would each read the same starting record and the last write
@@ -92,7 +96,7 @@ export async function afterALanding(chrome, { reportId, fileName, alreadyThere =
    * **EVERY DAY OF A RANGE FILE, THIS LANDING'S AND THOSE ALREADY IN THE FOLDER (P16).** Remembering
    * only its last day, `daysNobodyTried` would see the days inside a range as holes and fetch them
    * again -- on Flipkart's orders and payments that spends the twenty a second time. */
-  for (const day of [...days, ...(alreadyThere || []).flatMap((one) => theDaysInAFileName(one && one.name))]) {
+  for (const day of [...days, ...(alreadyThere || []).flatMap((one) => theDaysInAFileName(one && one.name))].filter(notTooOld)) {
     // eslint-disable-next-line no-await-in-loop
     await rememberLastLanded(chrome, reportId, day);
   }

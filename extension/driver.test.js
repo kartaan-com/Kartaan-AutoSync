@@ -149,9 +149,9 @@ function everyDateBox(page) {
     JSON.stringify(Object.keys(door).sort())
       === JSON.stringify([...THE_CALLS, ...ASKED_ONLY_BY_THE_WALK].sort()));
   check('and no walk-only question is dressed up as a Python call',
-    ASKED_ONLY_BY_THE_WALK.length === 6
+    ASKED_ONLY_BY_THE_WALK.length === 9
       && ASKED_ONLY_BY_THE_WALK.every((one) => !THE_CALLS.includes(one))
-      && ['where_they_sit', 'banners_seen', 'close_pop_ups', 'type_in', 'try_signing_in', 'row_texts']
+      && ['where_they_sit', 'banners_seen', 'close_pop_ups', 'type_in', 'try_signing_in', 'row_texts', 'new_rows', 'click_the_new_row', 'rows_listed']
         .every((one) => ASKED_ONLY_BY_THE_WALK.includes(one)));
   check('and there are eleven of them', THE_CALLS.length === 11);
   /* **THE ELEVENTH IS THE ONLY ONE THAT BRINGS A VALUE BACK.** Everything else
@@ -3333,6 +3333,76 @@ for (const [start, end, from, expectedMonth] of [
   check('the call is one only the walk asks', ASKED_ONLY_BY_THE_WALK.includes('row_texts') && !THE_CALLS.includes('row_texts'));
 }
 
+/* --------------------------------------------- R1200: ONLY A ROW THAT WAS NOT ON THE LIST BEFORE (Control's answer of 23 Dec 2026)
+ * The finished rows are read before the request is pressed; a row that is among them, even one with the same words, is never taken; the new one is counted and pressed only when it is exactly one. */
+{
+  const page = aPage();
+  const door = doorOn();
+  const pressed = [];
+  const aRow = (words) => {
+    const row = thing('div', '', { box: BIG });
+    row.append(thing('span', words, { box: BIG }));
+    const button = thing('button', 'Download', { box: BIG });
+    button.style.cursor = 'pointer';
+    button.click = () => pressed.push(words);
+    row.append(button);
+    return row;
+  };
+  const table = thing('div', '', { box: BIG });
+  table.append(aRow('Last Updated Date 01/01 - 01/30 Ready'));
+  page.body.append(thing('h1', 'Order reports', { box: BIG }), table);
+  const before = await door.rows_listed(BY_PRESSABLE_TEXT, 'Download', true, 'Last Updated Date');
+  check('the finished row already listed is read before the request', before.length === 1);
+  check("and with nothing new on the list no row is counted, and pressing one is refused: last night's file is never taken",
+    (await door.new_rows(BY_PRESSABLE_TEXT, 'Download', true, 0, 'Last Updated Date', before)) === 0
+    && (() => { try { door.click_the_new_row(BY_PRESSABLE_TEXT, 'Download', true, 'Last Updated Date', before); return false; } catch (wrong) { return pressed.length === 0 && String(wrong.message).includes('0 new rows'); } })());
+  table.append(aRow('Last Updated Date 01/01 - 01/30 Ready (this run)'));
+  check('a row that appeared after the request is counted as the one new row', (await door.new_rows(BY_PRESSABLE_TEXT, 'Download', true, 0, 'Last Updated Date', before)) === 1);
+  door.click_the_new_row(BY_PRESSABLE_TEXT, 'Download', true, 'Last Updated Date', before);
+  check('and only that row is pressed, never the older one', pressed.length === 1 && pressed[0].includes('this run'));
+  table.append(aRow('Last Updated Date 01/01 - 01/30 Ready (another)'));
+  check('two new rows at once are counted as two and pressing is refused with nothing pressed',
+    (await door.new_rows(BY_PRESSABLE_TEXT, 'Download', true, 0, 'Last Updated Date', before)) === 2
+    && (() => { try { door.click_the_new_row(BY_PRESSABLE_TEXT, 'Download', true, 'Last Updated Date', before); return false; } catch (wrong) { return pressed.length === 1 && String(wrong.message).includes('2 new rows'); } })());
+  table.append(aRow('Last Updated Date 01/01 - 01/30 Ready'));
+  check('a second row with the very same words as the one held before is a new row: each held row cancels out only one row now',
+    (await door.new_rows(BY_PRESSABLE_TEXT, 'Download', true, 0, 'Last Updated Date', before)) === 3);
+  check('the two calls are ones only the walk asks', ['rows_listed', 'new_rows', 'click_the_new_row'].every((one) => ASKED_ONLY_BY_THE_WALK.includes(one) && !THE_CALLS.includes(one)));
+}
+
+/* **R1200-1: THE FINISHED-ROW READER STOPS AT A GRID ROW AND READS ITS OTHER HALF.** A grid row that does not say `Last Updated Date` is no finished row, even when the page around the grid has that choice in it; and a row drawn in two halves sharing `aria-rowindex` counts when the other half says it. */
+{
+  const page = aPage();
+  const door = doorOn();
+  const gridRow = (index, words) => {
+    const row = thing('div', '', { box: BIG, attrs: { role: 'row', 'aria-rowindex': String(index) } });
+    const button = thing('button', 'Download', { box: BIG });
+    button.style.cursor = 'pointer';
+    row.append(thing('span', words, { box: BIG }), button);
+    return row;
+  };
+  const grid = thing('div', '', { box: BIG });
+  grid.append(gridRow(1, 'Order report 01/01 - 01/30'));
+  page.body.append(thing('div', '', { box: BIG }), grid);
+  page.body.append(thing('label', 'Last Updated Date', { box: BIG }));
+  const choice = page.body.children[page.body.children.length - 1];
+  grid.append(choice);
+  check("a grid row that does not say Last Updated Date is not a finished row, even with that choice elsewhere around the grid",
+    (await door.rows_listed(BY_PRESSABLE_TEXT, 'Download', true, 'Last Updated Date')).length === 0);
+  const halves = aPage();
+  const door2 = doorOn();
+  const leftHalf = thing('div', '', { box: BIG, attrs: { role: 'row', 'aria-rowindex': '2' } });
+  const button = thing('button', 'Download', { box: BIG });
+  button.style.cursor = 'pointer';
+  leftHalf.append(thing('span', 'Order report', { box: BIG }), button);
+  const centreHalf = thing('div', '', { box: BIG, attrs: { role: 'row', 'aria-rowindex': '2' } });
+  centreHalf.append(thing('span', 'Last Updated Date 12/23', { box: BIG }));
+  halves.body.append(leftHalf, centreHalf);
+  const rows = await door2.rows_listed(BY_PRESSABLE_TEXT, 'Download', true, 'Last Updated Date');
+  check('and a row drawn in two halves counts when its other half says it, read as one row',
+    rows.length === 1 && rows[0].includes('Order report') && rows[0].includes('Last Updated Date 12/23'));
+}
+
 /* **A ROW WHOSE PERIOD IS DRAWN INSIDE A COMPONENT (his first live Amazon run, 27 Oct 2026).** The walk found each closed statement's Download and then read an EMPTY row ("no period this walk can read"), because the row's words were its
  * `textContent`, and words drawn inside an open shadow root are not in it. A row is read as a person reads it, shadow roots included. */
 {
@@ -4139,7 +4209,105 @@ for (const [start, end, from, expectedMonth] of [
   }
 }
 
-const EXPECTED = 325 + 3 + 2 + 4 + 5 + 4 + 2 + 1 + 11 + 1 + 2 + 1 + 3 + 2 + 3 + 1 + 1 + 1 + 3 + 2 + 1 + 2 + 3 + 1 + 2 + 4 + 1 + 2 + 9 + 4 + 1 + 1 + 2 + 2 + 2 + 6 + 3 + 1 + 7 + 13 + 1 + 2 + 1 + 2 + 4 + 1;
+/* --------------------------------------------- R1200-1 (proving): the finished-row reader's edges -- how far up a row is looked for, a list that shares one ancestor, the way of finding being refused, the waiting, and the plain press. */
+{
+  const wrapped = (inner, times) => { let made = inner; for (let i = 0; i < times; i += 1) { const around = thing('div', '', { box: BIG }); around.append(made); made = around; } return made; };
+  const aButton = (label, pressed, events) => {
+    const button = thing('button', label, { box: BIG });
+    button.style.cursor = 'pointer';
+    button.click = () => pressed.push(label);
+    button.dispatchEvent = (event) => { if (events) events.push(event.type); };
+    return button;
+  };
+  const rowOf = (words, levels, pressed, events, label = 'Download') => {
+    const row = thing('div', '', { box: BIG });
+    row.append(thing('span', words, { box: BIG }), wrapped(aButton(label, pressed, events), levels));
+    return row;
+  };
+
+  /* how far up the row is looked for: the row's own words may sit above the control by several levels, but only so many */
+  const near = aPage();
+  const nearDoor = doorOn();
+  near.body.append(rowOf('Last Updated Date 01/01 Ready', 4, []));
+  const nearRows = await nearDoor.rows_listed(BY_PRESSABLE_TEXT, 'Download', true, 'Last Updated Date');
+  check('a control several levels below the words of its row still reads that row', nearRows.length === 1 && nearRows[0].includes('Last Updated Date 01/01'));
+  const edge = aPage();
+  const edgeDoor = doorOn();
+  edge.body.append(rowOf('Last Updated Date 01/02 Ready', 11, []));
+  check('the row that is twelve levels up is the last one looked at, and is read', (await edgeDoor.rows_listed(BY_PRESSABLE_TEXT, 'Download', true, 'Last Updated Date')).length === 1);
+  const far = aPage();
+  const farDoor = doorOn();
+  far.body.append(rowOf('Last Updated Date 01/03 Ready', 12, []));
+  check('a row thirteen levels up is not looked at, so the control is in no finished row', (await farDoor.rows_listed(BY_PRESSABLE_TEXT, 'Download', true, 'Last Updated Date')).length === 0);
+
+  /* a list that shares one ancestor is not a row of either control, and the words are never taken from the whole list */
+  const shared = aPage();
+  const sharedDoor = doorOn();
+  const list = thing('div', '', { box: BIG });
+  list.append(thing('span', 'Last Updated Date', { box: BIG }), wrapped(aButton('Download', []), 1), wrapped(aButton('Download', []), 1));
+  shared.body.append(list);
+  check('two controls in one list whose only words sit above both are in no finished row', (await sharedDoor.rows_listed(BY_PRESSABLE_TEXT, 'Download', true, 'Last Updated Date')).length === 0);
+  const two = aPage();
+  const twoDoor = doorOn();
+  const rows = thing('div', '', { box: BIG });
+  rows.append(rowOf('Last Updated Date 01/04 Ready', 2, []), rowOf('Last Updated Date 01/05 Ready', 2, []));
+  two.body.append(rows);
+  const both = await twoDoor.rows_listed(BY_PRESSABLE_TEXT, 'Download', true, 'Last Updated Date');
+  check('two proper rows are read one each, in page order, each with only its own words',
+    both.length === 2 && both[0].includes('01/04') && !both[0].includes('01/05') && both[1].includes('01/05') && !both[1].includes('01/04'));
+
+  /* the way of finding is refused in words, never answered with nothing, and nothing is pressed */
+  const refused = aPage();
+  const refusedDoor = doorOn();
+  const refusedPresses = [];
+  refused.body.append(rowOf('Last Updated Date 01/06 Ready', 0, refusedPresses));
+  const refusedWith = async (call) => { try { await call(); return ''; } catch (wrong) { return String(wrong.message); } };
+  check('an unknown way of finding is refused by all three calls, and nothing is pressed',
+    (await refusedWith(() => refusedDoor.rows_listed('by magic', 'Download', true, 'Last Updated Date'))).includes('not a way of finding')
+    && (await refusedWith(() => refusedDoor.new_rows('by magic', 'Download', true, 0, 'Last Updated Date', []))).includes('not a way of finding')
+    && (await refusedWith(() => refusedDoor.click_the_new_row('by magic', 'Download', true, 'Last Updated Date', []))).includes('not a way of finding')
+    && refusedPresses.length === 0);
+
+  /* exact is the default: a control whose words only start with the name is not a match */
+  const exact = aPage();
+  const exactDoor = doorOn();
+  const exactPresses = [];
+  const exactEvents = [];
+  exact.body.append(rowOf('Last Updated Date 01/07 Ready', 0, exactPresses, exactEvents), rowOf('Last Updated Date 01/08 Ready', 0, exactPresses, exactEvents, 'Download all'));
+  check('with no exact given, only the control with exactly those words counts',
+    (await exactDoor.rows_listed(BY_PRESSABLE_TEXT, 'Download', undefined, 'Last Updated Date')).length === 1
+    && (await exactDoor.new_rows(BY_PRESSABLE_TEXT, 'Download', undefined, 0, 'Last Updated Date', [])) === 1);
+  exactDoor.click_the_new_row(BY_PRESSABLE_TEXT, 'Download', undefined, 'Last Updated Date', []);
+  check('and pressing it is a plain press: no mouse-down or mouse-up first, and only that one control', exactPresses.length === 1 && exactPresses[0] === 'Download' && exactEvents.length === 0);
+  let noListGiven = '';
+  try { exactDoor.click_the_new_row(BY_PRESSABLE_TEXT, 'Download', true, 'Last Updated Date'); } catch (wrong) { noListGiven = String(wrong.message); }
+  check('with no list from before given, the one row there is counts as new', noListGiven === '' && exactPresses.length === 2);
+
+  /* the waiting: a row drawn a moment later is found within the patience, a second one drawn right after it is counted too, and patience of none looks once */
+  const late = aPage();
+  const lateDoor = doorOn();
+  const table = thing('div', '', { box: BIG });
+  late.body.append(table);
+  check('with no patience and nothing new it answers none at once', (await lateDoor.new_rows(BY_PRESSABLE_TEXT, 'Download', true, 0, 'Last Updated Date', [])) === 0);
+  setTimeout(() => table.append(rowOf('Last Updated Date 01/09 Ready', 0, [])), 400);
+  check('a row drawn after 0.4 seconds is found when it may be waited for 2 seconds', (await lateDoor.new_rows(BY_PRESSABLE_TEXT, 'Download', true, 2, 'Last Updated Date', [])) === 1);
+  const settle = aPage();
+  const settleDoor = doorOn();
+  const settleTable = thing('div', '', { box: BIG });
+  settle.body.append(settleTable);
+  setTimeout(() => settleTable.append(rowOf('Last Updated Date 01/10 Ready', 0, [])), 50);
+  setTimeout(() => settleTable.append(rowOf('Last Updated Date 01/11 Ready', 0, [])), 150);
+  check('a second row drawn right after the first is counted too: the list is read again after it settles', (await settleDoor.new_rows(BY_PRESSABLE_TEXT, 'Download', true, 2, 'Last Updated Date', [])) === 2);
+  const never = aPage();
+  const neverDoor = doorOn();
+  never.body.append(thing('div', '', { box: BIG }));
+  const started = Date.now();
+  const none = await neverDoor.new_rows(BY_PRESSABLE_TEXT, 'Download', true, 1, 'Last Updated Date', []);
+  const took = Date.now() - started;
+  check('with nothing ever drawn it answers none after about the patience asked for, one second', none === 0 && took >= 900 && took < 3000);
+}
+
+const EXPECTED = 13 + 325 + 3 + 2 + 4 + 5 + 4 + 2 + 1 + 11 + 1 + 2 + 1 + 3 + 2 + 3 + 1 + 1 + 1 + 3 + 2 + 1 + 2 + 3 + 1 + 2 + 4 + 1 + 2 + 9 + 4 + 1 + 1 + 2 + 2 + 2 + 6 + 3 + 1 + 7 + 13 + 1 + 2 + 1 + 2 + 4 + 1 + 6 + 2 + 1;
 if (ran !== EXPECTED) {
   console.log(`FAIL  checks went missing -- ${ran} ran, ${EXPECTED} expected`);
   failures++;

@@ -1,34 +1,50 @@
 {
-  "record": "asks",
-  "product": "Kartaan AutoSync",
-  "round": "R1203",
-  "commit": "18f19a7",
-  "run_at": "23 Dec 2026, on this computer: autosync/ledger_checks.py (204 checks) and autosync/orders_checks.py (105 checks) on synthetic ids, the whole check suite in the commit gate, and a January replay of his real Meesho files read in memory (reading._rows_in -> ledger.plan), aggregates only, nothing written to his sheet, Drive or the ERP.",
-  "ran_by": "The R1203 Round M builder session (Sonnet 5.5, worker for Kartaan Control)",
+  "round": "R1200-1",
+  "commit": "489a9b1",
+  "run_at": "24 Dec 2026, on this Dell: the extension suites (nightly 335, walk 464, driver 463, background 364, bridge 203, doors 121, recipes 57) and the Python checks (reports 101, recipes 467, browser 134, schedule 88, runner 106, export 126) on made-up pages and a made-up Drive; the built extension loaded in a test Chrome profile (WORKING_R1200-1.json). The real Amazon page was not tried (no sign-in on this Dell, Golden Rule 1).",
+  "ran_by": "The R1200-1 builder sessions (Sonnet 5.5, workers for Kartaan Control)",
   "asks": [
     {
-      "ask": "M1 (D2056 fault 1, as he set it in D2059): a Meesho sub-order with a delivered line and a later cancelled line is one row and counts as a sale",
-      "covers": { "BRIEF_R1200-M-AUTOSYNC-MEESHO.md": ["YES 1", "BUILD 1"] },
+      "ask": "Amazon orders for past dates come by the browser run through AutoSync's own From/To box, like every listed report (D2050)",
+      "covers": {
+        "BRIEF_R1200-1-AUTOSYNC-AMAZON-PAST.md": [
+          "YES 1",
+          "BUILD 1"
+        ]
+      },
       "status": "works",
-      "seen_how": "January replay: Meesho sales lines not cancelled 516 -> 517; the sub-order is one row, Delivered, qty 1; AutoSync's me_returns reader reads that sub-order's return (Customer Return, created 20 Jan, closed 28 Jan) from the returns file. Checks: a delivered plus cancelled pair reads as one delivered sale, a cancelled line alone stays cancelled, a later file with only the cancelled line leaves the delivered sale alone, Flipkart untouched. The January replay gives the delivered sale back (516 -> 517 sales lines); the ERP's 45 DJ-7 pieces is an ERP count by item and was not played here. First step done: no stable field exists in the orders file for a second row, reported to Control, who got his answer D2059 (one row, delivered wins)."
+      "seen_how": "Checks on made-up pages: the az_orders walk chooses Exact dates and types From and To; a 1-31 Jan press asks the 1-30 piece and then the 31st, each collected before the next is asked; the box lets a past range through for az_orders (the recipe carries no refusal) while the GitHub key nightly still refuses to look back for it (new check in reports_checks); the timed sync still asks yesterday first, then the oldest owed day, never a third request. The walk against the real Amazon page is Control's on the HP after release."
     },
     {
-      "ask": "M2 (D2056 fault 3): Meesho money lands on its sale's row whatever the SKU spelling",
-      "covers": { "BRIEF_R1200-M-AUTOSYNC-MEESHO.md": ["YES 2", "BUILD 2"] },
+      "ask": "The signed R1200 plan, round 1 first: pieces already landed are skipped (Build 2)",
+      "covers": {
+        "BRIEF_R1200-1-AUTOSYNC-AMAZON-PAST.md": [
+          "YES 2",
+          "BUILD 2"
+        ]
+      },
       "status": "works",
-      "seen_how": "January replay: Meesho sale rows with money 391 -> 517 of 517; settlement on sale rows 41,389.16 -> 54,403.39 (the surplus over 54,082.41 is money on cancelled sub-orders). Checks: other SKU spelling lands on the one sale row, same spelling unchanged, money before the order makes its row and the orders line adopts it, an orders file listed again makes no second row, two sale rows are said not guessed. The two-rows-by-Live-Order-Status case cannot arise now (M1 keeps one row per sub-order): said instead."
+      "seen_how": "Checks: with 1-30 Jan named in Drive only the 31st is asked, whatever the record of landed days holds; a piece with no file stays owed and is asked at the next press; with every piece landed nothing is asked and it says so. The Drive file names are read by the worker (worker.js theDaysInDrive) and a Drive that cannot be read leaves the day asked as usual."
     },
     {
-      "ask": "M3 (D2057): old dateless Meesho money moved onto its sales, nothing deleted",
-      "covers": { "BRIEF_R1200-M-AUTOSYNC-MEESHO.md": ["YES 3", "BUILD 3"] },
-      "status": "works",
-      "seen_how": "Replay on the sheet the live code writes from the January files: one pass moved 126 dateless rows' money onto their sales and said each line; a second pass moved 0; rows are emptied of money, none deleted; rows with no sale yet (1,187 here, from other months) are left and counted in one line. Checks: money, charge columns and payment day move; a sale row already holding money takes none; a typed order id cell that disagrees with the name moves nothing."
+      "ask": "The signed R1200 plan, round 1 first: az_returns January proved (Build 3, no code; Control's run on the HP after release)",
+      "covers": {
+        "BRIEF_R1200-1-AUTOSYNC-AMAZON-PAST.md": [
+          "BUILD 3"
+        ]
+      },
+      "status": "other release",
+      "row": "R1200"
     },
     {
-      "ask": "Round of up to 200 lines",
-      "covers": { "BRIEF_R1200-M-AUTOSYNC-MEESHO.md": ["YES 4"] },
+      "ask": "Rounds of up to 200 lines (D1937)",
+      "covers": {
+        "BRIEF_R1200-1-AUTOSYNC-AMAZON-PAST.md": [
+          "YES 3"
+        ]
+      },
       "status": "works",
-      "seen_how": "git diff v0.1.56 f022d55: 85 program lines (ledger.py 76, ledger_sheet.py 2, orders.py 6, two version lines), tests not counted."
+      "seen_how": "Not met and said so: release.py size counts well over 200 program lines for this round. Kartaan Control accepted it under his D935 point 2 and the reason is in ROUND-autosync-v0.1.58.md (the extra is the fix for the fresh readers' findings; splitting would put the new-row rule live without it)."
     }
   ]
 }

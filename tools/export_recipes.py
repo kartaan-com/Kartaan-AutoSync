@@ -351,7 +351,7 @@ def the_report_list():
             # **WHY IT CANNOT BE HAD FOR A PAST DAY, in words, or nothing at
             # all.** Never a bare true-or-false: a screen that greys something
             # out without saying why is a screen somebody argues with.
-            "cannotBeAskedForAgain": one.cannot_backfill,
+            "cannotBeAskedForAgain": None if one.the_box_can_ask_past_days else one.cannot_backfill,
         }
         for one in sorted(list_of_reports.REPORTS, key=lambda r: r.id)
     ]

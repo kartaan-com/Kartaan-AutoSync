@@ -630,6 +630,21 @@ check("and the refusal says an address names the day plainly",
           tool.GO, address="https://example.invalid/{day_in_words}", why="x"))))
 
 
+# **THE NEW-ROW STEPS (R1200)**: the rows already listed are read before the request, and only a row that was not among them is taken.
+check("a step that reads the rows already listed, or takes the new one, is refused without something to look for, a kind of row to say, or with a day named",
+      answered(lambda: all(
+          tool.why_step_is_refused(tool.Step(kind, find=find, why="x")) is not None
+          for kind in (tool.NOTE_THE_ROWS, tool.TAKE_THE_NEW_ROW)
+          for find in (tool.Find(tool.BY_PRESSABLE_TEXT, "Download"),
+                       tool.Find(tool.BY_PRESSABLE_TEXT, "Download", also_saying="Last Updated Date", near="{day_in_words}",
+                                 day_in_words_is="amazon", day_in_words_of=tool.THE_DAY_IT_IS_ABOUT)))
+          and all(tool.why_step_is_refused(tool.Step(kind, why="x")) is not None for kind in (tool.NOTE_THE_ROWS, tool.TAKE_THE_NEW_ROW))))
+check("and one that says what a finished row says and names no day is accepted",
+      answered(lambda: all(
+          tool.why_step_is_refused(tool.Step(kind, find=tool.Find(tool.BY_PRESSABLE_TEXT, "Download", also_saying="Last Updated Date"), why="x")) is None
+          for kind in (tool.NOTE_THE_ROWS, tool.TAKE_THE_NEW_ROW))))
+
+
 # ------------------------------------------------------------ the records
 
 check("a step cannot be edited after it is written",
@@ -646,7 +661,7 @@ check("nor a failure once it has happened",
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
 
-EXPECTED = 126 + 1 + 5
+EXPECTED = 126 + 1 + 5 + 2
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")

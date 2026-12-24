@@ -153,6 +153,10 @@ export const READ_THE_KEYWORDS = 'read-the-keywords';
 export const READ_THE_TABLE = 'read-the-table';
 /* **EVERY CLOSED STATEMENT THE SELLER'S DRIVE DOES NOT ALREADY HOLD (N018, Amazon settlements)**: the page lists them, the Drive says which it has, and each new one is taken in turn. */
 export const TAKE_EVERY_NEW = 'take-every-new';
+/* **THE TWO THAT TELL A ROW THIS RUN ASKED FOR FROM ONE THAT WAS ALREADY THERE (R1200, Amazon orders; Control's answer of 23 Dec 2026).** One reads the finished rows on the list just before the request is
+ * pressed; the other, a run later, takes only the finished row that was not among them. A row is never picked by its day alone: last night's file shows the same days. `autosync/browser.py` has the spellings. */
+export const NOTE_THE_ROWS = 'note-the-rows';
+export const TAKE_THE_NEW_ROW = 'take-the-new-row';
 /* **THE ONE STEP THAT LOOKS AT NOTHING.** Every other kind of waiting here waits
  * for something to appear. Meesho builds an orders export on its own servers and
  * the page it was asked from does not change at all while it happens, so there
@@ -268,13 +272,20 @@ function anAnswer(state, reportId, dataDate, rest = {}) {
 export function whyStepIsRefused(step) {
   if (!step || typeof step !== 'object') return 'That is not a step.';
   if (![GO, CLICK, WAIT_FOR, PICK_RANGE, TAKE_FILE, WAIT,
-    READ_NUMBER, ADD_TO_THE_LIST, SWEEP_THE_ADS, TYPE_IN, READ_THE_KEYWORDS, READ_THE_TABLE, TAKE_EVERY_NEW].includes(step.do)) {
+    READ_NUMBER, ADD_TO_THE_LIST, SWEEP_THE_ADS, TYPE_IN, READ_THE_KEYWORDS, READ_THE_TABLE, TAKE_EVERY_NEW,
+    NOTE_THE_ROWS, TAKE_THE_NEW_ROW].includes(step.do)) {
     return `"${step.do}" is not something this door knows how to do.`;
   }
   if (step.do === GO && !step.address) return 'A step that goes somewhere has to say where.';
-  if ((step.do === CLICK || step.do === WAIT_FOR || step.do === READ_NUMBER || step.do === TYPE_IN || step.do === TAKE_EVERY_NEW)
-    && !step.find) {
+  if ((step.do === CLICK || step.do === WAIT_FOR || step.do === READ_NUMBER || step.do === TYPE_IN || step.do === TAKE_EVERY_NEW
+    || step.do === NOTE_THE_ROWS || step.do === TAKE_THE_NEW_ROW) && !step.find) {
     return `A ${step.do} step has to say what to look for.`;
+  }
+  if ((step.do === NOTE_THE_ROWS || step.do === TAKE_THE_NEW_ROW) && step.find && !step.find.alsoSaying) {
+    return 'A step that reads the rows already listed, or takes the new one, has to say what a finished row says, or it has no row to read.';
+  }
+  if ((step.do === NOTE_THE_ROWS || step.do === TAKE_THE_NEW_ROW) && step.find && ([].concat(step.find.near || []).some(Boolean) || step.find.dayInWordsIs || step.find.dayInWordsOf)) {
+    return 'A step that reads the rows already listed, or takes the new one, names no day: the new row is the one that was not on the list before.';
   }
   /* **THE SAME SENTENCE THE PYTHON REFUSES WITH.** A step that adds a row looks
    * for nothing: what it writes down was already read by the steps before it. */
@@ -1153,7 +1164,44 @@ export function theWalk({
     }
   }
 
-  async function takeTheFile(step, reportId, dataDate) {
+  /* **THE ONE FINISHED ROW THAT WAS NOT ON THE LIST WHEN THE REQUEST WAS PRESSED (R1200).** `rowsBefore` is what the list showed just before the press, held by the night from the asking turn. No list held is a stop, never a
+   * guess (taking any row could be last night's file); no new row is the platform's own "not there yet" and is looked for again by the hourly check; TWO new rows at once is a stop that says so, and nothing is taken. */
+  async function clickTheNewRow(step, reportId, dataDate, rowsBefore) {
+    if (!Array.isArray(rowsBefore)) {
+      return { failed: anAnswer(FAILED, reportId, dataDate, {
+        say: `${step.why}: the rows the list showed before the request was pressed are not held, so a new row cannot be told from one that was already there. Nothing was taken.`,
+        listStop: true,
+      }) };
+    }
+    const how = [step.find.how, step.find.what, step.find.exact];
+    const many = await door.new_rows(...how, step.patience, step.find.alsoSaying, rowsBefore);
+    if (many === 0 && await closeWhatIsInTheWay(step, reportId)) {
+      return clickTheNewRow(step, reportId, dataDate, rowsBefore);
+    }
+    if (many === 0) return { failed: await whyNothingWasFound(step, reportId, dataDate) };
+    if (many > 1) {
+      return { failed: anAnswer(FAILED, reportId, dataDate, {
+        say: `${step.why}: ${many} new rows appeared on the list at once, so which one is this run's cannot be told. Nothing was taken and none was guessed.`,
+        listStop: true,
+        pageWas: capture(await door.page_text()),
+      }) };
+    }
+    await armTheCatcher();
+    try {
+      await door.click_the_new_row(...how, step.find.alsoSaying, rowsBefore);
+    } catch (blocked) {
+      if (!(await closeWhatIsInTheWay(step, reportId))) throw blocked;
+      await door.click_the_new_row(...how, step.find.alsoSaying, rowsBefore);
+    }
+    return null;
+  }
+
+  async function takeTheFile(step, reportId, dataDate, rowsBefore = null) {
+    if (step.do === TAKE_THE_NEW_ROW) {
+      const stopped = await clickTheNewRow(step, reportId, dataDate, rowsBefore);
+      if (stopped) return stopped;
+      return takeTheFile({ ...step, do: TAKE_FILE, find: null }, reportId, dataDate);
+    }
     if (step.find) {
       let many = await door.find(step.find.how, step.find.what, step.find.exact, step.patience,
         step.find.near, step.find.alsoSaying);
@@ -1377,6 +1425,8 @@ export function theWalk({
      * Nought on the first turn. After a `go`, the background holds the next
      * number and hands it to whichever page Chrome draws next. */
     startAt = 0,
+    /* **WHAT THE LIST SHOWED JUST BEFORE THE REQUEST WAS PRESSED (R1200), held by the night and handed back for the collect.** Nothing for a report that does not ask. */
+    rowsBefore = null,
   } = {}) {
     /* **THE DAY IS ASKED FIRST, BEFORE A REPORT IS SPENT.** It reaches the
      * address a step goes to and the name the file is put away under, and
@@ -1386,6 +1436,8 @@ export function theWalk({
     const notADay = whyTheDayIsRefused(dataDate);
     if (notADay) return anAnswer(FAILED, reportId, dataDate, { say: notADay });
     let triedSigningIn = Boolean(triedAlready);
+    /* The finished rows read by a `note-the-rows` step in this turn, or nothing. */
+    let noted = null;
 
     let plan;
     try {
@@ -2015,8 +2067,22 @@ export function theWalk({
         });
       }
 
-      if (step.do === TAKE_FILE) {
-        const got = await takeTheFile(step, reportId, dataDate);
+      if (step.do === NOTE_THE_ROWS) {
+        /* **READ ON THE PAGE THE REQUEST IS PRESSED FROM, held in this turn and handed back with the asking answer.** A short wait lets the list draw its old rows; an account with none simply notes none. */
+        try {
+          await door.find(step.find.how, step.find.what, step.find.exact, step.patience, [], step.find.alsoSaying);
+          noted = (await door.rows_listed(step.find.how, step.find.what, step.find.exact, step.find.alsoSaying)) || [];
+        } catch (wrong) {
+          return anAnswer(FAILED, reportId, dataDate, {
+            say: `${step.why}: ${(wrong && wrong.message) || wrong}`,
+            pageWas: capture(await door.page_text()),
+          });
+        }
+        continue;
+      }
+
+      if (step.do === TAKE_FILE || step.do === TAKE_THE_NEW_ROW) {
+        const got = await takeTheFile(step, reportId, dataDate, rowsBefore);
         if (got.failed) return got.failed;
         if (got.nothing) return anAnswer(NOTHING_TO_FETCH, reportId, dataDate, { say: got.nothing.say });
         /* **THE NAME IS THE PYTHON'S, NEVER THIS FILE'S.** The nightly run takes
@@ -2203,6 +2269,7 @@ export function theWalk({
       return anAnswer(STILL_WAITING, reportId, dataDate, {
         /* The day it was asked (R239): what a later collect names a "made" row by. */
         theirId: theDayOfTheRun(),
+        ...(noted ? { rowsBefore: noted } : {}),
         say: `Asked for it. About ${plan.recipe.readyInMinutes} minutes before it is ready; `
           + 'it is collected at the end of this sync rather than asked for again.',
       });

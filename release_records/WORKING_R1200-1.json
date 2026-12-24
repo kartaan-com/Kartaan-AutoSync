@@ -1,0 +1,23 @@
+{
+  "code": "R1200-1",
+  "commit": "489a9b1",
+  "code_commit": "489a9b1",
+  "result": "PASS",
+  "run_at": "24 Dec 2026, on this Dell, in a throw-away Chrome test profile (Chrome for Testing 1223, a temporary folder, extension loaded from the work folder as an ordinary unpacked extension; run on the final code, 489a9b1). The HP and the live AutoSync were not touched.",
+  "musts": {
+    "1 self-reload": "PASS. Loaded 0.1.58 (manifest and bridge BUILD both say 0.1.58, 4 bridge tools listed). Asked the extension to reload itself through the panel's own door, the same one autosync_reload uses ({do:'reload-the-extension'}): it answered {reloading:true}, the old worker went, a new worker.js started by itself with the same extension id, version still 0.1.58, nobody pressed anything.",
+    "2 AI driving through the Bridge": "NOT TRIED HERE. This Dell has no Bridge helper (com.kartaan.bridge is not registered), so no AI could drive the extension from here; the extension's door for it is present (autosync_status, autosync_run, autosync_result, autosync_reload) and its 203 bridge checks pass. The real drive of the new Amazon past-orders walk is Control's on the HP through the Bridge (C14).",
+    "3 seen working": "PASS for what a test profile can show: the extension loads clean in Chrome (no load error, worker runs, panel page opens and answers how-it-stands), and every suite for the changed code passes on this commit: nightly 335, walk 464, driver 463, background 364, bridge 203, doors 121, recipes 57. The walk itself against the real Amazon page was not tried here: no Amazon sign-in on this Dell (Golden Rule 1; brief: never the real Amazon from the Dell).",
+    "4 AI switch survives updates": "PASS across a self-reload and across a Chrome restart: the switch (kartaan-autosync-ai-switch) was set on, the extension reloaded itself, and was still on; Chrome was then closed and opened again on the same profile and the extension came back at 0.1.58 with the switch still on. It is kept in chrome.storage.local only (bridge.js and background.js use no storage.session for it)."
+  },
+  "tried": [
+    "Loaded extension 0.1.58 in a test Chrome profile; read manifest version, bridge BUILD and tool list from the loaded extension.",
+    "Turned the AI switch on in storage, asked the extension to reload itself through the panel door, watched it come back by itself on the same id and version with the switch still on; closed Chrome and opened it again on the same profile: still 0.1.58, switch still on.",
+    "Ran every JavaScript suite for the changed code on the final code: nightly 335, walk 464, driver 463, background 364, bridge 203, doors 121, recipes 57, all passed; Python reports 101, recipes 467, browser 134, schedule 88, runner 106, export 126."
+  ],
+  "not_tried": [
+    "Amazon row words watch (do row words stay the same after a new row appears, so a relative time does not make every old row look new): not seen. It is Control's on the first live night; it needs the real Amazon page.",
+    "The real past-orders walk (1-31 Jan 2026 in 30-day pieces) on the live Amazon page: Control's on the HP after release.",
+    "Driving the extension through the Bridge by an AI: HP only (the HP's AutoSync is live and this Dell has no Bridge helper); Control checks it on the HP at the first live run before anything is called done."
+  ]
+}

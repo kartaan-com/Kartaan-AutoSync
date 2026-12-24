@@ -252,6 +252,11 @@ check(
     answered(lambda: (tool.report("az_traffic").door, tool.report("az_traffic").every, tool.report("az_traffic").extension)
             == (tool.BROWSER, tool.DAILY, "csv") and not tool.report("az_traffic").cannot_backfill),
 )
+check(
+    "Amazon orders: the browser box may ask a past day, but the nightly run still does not look back for it (R1200, D2050)",
+    answered(lambda: tool.report("az_orders").the_box_can_ask_past_days and bool(tool.report("az_orders").cannot_backfill)
+            and not any(tool.report(i).the_box_can_ask_past_days for i in tool.BY_ID if i != "az_orders")),
+)
 
 # ---------------------------------------- the ones that cannot be fetched again
 
@@ -405,7 +410,7 @@ check("Amazon's SAFE-T claims report says in words why a day already gone cannot
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
 
-EXPECTED = 98 + 1 + 1 # 88 on the base, lane 2 added 1, lane 1 added 5, AJ2 proving added 1
+EXPECTED = 98 + 1 + 1 + 1 # 88 on the base, lane 2 added 1, lane 1 added 5, AJ2 proving added 1, R1200 added 1
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")

@@ -1,17 +1,23 @@
 {
  "record": "security",
- "commit": "9b69448",
- "commit_note": "Program commits 1db0280, 4d02eca and 261de97 (one redundant condition removed); f022d55 is checks only; 217f5bf adds only the asks and working records; 26cc4e1 and 31d9c5d only refresh the test tool copy and a3fe1f6 only lists a merge in the workflow (no program line); the commit named above is 9b69448 (31d9c5d plus the asks and working records only).",
- "run_at": "23 Dec 2026, afternoon IST.",
- "tool": "A separate fresh Opus security read of 1db0280 (the cso lens: secrets, logs, what is sent, what a seller's own repository now holds); the M1 change was read by a third fresh Opus sub-agent with the same questions.",
- "invoked_as": "Agent (model opus), read-only: git diff --cached, the run-note line in ledger_sheet.py, the test data of the new checks.",
- "ran_by": "Sub-agents that wrote none of the code, on a higher model than the one that wrote it.",
- "scope": "v0.1.56 to f022d55: autosync/ledger.py, ledger_sheet.py, orders.py, the new checks, the two version lines.",
+ "commit": "489a9b1",
+ "fix_commit_note": "Read covers 6e66538 plus the staged fix (git diff --cached): autosync/reports.py, reports_checks.py, extension/background.js, nightly.js, worker.js, tools/export_recipes.py and their tests. The fix is not yet a commit; this verdict holds for that staged content only, and any further change to it needs a fresh read.",
+ "run_at": "24 Dec 2026, 10:13 IST.",
+ "tool": "A separate fresh Opus security read (the cso lens: what is newly read, stored, logged or sent; Drive file names steering the extension; permissions; the AI door past-day limits; a second Request a night and whether it can bypass a cap or press twice).",
+ "invoked_as": "Agent (model opus), read-only: git diff v0.1.57 HEAD and git diff --cached in D:\\Kartaan\\work\\r1200r1, plus drive.js whatIsHeldFor, thePathFor and asAQuotedValue, walk.js theDaysOfARangeName and whyTheRangeIsRefused, nightly.js thatOneIsDone and whyAlreadyLanded, bridge.js whyThisAskIsRefused, screen.js canGoBack, autosync/layout.py folders.",
+ "ran_by": "A sub-agent that wrote none of the code.",
+ "scope": "v0.1.57 to 6e66538 (read before, PASS) plus the staged fix: the Drive name read theDaysInDrive (worker.js) through drive.js whatIsHeldFor, names parsed by background.js theDaysInAFileName and used by nightly.js startTheNextOne to skip days; the new Report flag the_box_can_ask_past_days and its export; afterALanding no longer keeping days older than the catch-up reach for az_orders; at most two az_orders requests a night.",
  "found": [
-  "No order id or amount newly reaches a log, note or test: the run note gains one line kind (MEESHO MONEY MOVED) that names sheet rows with !r quoting like the restated and unmatched lines, with no amount; the checks use made-up ids only (S1, S2, S3, S7, S8, OD1).",
-  "No secret, key or address in code or tests; nothing new is sent anywhere or read from outside; the two extension files change only the version.",
-  "A row name with a line break cannot forge a log line (every row name goes through !r).",
-  "Two weak spots, fixed: a hand-typed order id cell could move money onto another sub-order's row, and a blank order id could match another blank one; both paths now need a non-blank order id that agrees with the row's own name, with a check.",
-  "SEC2 section 6 rows 33, 30, 06/10, 08, 47, 48, 13: none sits in autosync/ledger.py, ledger_sheet.py or orders.py; named for the rounds that touch them. SEC1 items checked: secrets in code, data in logs, injection through a cell, what a seller's repository holds."
- ]
+  "Permissions: manifest.json changes only its version line (0.1.57 to 0.1.58) and the staged fix does not touch it; permissions, optional permissions and host permissions are unchanged, and no new address is fetched from or sent to.",
+  "Newly read: theDaysInDrive lists only the file NAMES in az_orders' own folder (Kartaan > Amazon > Orders, a folder no other report shares), through the existing whatIsHeldFor with the existing Drive token; it uses theKartaanFolderIfThere, so it never makes a folder, and a Drive that cannot be read is caught and counts as no days, so the day is asked as usual rather than skipped.",
+  "Newly stored, logged or sent: nothing. The days read from Drive are held only in memory for the one skip decision; the skip sentence carries only the report id and the day; afterALanding now stores fewer days, not more.",
+  "Drive query injection: reportId reaches Drive only as a key into the fixed layout (Object.hasOwn), and every folder name and id in the query goes through asAQuotedValue, which escapes backslash and quote; reportId is in any case only the constant az_orders here (ONE_AT_A_TIME).",
+  "Odd or hostile file names: the two patterns are anchored at the end and have no nested repetition, so a long name costs at most a slow scan, not a runaway; a range name gives at most 31 days (MOST_DAYS_IN_A_RANGE_FILE) and a refused range gives none, so a huge list cannot be made from one name; day strings are only compared, never become a selector, address or code.",
+  "Residual, not a block: any non-trashed file in the Orders folder whose name ends _YYYY-MM-DD.ext (put there by the seller or by anyone he gave write access to that folder) makes the night count that day as landed and not ask it; the harm is a missing day, never a wrong press, wrong data or a leak, and it needs write access to the seller's own Drive, which already allows far worse.",
+  "Second request a night: askedTonight counts the night's collectLater keys for az_orders, which are never removed during the night, so a third ask is refused; the first ask's collect is put at the front before the next ask, a failed ask still empties the night's days, and each ask still goes through click_the_new_row's exactly-one-new-row check, so at most one az_orders request is in flight and no Request is pressed twice for one ask. Each run (morning, 4 pm, AI-started) is its own night with its own two; Amazon order report requests are free and spend nothing of Flipkart's twenty.",
+  "The AI door: bridge.js and screen.js are unchanged by the fix; recipes.json still carries cannotBeAskedForAgain null for az_orders (now through the_box_can_ask_past_days, which the new check allows for az_orders alone), so an AI past-day ask is still held to at most 31 days, 100 asks a day, 5 waiting and one run at a time, cut into pieces of at most 30 days; the Python nightly run still reads cannot_backfill and does not look back.",
+  "Tests and checks in the staged fix carry no secret, key, address or seller data.",
+  "SEC2 section 6 rows 47 and 48: nothing in this diff or the staged fix touches them; 47 holds and 48 stays open as recorded before, and this round adds no new open item."
+ ],
+ "verdict": "PASS"
 }

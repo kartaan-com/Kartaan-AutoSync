@@ -206,6 +206,9 @@ COVERED_BY['src/modules/stock/stock-adjust.js'] = [*checks_list(COVERED_BY['src/
 # R1203: a kept scan with an order id and no AWB, or a day only, is filed.
 _source = 'src/modules/returns/match-kept-scans.js'
 COVERED_BY[_source] = [*checks_list(COVERED_BY.get(_source, _source[:-3] + '.test.js')), 'src/modules/returns/kept-scans-order-id.test.js']
+# R1215 L6: a file return whose sale could not be marked is failed and offered again.
+_source = 'src/modules/returns/file-returns.js'
+COVERED_BY[_source] = [*checks_list(COVERED_BY.get(_source, _source[:-3] + '.test.js')), 'src/modules/returns/file-return-unmarked.test.js']
 
 
 # Source files nothing can prove yet. Each one is a written admission, not an

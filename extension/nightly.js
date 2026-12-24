@@ -44,6 +44,10 @@ export const THE_NIGHT = 'kartaan-autosync-night';
  * what caught it. */
 export const SPENDS_THE_ALLOWANCE = Object.freeze(['fk_orders', 'fk_payments']);
 
+/** **ONE REQUEST IN FLIGHT AT A TIME (R1200-1, Control's call).** Amazon's orders list has no day on a row, so a row is told apart only by appearing AFTER this run pressed Request. Two requests in flight make each see the other's row as new. So
+ *  each of these is collected straight after its own ask, and none is asked while another of its days is still held. */
+export const ONE_AT_A_TIME = Object.freeze(['az_orders']);
+
 /* **HOW MANY OF THEM A SELLER GETS IN A DAY.** Flipkart's Reports Centre allows
  * twenty. The number was written into the prose at the top of this file and into
  * nothing a program could read, so nothing anywhere could say how many were left
@@ -79,7 +83,10 @@ export function theDay(at) {
  * **`me_payments` IS LEFT OUT ON PURPOSE:** Meesho ignores the days and always hands back the current
  * settlement batch, so a file named for a range would claim days it does not hold. Kept apart from `SPENDS_THE_ALLOWANCE` on purpose: that list is what the allowance is counted
  * from, and a Meesho report must never be counted against Flipkart's twenty. */
-export const ASKS_A_RANGE = Object.freeze([...SPENDS_THE_ALLOWANCE, 'me_orders']);
+export const ASKS_A_RANGE = Object.freeze([...SPENDS_THE_ALLOWANCE, 'me_orders', 'az_orders']);
+
+/** Most days one request takes, for a report whose page takes fewer than a file may name (R1200: Amazon order reports are limited to 30 days). */
+export const MOST_DAYS_IN_A_PIECE = Object.freeze({ az_orders: 30 });
 
 /** Does asking for this report cost the seller one of their twenty? */
 export function spendsTheAllowance(reportId) {
@@ -103,6 +110,34 @@ export function theRangeOfTheDays(days) {
     if (Number.isNaN(after.getTime()) || after.toISOString().slice(0, 10) !== sorted[n]) return null;
   }
   return { from: sorted[0], to: sorted[sorted.length - 1] };
+}
+
+/** The ranges one run asks, in order: one for most reports, pieces of at most `MOST_DAYS_IN_A_PIECE` days for the others.
+ *  A day left over on its own is a day file, not a piece; days with a gap are no range at all (`[]`). */
+export function thePiecesOfTheDays(days, reportId) {
+  const sorted = [...new Set(days || [])].map(String).sort();
+  const most = MOST_DAYS_IN_A_PIECE[reportId];
+  if (!most) {
+    const one = theRangeOfTheDays(sorted);
+    return one ? [one] : [];
+  }
+  const pieces = [];
+  for (let at = 0; at < sorted.length; at += most) {
+    const slice = sorted.slice(at, at + most);
+    const one = slice.length > 1 ? theRangeOfTheDays(slice) : { from: slice[0], to: slice[0], alone: true };
+    if (!one) return [];
+    if (!one.alone) pieces.push(one);
+  }
+  return pieces;
+}
+
+/** Every day from `piece.from` to `piece.to`. */
+function theDaysOfAPiece(piece) {
+  const days = [];
+  for (let day = new Date(`${piece.from}T00:00:00Z`); day.toISOString().slice(0, 10) <= piece.to; day.setUTCDate(day.getUTCDate() + 1)) {
+    days.push(day.toISOString().slice(0, 10));
+  }
+  return days;
 }
 
 /**
@@ -242,6 +277,10 @@ export async function theNight(chrome) {
  */
 export const WHAT_IS_BEING_BUILT = 'kartaan-autosync-being-built';
 
+/** **WHAT THE PLATFORM'S LIST SHOWED JUST BEFORE A REQUEST WAS PRESSED (R1200, Amazon orders)**: the finished rows already there, kept beside what the report was asked under, so the collect takes only a row that is not among them. Gone when the report lands or has nothing to fetch. */
+export const WHAT_THE_LIST_HELD = 'kartaan-autosync-list-before-asking';
+export const WHAT_THE_RANGE_HELD = 'kartaan-autosync-range-of-the-ask';
+
 /** One report and one day, as one key. **Both, because a report can be owed two
  *  days at once** -- a day that failed and last night's -- and they are being
  *  built separately, under different names. */
@@ -256,6 +295,39 @@ export async function whatIsBeingBuilt(chrome) {
   /* **A MISSING RECORD IS AN ORDINARY FIRST NIGHT.** Nothing has been asked for
    * yet, so nothing is being built. */
   return (record && typeof record === 'object') ? record : {};
+}
+
+/** **LET GO OF ONE HELD ASK: the ask itself, the rows kept before it and the start day of its piece.** Only when it landed, had nothing to come, stopped on the list, or its day was given up on. */
+async function forgetTheHeldAsk(chrome, key) {
+  const being = await whatIsBeingBuilt(chrome);
+  if (being[key] !== undefined) {
+    const without = { ...being };
+    delete without[key];
+    await chrome.storage.local.set({ [WHAT_IS_BEING_BUILT]: without });
+  }
+  for (const where of [WHAT_THE_LIST_HELD, WHAT_THE_RANGE_HELD]) {
+    // eslint-disable-next-line no-await-in-loop
+    const held = (await chrome.storage.local.get(where))[where] || {};
+    if (held[key] !== undefined) {
+      const without = { ...held };
+      delete without[key];
+      // eslint-disable-next-line no-await-in-loop
+      await chrome.storage.local.set({ [where]: without });
+    }
+  }
+}
+
+/** The start day of the piece a held ask was for, or nothing. */
+export async function whatRangeWasHeld(chrome, reportId, dataDate) {
+  const held = (await chrome.storage.local.get(WHAT_THE_RANGE_HELD))[WHAT_THE_RANGE_HELD] || {};
+  return held[thatOneAndThatDay(reportId, dataDate)] || '';
+}
+
+/** The finished rows the list showed before this report was asked for on this day: an array, or nothing when none was kept. */
+export async function whatTheListHeldBefore(chrome, reportId, dataDate) {
+  const held = (await chrome.storage.local.get(WHAT_THE_LIST_HELD))[WHAT_THE_LIST_HELD] || {};
+  const rows = held[thatOneAndThatDay(reportId, dataDate)];
+  return Array.isArray(rows) ? rows : null;
 }
 
 /** What this one report, for this one day, was asked for under -- or nothing. */
@@ -664,7 +736,8 @@ async function rememberWhatIsNotBuilt(chrome, {
   /* **FORGOTTEN THE MOMENT THE DAY TURNS OUT TO BE THERE** -- landed, or asked
    * for and being built -- and taken off what needs the seller too, so a day
    * fetched by a later run stops being shown as theirs to do. */
-  if (state === 'landed' || state === 'still-waiting') {
+  /* **A ONE-A-NIGHT REPORT'S TRIED DAYS ARE KEPT WHEN IT IS ASKED AGAIN** (a stop on the list asks the same day afresh the next night), forgotten only when it lands, or the count would start again at one every night and "needs you" would never be reached. */
+  if (state === 'landed' || (state === 'still-waiting' && !ONE_AT_A_TIME.includes(reportId))) {
     if (notBuilt[key] !== undefined) {
       const without = { ...notBuilt };
       delete without[key];
@@ -714,7 +787,7 @@ function theCountGivenBack(night) {
  * each how the page stands today. A sync for a past day would read today's page under that day's name. */
 export const ONLY_ITS_NEWEST_DAY = Object.freeze([
   'me_views', 'me_catalog', 'me_ads', 'me_product_performance', 'me_pricing', 'me_quality', 'fk_quality_insights',
-  'az_listings', 'az_fee_preview', 'az_claims', 'az_orders', 'az_health', 'az_ads',
+  'az_listings', 'az_fee_preview', 'az_claims', 'az_health', 'az_ads',
 ]);
 
 /** **WALKED FOR A PAST DAY ALL THE SAME (AS9 1c), and the Bridge reads this one list too.** Meesho's campaign details call is asked for
@@ -860,8 +933,8 @@ export async function thatOneIsBeingTried(chrome, reportId, day = null) {
  * memory and wrote it out when it finished, so an interruption took the lot.
  */
 export async function thatOneIsDone(chrome, {
-  reportId, state, say = '', size = 0, at, pageWas = '', theirId = null, dataDate = '',
-  listMissing = false, needsSigningIn = false, settled = false,
+  reportId, state, say = '', size = 0, at, pageWas = '', theirId = null, rowsBefore = null, dataDate = '',
+  listMissing = false, needsSigningIn = false, settled = false, listStop = false,
 }) {
   const night = await theNight(chrome);
   if (!night) throw new Error('Nothing can be recorded against a sync that is not going.');
@@ -890,17 +963,22 @@ export async function thatOneIsDone(chrome, {
       await chrome.storage.local.set({
         [WHAT_IS_BEING_BUILT]: { ...being, [key]: theirId },
       });
-    } else if (state === 'landed' || state === 'nothing-to-fetch') {
+      if (Array.isArray(rowsBefore)) {
+        const listed = (await chrome.storage.local.get(WHAT_THE_LIST_HELD))[WHAT_THE_LIST_HELD] || {};
+        await chrome.storage.local.set({ [WHAT_THE_LIST_HELD]: { ...listed, [key]: rowsBefore } });
+        /* **AND THE START DAY OF THE PIECE IT WAS ASKED FOR**, held the same way, so the collect (this night or a later one) names and records the whole piece, not its last day alone. */
+        const startDay = theRangeFromFor(night, reportId, day).fromDay;
+        const ranges = (await chrome.storage.local.get(WHAT_THE_RANGE_HELD))[WHAT_THE_RANGE_HELD] || {};
+        await chrome.storage.local.set({ [WHAT_THE_RANGE_HELD]: startDay ? { ...ranges, [key]: startDay } : ranges });
+      }
+    } else if (state === 'landed' || state === 'nothing-to-fetch' || (state === 'failed' && listStop)) {
+      /* **A STOP ON THE LIST ("two new rows", "no list held") FORGETS THE ASK TOO, so the next try asks again from a fresh list** instead of stopping the same way every night. It costs one more Amazon request, which is free. */
       /* **FORGOTTEN ONLY WHEN THERE IS NOTHING LEFT TO COLLECT.** A collect that
        * FAILED is still a report the platform has in hand -- forgetting it there
        * would send the next run round to ask for it again, which is the whole
        * fault this record exists against. `landed` is done; `nothing-to-fetch`
        * means there was never anything to come. */
-      if (being[key] !== undefined) {
-        const without = { ...being };
-        delete without[key];
-        await chrome.storage.local.set({ [WHAT_IS_BEING_BUILT]: without });
-      }
+      await forgetTheHeldAsk(chrome, key);
     }
     /* **A COLLECT THAT FAILED IS CHECKED AGAIN IN AN HOUR, THREE TIMES** (see
      * `RECHECKS`). A report is being collected when the platform is already
@@ -915,11 +993,12 @@ export async function thatOneIsDone(chrome, {
      * failure, so nothing is given back and nothing is added to the days the platform is said not to have built. */
     const closedTab = String(say).startsWith(TAB_CLOSED_SAY)
       && (!SPENDS_THE_ALLOWANCE.includes(reportId) || being[key] !== undefined);
-    const platformIsBuilding = being[key] !== undefined || RECHECK_EVEN_WITHOUT_AN_ASK.includes(reportId);
+    /* **A STOP ON THE LIST IS NOT RECHECKED HOURLY** (it would ask and stop for ever, each ask resetting the count): it is owed to the next sync, and three different days make it "needs you". */
+    const platformIsBuilding = !listStop && (being[key] !== undefined || RECHECK_EVEN_WITHOUT_AN_ASK.includes(reportId));
     /* **R250 (his D1035): RETRY -- ANY REPORT THAT FAILED IN THE MORNING, EVENING OR AN OWN-TIME RUN IS TRIED AGAIN EVERY HOUR, UP TO THREE TRIES** (and one already being retried goes on being). The same
      * safety as a closed tab: never a request that spends Flipkart's twenty unless its ask is already held, so the day's 20 are never exceeded. */
     startedIn = (rechecks[key] && rechecks[key].run) || night.run;
-    const retryable = (['morning', 'evening', 'own'].includes(night.run) || rechecks[key] !== undefined)
+    const retryable = !listStop && (['morning', 'evening', 'own'].includes(night.run) || rechecks[key] !== undefined)
       && (!SPENDS_THE_ALLOWANCE.includes(reportId) || being[key] !== undefined);
     if (state === 'failed' && (platformIsBuilding || closedTab || retryable)) {
       const tries = ((rechecks[key] && rechecks[key].tries) || 0) + 1;
@@ -957,6 +1036,10 @@ export async function thatOneIsDone(chrome, {
         owed: (night.canGoBack || []).includes(reportId),
         listMissing,
       });
+      /* **A DAY GIVEN UP ON (THREE DIFFERENT DAYS, "NEEDS YOU") IS THE ONLY WAY A HELD ASK IS LET GO BESIDES LANDING AND A LIST STOP**, or it would hold back every later request of the report for ever (see `ONE_AT_A_TIME`). */
+      if (written.state === NEEDS_YOU_STATE) {
+        await forgetTheHeldAsk(chrome, key);
+      }
     }
   }
   /* **R208 (D1006): A PLAIN FAILURE OF THE MORNING RUN IS KEPT FOR THE 4 PM RUN; A REPORT THAT LANDED LATER IS TAKEN OFF IT.** Today's list only; a new day starts a new one. */
@@ -975,6 +1058,8 @@ export async function thatOneIsDone(chrome, {
     ? theCountGivenBack(night) : {};
   const daysLeft = { ...(night.daysLeft || {}) };
   if (daysLeft[reportId]) daysLeft[reportId] = daysLeft[reportId].filter((one) => one !== day);
+  /* **A FAILED ASK OF A ONE-A-NIGHT REPORT ASKS NOTHING MORE TONIGHT**: the request may have gone before it failed (a tab closed after Request), and a second one pressed now could finish first and be taken for the wrong day. The days left wait for a later night. */
+  if (ONE_AT_A_TIME.includes(reportId) && state === 'failed' && daysLeft[reportId]) daysLeft[reportId] = [];
   const stillOwed = (daysLeft[reportId] || []).length > 0;
   /* **ASKED FOR NOW, COLLECTED AT THE END OF THIS SAME SYNC -- RUMEE'S WAY (A53,
    * his explanation 2026-09-16).** Rumee requests these first and collects them
@@ -984,12 +1069,20 @@ export async function thatOneIsDone(chrome, {
   const collectLater = { ...(night.collectLater || {}) };
   const toCollect = state === 'still-waiting' && Boolean(theirId) && Boolean(day)
     && !collectLater[counted];
+  /* **ONE AT A TIME: ITS COLLECT IS THE VERY NEXT THING, AT THE FRONT** (see `ONE_AT_A_TIME`), and the report stays at the head of the night. */
+  const oneAtATime = toCollect && ONE_AT_A_TIME.includes(reportId);
   if (toCollect) {
     collectLater[counted] = true;
-    daysLeft[reportId] = [...(daysLeft[reportId] || []), day];
+    if (oneAtATime) {
+      /* **AT MOST TWO REQUESTS A NIGHT, ONE AT A TIME: the night's own day, then one older day or piece, each collected before the next is asked.** The days after that were never fetched, so a later night asks them. */
+      const askedTonight = Object.keys(collectLater).filter((one) => one.startsWith(`${reportId}|`)).length;
+      daysLeft[reportId] = askedTonight < 2 ? [day, ...(daysLeft[reportId] || [])] : [day];
+    } else {
+      daysLeft[reportId] = [...(daysLeft[reportId] || []), day];
+    }
   }
   /* **N037: A REPORT STILL HAS DAYS TO ASK FOR STAYS WHERE IT IS, so every ask of the run comes before any download and every collect after them.** Only when all its days are asked does it go to the end to be collected. */
-  const stillToAsk = toCollect && (daysLeft[reportId] || []).some((one) => !collectLater[thatOneAndThatDay(reportId, one)]);
+  const stillToAsk = toCollect && (oneAtATime || (daysLeft[reportId] || []).some((one) => !collectLater[thatOneAndThatDay(reportId, one)]));
   /* **ONCE THE REQUEST IS KNOWN TO HAVE GONE, IT CANNOT BE HANDED BACK LATER (review finding, 2026-10-05).**
    * `lastCounted` was never cleared after a successful ask, so a later hourly-recheck failure for the same report
    * and day, written as not-available, would have refunded a request that really went. */
@@ -1020,7 +1113,9 @@ export async function thatOneIsDone(chrome, {
     daysLeft,
     /* **STILL ON THE LIST WHILE IT HAS ANOTHER DAY TO WALK TONIGHT**, and off it
      * the moment it has none. */
-    left: toCollect && !stillToAsk
+    left: oneAtATime
+      ? [reportId, ...night.left.filter((one) => one !== reportId)]
+      : toCollect && !stillToAsk
       ? [...night.left.filter((one) => one !== reportId), reportId]
       : (stillOwed ? night.left : night.left.filter((one) => one !== reportId)),
     collectLater,
@@ -1401,7 +1496,7 @@ export function inTheNightsOwnLine(job) {
 }
 
 async function carryItOn(chrome, {
-  theWalkNow, startAWalk, endTheWalkNow, tellKartaan = null, at = Date.now(), thePipelineVerified = null,
+  theWalkNow, startAWalk, endTheWalkNow, tellKartaan = null, at = Date.now(), thePipelineVerified = null, theDaysInDrive = null,
 }) {
   const night = await theNight(chrome);
   if (!night || night.finishedAt) return null;
@@ -1413,7 +1508,7 @@ async function carryItOn(chrome, {
    * without walking anything. Cleared, not booked. */
   if (walk && walk.answer && Number(walk.startedAt) < Number(night.startedAt)) {
     await endTheWalkNow();
-    return startTheNextOne(chrome, { startAWalk, at, tellKartaan, thePipelineVerified });
+    return startTheNextOne(chrome, { startAWalk, at, tellKartaan, thePipelineVerified, theDaysInDrive });
   }
   /* **A WALK STILL GOING IS LEFT ALONE.** One at a time: two walks share one tab
    * and one armed download-cancel, and the file that came down could belong to
@@ -1435,9 +1530,11 @@ async function carryItOn(chrome, {
        * written; this line is what finally catches it. Dropped here, every run
        * asks again -- see `WHAT_IS_BEING_BUILT`. */
       theirId: walk.answer.theirId || null,
+      rowsBefore: Array.isArray(walk.answer.rowsBefore) ? walk.answer.rowsBefore : null,
       dataDate: walk.answer.dataDate || walk.dataDate || '',
       listMissing: Boolean(walk.answer.listMissing),
       needsSigningIn: Boolean(walk.answer.needsSigningIn),
+      listStop: Boolean(walk.answer.listStop),
       settled: walk.answer.state === 'nothing-to-fetch',
       at,
     });
@@ -1475,7 +1572,7 @@ async function carryItOn(chrome, {
     }
   }
 
-  return startTheNextOne(chrome, { startAWalk, at, tellKartaan, thePipelineVerified });
+  return startTheNextOne(chrome, { startAWalk, at, tellKartaan, thePipelineVerified, theDaysInDrive });
 }
 
 /** The platforms still queued for the scheduled sync (also exported by screen.js as THE_QUEUE). */
@@ -1574,20 +1671,24 @@ function theDaysAsked(night, reportId) {
 
 /** `{ fromDay }` when this walk is the one request for a range, else nothing -- what a re-check must remember. */
 function theRangeFromFor(night, reportId, day) {
-  const theRange = ASKS_A_RANGE.includes(reportId) ? theRangeOfTheDays(theDaysAsked(night, reportId)) : null;
-  return theRange && theRange.to === day ? { fromDay: theRange.from } : {};
+  const piece = ASKS_A_RANGE.includes(reportId) ? thePiecesOfTheDays(theDaysAsked(night, reportId), reportId).find((one) => one.to === day) : null;
+  return piece ? { fromDay: piece.from } : {};
 }
 
 /** What a walk is told about its range: `fromDay` (and, for a range asked in one request, that it also
  *  names the file), or nothing. **A RANGE ONLY FOR THE LAST DAY OF THE TYPED STRETCH** -- the owed days
  *  after it are walked as the single days they are. */
-async function theRangeForThisWalk(chrome, night, reportId, day) {
-  const range = theRangeFromFor(night, reportId, day);
-  return range.fromDay ? { fromDay: range.fromDay, namedAsARange: true } : { fromDay: '' };
+async function theRangeForThisWalk(chrome, night, reportId, day, collecting = false) {
+  /* **A COLLECT OF A ONE-A-NIGHT REPORT TAKES ITS RANGE FROM THE ASK ALONE**, never from tonight's typed range: a held single day collected on a night whose range ends on the same day would otherwise be named, and recorded as landed, for the whole range. */
+  const range = collecting && ONE_AT_A_TIME.includes(reportId) ? {} : theRangeFromFor(night, reportId, day);
+  if (range.fromDay) return { fromDay: range.fromDay, namedAsARange: true };
+  /* **A HELD ASK KEEPS THE START DAY OF ITS PIECE**, so its collect, tonight or on a later night, names and records the whole piece and not its last day alone. */
+  const heldFrom = ASKS_A_RANGE.includes(reportId) ? await whatRangeWasHeld(chrome, reportId, day) : '';
+  return heldFrom ? { fromDay: heldFrom, namedAsARange: true } : { fromDay: '' };
 }
 
 /** Start the next report the night owes, skipping any it may not ask for. */
-async function startTheNextOne(chrome, { startAWalk, at, tellKartaan = null, thePipelineVerified = null }) {
+async function startTheNextOne(chrome, { startAWalk, at, tellKartaan = null, thePipelineVerified = null, theDaysInDrive = null }) {
   for (;;) {
     // eslint-disable-next-line no-await-in-loop
     const night = await theNight(chrome);
@@ -1645,7 +1746,8 @@ async function startTheNextOne(chrome, { startAWalk, at, tellKartaan = null, the
         // eslint-disable-next-line no-await-in-loop
         owed.push(...await daysNobodyTried(chrome, next, night.dataDate));
         // eslint-disable-next-line no-await-in-loop
-        await handBeyondReachDaysToHim(chrome, next, night.dataDate, night.startedAt);
+        /* **NOT FOR A ONE-A-NIGHT REPORT**: a past piece asked by hand (January) is its first landed day, and the days after it are not days AutoSync owes him. */
+        if (!ONE_AT_A_TIME.includes(next)) await handBeyondReachDaysToHim(chrome, next, night.dataDate, night.startedAt);
       }
       /* **A57, JOB 2: AND EVERY DAY A REPORT READING ITS LIST STILL OWES**, or the
        * list is never fetched for those days and they wait for ever. */
@@ -1664,14 +1766,20 @@ async function startTheNextOne(chrome, { startAWalk, at, tellKartaan = null, the
        * the one entry for the range's last day, walked once with `fromDay` the first day, and any owed day
        * that falls inside the range is covered by that walk and dropped. Owed days outside it are still
        * walked one at a time. */
-      const theRange = ASKS_A_RANGE.includes(next) ? theRangeOfTheDays(asked) : null;
+      const pieces = ASKS_A_RANGE.includes(next) ? thePiecesOfTheDays(asked, next) : [];
+      const inAPiece = (one) => pieces.some((piece) => one >= piece.from && one <= piece.to);
       /* **A REPORT THAT SPENDS THE FLIPKART ALLOWANCE ASKS FOR ITS OWN DAYS FIRST, THEN THE GAPS (review
        * finding, 2026-10-05).** Oldest first meant the gap days used the request cap and yesterday -- the day
        * the sync is for -- was refused first, so with a backlog it was never fetched until the gap was gone. */
+      /* **A ONE-A-NIGHT REPORT ASKS THE NIGHT'S OWN DAYS FIRST (yesterday, or the days he typed), THEN THE OLDEST OWED DAY**, so a missed day never starves yesterday: the night asks at most two requests (see `thatOneIsDone`). */
+      const outsideThePieces = (list) => [...new Set(list)].filter((one) => !inAPiece(one)).sort();
+      const theNightsOwnFirst = [...pieces.map((piece) => piece.to), ...outsideThePieces(asked), ...outsideThePieces(owed.filter((one) => !asked.includes(one)))];
       daysLeft = {
         ...daysLeft,
-        [next]: theRange
-          ? [theRange.to, ...[...new Set(owed)].filter((one) => one < theRange.from || one > theRange.to).sort()]
+        [next]: ONE_AT_A_TIME.includes(next)
+          ? [...new Set(theNightsOwnFirst)]
+          : pieces.length
+          ? [...pieces.map((piece) => piece.to), ...[...new Set([...owed, ...asked])].filter((one) => !inAPiece(one)).sort()]
           : spendsTheAllowance(next)
             ? [...new Set([...[...asked].sort(), ...[...owed].sort()])]
             : [...new Set([...owed, ...asked])].sort(),
@@ -1679,7 +1787,25 @@ async function startTheNextOne(chrome, { startAWalk, at, tellKartaan = null, the
       // eslint-disable-next-line no-await-in-loop
       await chrome.storage.local.set({ [THE_NIGHT]: { ...night, daysLeft } });
     }
-    const day = daysLeft[next].length ? daysLeft[next][0] : night.dataDate;
+    let day = daysLeft[next].length ? daysLeft[next][0] : night.dataDate;
+    /* **ONE REQUEST AT A TIME, AND A HELD ONE IS COLLECTED BEFORE ANY OTHER IS ASKED (see `ONE_AT_A_TIME`).** A request still held (asked, not yet collected: a collect not ready, a Stop, a sign-in pause) is never forgotten: its day is walked first, as a collect. If it was already collected once tonight and is still not ready, nothing more of the report is asked tonight, because a second request pressed now could finish after it and be taken for the wrong day. The days left over are not written off: they were never fetched, so a later night asks them. */
+    if (ONE_AT_A_TIME.includes(next)) {
+      // eslint-disable-next-line no-await-in-loop
+      const heldDay = Object.keys(await whatIsBeingBuilt(chrome)).filter((one) => one.startsWith(`${next}|`)).map((one) => one.split('|')[1]).sort()[0];
+      if (heldDay) {
+        const heldKey = thatOneAndThatDay(next, heldDay);
+        const timesWalkedTonight = night.done.filter((one) => one.reportId === next && one.dataDate === heldDay).length;
+        if (timesWalkedTonight >= (night.collectLater && night.collectLater[heldKey] ? 2 : 1)) {
+          // eslint-disable-next-line no-await-in-loop
+          await chrome.storage.local.set({
+            [THE_NIGHT]: { ...night, daysLeft: { ...daysLeft, [next]: [] }, left: night.left.filter((one) => one !== next) },
+          });
+          // eslint-disable-next-line no-continue
+          continue;
+        }
+        day = heldDay;
+      }
+    }
     // eslint-disable-next-line no-await-in-loop
     const askedAlready = await whatThatWasAskedUnder(chrome, next, day);
     /* **A REPORT THE PLATFORM ONLY GIVES FOR ITS NEWEST DAY IS LEFT OUT OF AN
@@ -1694,15 +1820,20 @@ async function startTheNextOne(chrome, { startAWalk, at, tellKartaan = null, the
       continue;
     }
     // eslint-disable-next-line no-await-in-loop
-    const typedRange = ASKS_A_RANGE.includes(next) ? theRangeOfTheDays(night.days) : null;
+    const typedPiece = ASKS_A_RANGE.includes(next) ? thePiecesOfTheDays(night.days, next).find((one) => one.to === day) : null;
     /* The pipeline's record is read once a night (kept against it) and holds lines only for reports the pipeline fetches. */
     // eslint-disable-next-line no-await-in-loop
     const pipelineDays = await theDaysThePipelineVerified(chrome, night, thePipelineVerified);
     // eslint-disable-next-line no-await-in-loop
-    const ownDays = ((await chrome.storage.local.get(LAST_LANDED))[LAST_LANDED] || {})[next] || [];
+    /* **FOR A ONE-A-NIGHT REPORT THE DAYS ALREADY LANDED ARE READ FROM THE FILE NAMES IN DRIVE** (a piece asked by hand for January is not in the record of the newest 60 days); a Drive that cannot be read counts as no days, so the report is asked as usual. */
+    let driveDays = [];
+    if (theDaysInDrive && ONE_AT_A_TIME.includes(next)) {
+      try { driveDays = (await theDaysInDrive({ reportId: next })) || []; } catch (unreadable) { driveDays = []; /* said by asking again: a Drive that cannot be read leaves the day owed, not skipped */ }
+    }
+    const ownDays = [...(((await chrome.storage.local.get(LAST_LANDED))[LAST_LANDED] || {})[next] || []), ...driveDays];
     const alreadyThere = whyAlreadyLanded(
       night, next, day, ownDays, Boolean(askedAlready),
-      typedRange && day === typedRange.to ? night.days : [day], pipelineDays[next] || [],
+      typedPiece ? theDaysOfAPiece(typedPiece) : [day], pipelineDays[next] || [],
     );
     if (alreadyThere) {
       const byThePipeline = (pipelineDays[next] || []).includes(day) && !ownDays.includes(day);
@@ -1760,7 +1891,8 @@ async function startTheNextOne(chrome, { startAWalk, at, tellKartaan = null, the
          * COLLECT.** Nothing else about the walk changes: it has accepted this
          * since it was written (`walk.js`) and picks its phase from it. */
         askedAlready,
-        ...(await theRangeForThisWalk(chrome, night, next, day)),
+        ...(askedAlready ? { rowsBefore: await whatTheListHeldBefore(chrome, next, day) } : {}),
+        ...(await theRangeForThisWalk(chrome, night, next, day, Boolean(askedAlready))),
       });
     } catch (wrong) {
       /* **A WALK THAT COULD NOT BE STARTED IS WRITTEN DOWN AND THE NIGHT MOVES

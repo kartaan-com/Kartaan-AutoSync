@@ -476,6 +476,48 @@
       "line": "time.setAttribute('aria-label', `${one.name} own time`);",
       "occurrence": 0,
       "why": "screen look, approved by him on the built panel (D1036, look 3); Rule 34: screen words he checks himself. This line only sets how the panel is built or described on screen (type, label, order, hidden at first, a button's open/shut note); no stored value, no alarm and no fetch depends on it."
+    },
+    {
+      "file": "extension/driver.js",
+      "operator": "line",
+      "line": "return null;",
+      "occurrence": 1,
+      "why": "The return after the climb in theFinishedRows runs out of steps. Without it the function returns undefined for that row instead of null, and the very next step, `.filter(Boolean)`, drops null and undefined alike. The rows listed, counted and pressed come out the same."
+    },
+    {
+      "file": "extension/driver.js",
+      "operator": "line",
+      "line": "return false;",
+      "occurrence": 7,
+      "why": "The return after a held row cancels out one equal row now, in onlyTheNewRows. Without it the filter callback returns undefined instead of false, and Array.filter treats both as 'leave this row out'. The new rows come out the same."
+    },
+    {
+      "file": "extension/walk.js",
+      "operator": "line",
+      "line": "return null;",
+      "occurrence": 6,
+      "why": "The last line of clickTheNewRow, reached when the new row was pressed. Without it the function returns undefined instead of null, and its only callers test the answer with `if (stopped)` / `if (...)`, where null and undefined both mean 'no stop'. The walk goes on identically."
+    },
+    {
+      "file": "extension/nightly.js",
+      "operator": "boolean",
+      "line": "async function theRangeForThisWalk(chrome, night, reportId, day, collecting = false) {",
+      "occurrence": 0,
+      "why": "The default of `collecting`. The only caller (the walk start in this file) always passes the argument, true or false, so the default is never used; changing it changes nothing any run can reach."
+    },
+    {
+      "file": "autosync/browser.py",
+      "operator": "logic",
+      "line": "if step.do in (NOTE_THE_ROWS, TAKE_THE_NEW_ROW) and step.find is not None and (step.find.near or step.find.day_in_words_is or step.find.day_in_words_of):",
+      "occurrence": 2,
+      "why": "Changing an `or` to `and` inside the brackets. Every Find that reaches this line has near, day_in_words_is and day_in_words_of all empty or all-but-one refused by the refusals above it, so `or` and `and` give the same answer for every Find that can get here. No mix that tells them apart can be made."
+    },
+    {
+      "file": "autosync/browser.py",
+      "operator": "logic",
+      "line": "if step.do in (NOTE_THE_ROWS, TAKE_THE_NEW_ROW) and step.find is not None and (step.find.near or step.find.day_in_words_is or step.find.day_in_words_of):",
+      "occurrence": 3,
+      "why": "Changing an `or` to `and` inside the brackets (second operator). Same reason as the one before: every Find that reaches this line gives the same answer under `or` and `and`."
     }
   ],
   "cannot_load": {
@@ -516,6 +558,7 @@
     "extension/nightly.js": "Deleting TAB_CLOSED_SAY, which nightly.js exports and nightly.test.js imports by name, stops the checks file importing at all. Noticed by the load, not by a red check. Read off the prover's verdicts at AJ9 (1 change).",
     "tools/move_group_on_release.py": "Deleting an import line, GROUP, a function's own head line (decide, main), or a line that first sets a name a later line reads (wrong, tag, verdict and what, done) leaves that name undefined, so the module will not import or the function throws a NameError or ImportError the moment the checks call it (for a name only the push-refused branch reads, after the earlier checks have printed). Read off the prover's verdicts at AJ9 (13 changes, none surviving).",
     "extension/background.js": "Deleting `export const RETURNS` or `export const THE_RETURNS_AT`, which background.js exports and background.test.js imports by name (the 6 pm run, AS11), stops the checks file importing at all. Noticed by the load, not by a red check. Read off GitHub Proving run 42357388284 at AS11 (7 Nov, 2 changes, both CRASHED); every other changed line of background.js went red by name.",
-    "autosync/history.py": "Deleting or changing an import line (datetime, amazon, amazon_door.Throttled, landing), a module constant (REPORTS, ROUNDS, MOST_ASKS) or the first lines of `spans` and `pieces` (the empty list, the partition of a pair) leaves a name undefined or unpackable, so history_checks.py stops at its first call of that name instead of showing a red check. Noticed by the load or the throw, not by a red check; the checks each read the same names for their numbers. Read off the prover's verdicts at R1087 (23 changes crashed, none survived once the four message and wait checks were added)."
+    "autosync/history.py": "Deleting or changing an import line (datetime, amazon, amazon_door.Throttled, landing), a module constant (REPORTS, ROUNDS, MOST_ASKS) or the first lines of `spans` and `pieces` (the empty list, the partition of a pair) leaves a name undefined or unpackable, so history_checks.py stops at its first call of that name instead of showing a red check. Noticed by the load or the throw, not by a red check; the checks each read the same names for their numbers. Read off the prover's verdicts at R1087 (23 changes crashed, none survived once the four message and wait checks were added).",
+    "extension/walk.js": "Changing `many === 0 && await closeWhatIsInTheWay(...)` in clickTheNewRow so the pop-up closing is tried whenever or whatever the count is makes the retry call itself without end, and node runs out of memory before a check can answer. Noticed by the crash, not by a red check. Read off the R1200-1 proving run (24 Dec 2026)."
   }
 }

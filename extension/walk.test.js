@@ -841,6 +841,31 @@ function aPortal(how = {}) {
       it.whatHappened.push('read the rows');
       return how.rows || [];
     },
+    /* **THE NEW-ROW QUESTIONS (R1200).** `how.rowsNow` is what the list shows when the collect looks; a row is new when it is not cancelled out by an equal row in `before`. */
+    async rows_listed() {
+      if (how.rowsRefuse) throw new Error(how.rowsRefuse);
+      it.whatHappened.push('read the rows');
+      return how.rows || [];
+    },
+    async new_rows(what1, what2, exact, patience, alsoSaying, before) {
+      it.whatHappened.push('looked for new rows');
+      if (how.newRowsHiddenUntilClosed && !(it.closedPopUps > 0)) { it.newRows = []; return 0; }
+      const unused = [...before];
+      it.newRows = (how.rowsNow || how.rows || []).filter((row) => {
+        const at = unused.indexOf(row);
+        if (at === -1) return true;
+        unused.splice(at, 1);
+        return false;
+      });
+      return it.newRows.length;
+    },
+    async click_the_new_row(what1, what2, exact, alsoSaying, before) {
+      it.newRowTries = (it.newRowTries || 0) + 1;
+      if (how.blockedNewRowPresses && it.newRowTries <= how.blockedNewRowPresses) throw new Error('something is in the way');
+      it.whatHappened.push('pressed the new row');
+      it.pressedNewRow = (it.pressedNewRow || 0) + 1;
+      it.clicked.push('the new row');
+    },
     async where_they_sit() {
       return how.whereTheySit || [];
     },
@@ -1245,6 +1270,61 @@ check('asked to step back by nothing at all, it answers the day itself',
     got.state === LANDED && portal.numbersRead.length === 2 && portal.numbersRead[0].reads === '' && portal.numbersRead[1].reads === 'percent');
   check('and both figures reach the day\'s row under the names the recipe gives them',
     portal.rowsAdded.length === 1 && portal.rowsAdded[0].header === 'Date,Account Health Rating,Late Dispatch Rate' && portal.rowsAdded[0].row.endsWith(',187,1.4'));
+}
+
+/* --------------------------- R1200: ONLY A ROW THAT APPEARED AFTER THE REQUEST (Control's answer of 23 Dec 2026)
+ * **A ROW IS NEVER PICKED BY ITS DAY ALONE, because last night's file shows the same days.** The rows already listed are read just before the press and handed back with the asking answer; the collect takes only a finished row
+ * that was not among them, and two new rows at once is a stop that says so. */
+{
+  const ORDERS = {
+    recipes: {
+      me_orders: {
+        readyInMinutes: 2,
+        toAsk: [
+          step({ do: 'go', address: 'https://supplier.example.invalid/panel/{panel}/orders', why: 'opening the orders page' }),
+          step({ do: 'note-the-rows', find: find('Download', { alsoSaying: 'Last Updated Date' }), patience: 10, why: 'reading the rows already listed' }),
+          step({ do: 'click', find: find('Request'), why: 'asking for the orders' }),
+        ],
+        toTake: [
+          step({ do: 'go', address: 'https://supplier.example.invalid/panel/{panel}/orders', why: 'coming back to the orders' }),
+          step({ do: 'take-the-new-row', find: find('Download', { alsoSaying: 'Last Updated Date' }), patience: 30, why: 'taking the row that appeared after asking' }),
+        ],
+      },
+    },
+    whatItMeans: BOOK.whatItMeans,
+    daysInWords: BOOK.daysInWords,
+    fileNames: BOOK.fileNames,
+  };
+  const LAST_NIGHT = 'Last Updated Date 01/01/2026 - 01/30/2026 Ready Download';
+  const THIS_RUN = 'Last Updated Date 01/01/2026 - 01/30/2026 Ready Download (made now)';
+  const asked = aPortal({ rows: [LAST_NIGHT] });
+  const gotAsk = await aWalk(asked, ORDERS)('me_orders', DAY);
+  check('the asking turn reads the finished rows before pressing Request and hands them back with the answer',
+    gotAsk.state === 'still-waiting' && JSON.stringify(gotAsk.rowsBefore) === JSON.stringify([LAST_NIGHT])
+    && asked.whatHappened.indexOf('read the rows') !== -1 && asked.clicked.includes('Request')
+    && asked.whatHappened.indexOf('read the rows') < asked.whatHappened.indexOf('clicked Request'));
+  const old = aPortal({ rows: [LAST_NIGHT], rowsNow: [LAST_NIGHT], patience: 1 });
+  const gotOld = await aWalk(old, ORDERS)('me_orders', DAY, { askedAlready: DAY, rowsBefore: [LAST_NIGHT] });
+  check("LAST NIGHT'S FILE ALREADY ON THE LIST PICKS NOTHING: no new row means nothing is pressed and no file is taken",
+    gotOld.state === FAILED && old.pressedNewRow === undefined && old.tookFile === 0);
+  const fresh = aPortal({ rows: [LAST_NIGHT], rowsNow: [LAST_NIGHT, THIS_RUN] });
+  const gotFresh = await aWalk(fresh, ORDERS)('me_orders', DAY, { askedAlready: DAY, rowsBefore: [LAST_NIGHT] });
+  check('ONE NEW ROW: only it is pressed, and its file is taken',
+    gotFresh.state === LANDED && fresh.pressedNewRow === 1 && fresh.tookFile === 1 && fresh.putAway.length === 1);
+  const twins = aPortal({ rowsNow: [LAST_NIGHT, LAST_NIGHT] });
+  const gotTwins = await aWalk(twins, ORDERS)('me_orders', DAY, { askedAlready: DAY, rowsBefore: [LAST_NIGHT] });
+  check('a row equal to one that was already listed counts once: the second equal row is the new one',
+    gotTwins.state === LANDED && twins.pressedNewRow === 1);
+  const two = aPortal({ rowsNow: [LAST_NIGHT, THIS_RUN, `${THIS_RUN} 2`] });
+  const gotTwo = await aWalk(two, ORDERS)('me_orders', DAY, { askedAlready: DAY, rowsBefore: [LAST_NIGHT] });
+  check('TWO NEW ROWS AT ONCE: it stops, says so, and presses and takes nothing',
+    gotTwo.state === FAILED && gotTwo.listStop === true && gotTwo.say.includes('2 new rows') && two.pressedNewRow === undefined && two.tookFile === 0);
+  const noList = aPortal({ rowsNow: [LAST_NIGHT, THIS_RUN] });
+  const gotNoList = await aWalk(noList, ORDERS)('me_orders', DAY, { askedAlready: DAY });
+  check('with no list kept from before the request it refuses, because any row could be last night\'s file',
+    gotNoList.state === FAILED && gotNoList.listStop === true && gotNoList.say.includes('not held') && noList.pressedNewRow === undefined && noList.tookFile === 0);
+  check('a step that notes or takes the new row has to say what to look for',
+    ['note-the-rows', 'take-the-new-row'].every((kind) => String(whyStepIsRefused(step({ do: kind }))).includes('has to say what to look for')));
 }
 
 /* --------------------------- N018: EVERY CLOSED STATEMENT THE DRIVE DOES NOT ALREADY HOLD (Control's ruling of 26 Oct 2026)
@@ -3365,7 +3445,78 @@ check(`nothing above ended by throwing rather than by answering -- ${THREW}`, TH
   check('a press narrowed to a row that sees several is still refused', narrowedClick.state === FAILED);
 }
 
-const EXPECTED = 351 + 31 + 9 + 3 + 1 + 1 + 3 + 8 + 2 + 4 + 2 + 2 + 1 + 14 + 1 + 1 + 1 + 2 + 4 + 3 + 1 + 2 + 2 + 1 + 1 + 2 + 2 + 2;
+/* --------------------------- R1200-1 (proving): the new-row walk's edges -- what is checked before a step runs, what the asking turn waits for and says when it fails, and what happens when something stands in the way. */
+{
+  const rowStep = (kind, findRest = {}) => step({ do: kind, find: find('Download', { alsoSaying: 'Last Updated Date', ...findRest }), why: 'the rows' });
+  check('a note or take step that says what a finished row says is allowed', ['note-the-rows', 'take-the-new-row'].every((kind) => !whyStepIsRefused(rowStep(kind))));
+  check('a note or take step that does not say what a finished row says is refused in words',
+    ['note-the-rows', 'take-the-new-row'].every((kind) => String(whyStepIsRefused(step({ do: kind, find: find('Download') }))).includes('has to say what a finished row says')));
+  check('and one that names a day by a row word is refused, because the new row is the one that was not listed before: near as a word, near as a list, the day in words, the day it was made',
+    [{ near: 'Aug 26' }, { near: ['Aug 26', ''] }, { dayInWordsIs: 'day' }, { dayInWordsOf: 'day' }]
+      .every((rest) => ['note-the-rows', 'take-the-new-row'].every((kind) => String(whyStepIsRefused(rowStep(kind, rest))).includes('names no day'))));
+  check('while empty near words name no day and are allowed', ['note-the-rows', 'take-the-new-row'].every((kind) => !whyStepIsRefused(rowStep(kind, { near: [''] })) && !whyStepIsRefused(rowStep(kind, { near: [] }))));
+
+  const BOOKED = {
+    recipes: { me_orders: { readyInMinutes: 2,
+      toAsk: [step({ do: 'note-the-rows', find: find('Download', { alsoSaying: 'Last Updated Date' }), patience: 10, why: 'reading the rows already listed' }),
+        step({ do: 'click', find: find('Request'), why: 'asking' })],
+      toTake: [step({ do: 'take-the-new-row', find: find('Download', { alsoSaying: 'Last Updated Date' }), patience: 30, why: 'taking the new row' })] } },
+    whatItMeans: BOOK.whatItMeans, daysInWords: BOOK.daysInWords, fileNames: BOOK.fileNames,
+  };
+  const OLD = 'Last Updated Date 01/01 - 01/30 Ready Download';
+  const NEW = `${OLD} (made now)`;
+  const asking = aPortal({ rows: [OLD] });
+  await aWalk(asking, BOOKED)('me_orders', DAY);
+  check("the asking turn looks for the rows with the step's own patience, before it reads them",
+    asking.patienceTold.some((one) => one[0] === 'find' && one[1] === 10));
+  const noRead = aPortal({ rowsRefuse: 'the list would not draw' });
+  const gotNoRead = await aWalk(noRead, BOOKED)('me_orders', DAY);
+  check('a list that cannot be read stops the asking turn in words, with the page, and Request is never pressed',
+    gotNoRead.state === FAILED && gotNoRead.say.includes('reading the rows already listed: the list would not draw') && gotNoRead.pageWas.length > 0 && !noRead.clicked.includes('Request'));
+
+  const fresh = aPortal({ rowsNow: [OLD, NEW] });
+  await aWalk(fresh, BOOKED)('me_orders', DAY, { askedAlready: DAY, rowsBefore: [OLD] });
+  check('the catcher is armed before the new row is pressed', fresh.whatHappened.indexOf('armed') !== -1 && fresh.whatHappened.indexOf('armed') < fresh.whatHappened.indexOf('pressed the new row'));
+  const two = aPortal({ rowsNow: [OLD, NEW, `${NEW} 2`] });
+  const gotTwo = await aWalk(two, BOOKED)('me_orders', DAY, { askedAlready: DAY, rowsBefore: [OLD] });
+  check('two new rows at once carry the page it showed', gotTwo.state === FAILED && gotTwo.pageWas.length > 0);
+
+  const hidden = aPortal({ rowsNow: [OLD, NEW], newRowsHiddenUntilClosed: true, closes: ['a pop-up'] });
+  const gotHidden = await aWalk(hidden, BOOKED)('me_orders', DAY, { askedAlready: DAY, rowsBefore: [OLD] });
+  check('a pop-up hiding the new row is closed once and the row is then found, pressed and taken',
+    gotHidden.state === LANDED && hidden.closedPopUps === 1 && hidden.pressedNewRow === 1 && hidden.tookFile === 1);
+  const nothingToClose = aPortal({ rowsNow: [OLD], patience: 1 });
+  const gotNothing = await aWalk(nothingToClose, BOOKED)('me_orders', DAY, { askedAlready: DAY, rowsBefore: [OLD] });
+  check('with no pop-up to close and no new row, it fails and takes nothing', gotNothing.state === FAILED && nothingToClose.tookFile === 0 && nothingToClose.pressedNewRow === undefined);
+
+  const blocked = aPortal({ rowsNow: [OLD, NEW], blockedNewRowPresses: 1, closes: ['a pop-up'] });
+  const gotBlocked = await aWalk(blocked, BOOKED)('me_orders', DAY, { askedAlready: DAY, rowsBefore: [OLD] });
+  check('a press that something stands in the way of closes it, tries once more, and lands the file',
+    gotBlocked.state === LANDED && blocked.pressedNewRow === 1 && blocked.newRowTries === 2 && blocked.closedPopUps >= 1);
+  const stuck = aPortal({ rowsNow: [OLD, NEW], blockedNewRowPresses: 1 });
+  const gotStuck = await aWalk(stuck, BOOKED)('me_orders', DAY, { askedAlready: DAY, rowsBefore: [OLD] });
+  check('a press blocked with nothing to close is not tried again, and takes no file', gotStuck.state !== LANDED && stuck.pressedNewRow === undefined && stuck.tookFile === 0);
+
+  /* **R1200-1, PROVING SURVIVORS: THE LINES THE CHECKS ABOVE LET THROUGH.** */
+  const pressedAt = fresh.whatHappened.indexOf('pressed the new row');
+  check('the catcher is armed straight before the new row is pressed, not only somewhere earlier in the turn', pressedAt > 0 && fresh.whatHappened[pressedAt - 1] === 'armed');
+  check('the file is taken as the file that arrives, with the take step\'s own patience, and the list is not looked through a second time',
+    JSON.stringify(fresh.patienceTold) === JSON.stringify([['take_file', 30]]) && fresh.whatHappened.filter((one) => one === 'looked for new rows').length === 1);
+  const late = aPortal({ rowsNow: [OLD, NEW], newRowsHiddenUntilClosed: true });
+  late.door.close_pop_ups = async () => {
+    if (!late.whatHappened.includes('looked for new rows')) return [];
+    late.closedPopUps = 1;
+    return ['a pop-up'];
+  };
+  const gotLate = await aWalk(late, BOOKED)('me_orders', DAY, { askedAlready: DAY, rowsBefore: [OLD] });
+  check('a pop-up that is only found once no new row shows is closed and the list is looked at again, then the row is pressed and taken',
+    gotLate.state === LANDED && late.pressedNewRow === 1 && late.tookFile === 1 && late.whatHappened.filter((one) => one === 'looked for new rows').length === 2);
+  check('noting the rows is one look for the list and one read, then the turn goes on to the next step and does not look for the same list again',
+    asking.patienceTold.filter((one) => one[0] === 'find' && one[1] === 10).length === 1 && asking.whatHappened.filter((one) => one === 'found Download').length === 1);
+}
+
+
+const EXPECTED = 12 + 351 + 31 + 9 + 3 + 1 + 1 + 3 + 8 + 2 + 4 + 2 + 2 + 1 + 14 + 1 + 1 + 1 + 2 + 4 + 3 + 1 + 2 + 2 + 1 + 1 + 2 + 2 + 2 + 7 + 4;
 if (ran !== EXPECTED) {
   console.log(`FAIL  checks went missing -- ${ran} ran, ${EXPECTED} expected`);
   failures++;
