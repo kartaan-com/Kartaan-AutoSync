@@ -1,6 +1,7 @@
 {
   "round": "R1200-1",
-  "commit": "489a9b1",
+  "commit": "cfd9114",
+  "commit_note": "Every ask was seen working on 489a9b1; 8451bdb and cfd9114 add only checks files and the survivor list, no program line.",
   "run_at": "24 Dec 2026, on this Dell: the extension suites (nightly 335, walk 464, driver 463, background 364, bridge 203, doors 121, recipes 57) and the Python checks (reports 101, recipes 467, browser 134, schedule 88, runner 106, export 126) on made-up pages and a made-up Drive; the built extension loaded in a test Chrome profile (WORKING_R1200-1.json). The real Amazon page was not tried (no sign-in on this Dell, Golden Rule 1).",
   "ran_by": "The R1200-1 builder sessions (Sonnet 5.5, workers for Kartaan Control)",
   "asks": [
