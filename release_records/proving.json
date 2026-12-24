@@ -1,7 +1,7 @@
 {
  "record": "proving",
- "commit": "6f46d76",
- "commit_note": "Proved on cfd9114, the last code commit. It and 8451bdb add only checks files and tools/proven_survivors.json (no program line) on top of 489a9b1, the commit the review and security records name; the program lines are the ones 489a9b1 holds; 6f46d76 adds the asks and working records.",
+ "commit": "bab6e33",
+ "commit_note": "Proved on cfd9114, the last code commit. It and 8451bdb add only checks files and tools/proven_survivors.json (no program line) on top of 489a9b1, the commit the review and security records name; the program lines are the ones 489a9b1 holds; bab6e33 adds the asks and working records.",
  "run_at": "24 Dec 2026, three runs on this computer, about 23 minutes each, slot 1 (the last 12:54 to 13:30 IST).",
  "tool": "D:/Control/tools/proving_gate.py here (slot 1): python tools/proving.py --against v0.1.57, the ERP's prover pointed at this repository: each changed program line is changed on purpose and the covering checks must go red.",
  "invoked_as": "proving_gate.py here R1200-1 D:/Kartaan/work/r1200-1-prove <commit> -- python tools/proving.py --against v0.1.57 (Python 3.12 first in PATH, KARTAAN = a fresh ERP clone)",
