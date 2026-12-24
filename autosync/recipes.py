@@ -48,6 +48,8 @@ from browser import (
     GO,
     PICK_RANGE,
     TAKE_EVERY_NEW,
+    NOTE_THE_ROWS,
+    TAKE_THE_NEW_ROW,
     TAKE_FILE,
     THE_DAY_IT_IS_ABOUT,
     THE_DAY_IT_WAS_MADE,
@@ -1480,18 +1482,18 @@ RECIPES: Dict[str, Recipe] = {
                  why="waiting for the All Orders page to draw its report type choice"),
             Step(CLICK, find=Find(BY_PRESSABLE_TEXT, "Last Updated Date", called="the Last Updated Date choice"), why="choosing the orders by last updated date"),
             # **THE BUTTON READS EXACTLY "Request"; "Request Report" is the section's heading, a collapse toggle (his screenshot and console, 27 Oct 2026).** Pressing the heading logged "Asked for it" and made no row.
-            Step(CLICK, find=Find(BY_PRESSABLE_TEXT, "Request", called="the Request button under the date range"), why="asking Amazon to build the orders for the last day"),
+            # **THE DAYS ASKED FOR ARE TYPED, NOT "last day" (R1200, D2050):** the same exact-dates step the returns walk uses; a range is at most 30 days (Amazon: order reports are limited to 30 days, any start date), asked by the run in pieces.
+            Step(PICK_RANGE, choose_first="Exact dates", typed_as="{mm}/{dd}/{yyyy}", patience=30, why="choosing exact dates and typing the days to fetch"),
+            # **THE FINISHED ROWS ON THE LIST ARE READ JUST BEFORE THE PRESS (R1200, Control's answer 23 Dec 2026):** the row this run asked for is the one that was NOT there then. Never a row picked by its day alone: last night's file shows the same days.
+            Step(NOTE_THE_ROWS, find=Find(BY_PRESSABLE_TEXT, "Download", also_saying="Last Updated Date", called="the Download of a finished Last Updated Date row"), patience=10,
+                 why="reading the finished orders rows already on the list, before asking"),
+            Step(CLICK, find=Find(BY_PRESSABLE_TEXT, "Request", called="the Request button under the date range"), why="asking Amazon to build the orders for the days"),
         ),
         to_take=(
             Step(GO, address=AMAZON_ALL_ORDERS, patience=60, why="coming back to the All Orders report page for the orders"),
-            Step(WAIT_FOR, find=Find(BY_PRESSABLE_TEXT, "Download", near="{day_in_words}", also_saying="Last Updated Date",
-                                     day_in_words_is=AMAZON_WRITES_IT, day_in_words_of=THE_DAY_IT_WAS_MADE,
-                                     called="the Download of the Last Updated Date row requested today"),
-                 patience=120, why="waiting for the finished orders row"),
-            Step(TAKE_FILE, find=Find(BY_PRESSABLE_TEXT, "Download", near="{day_in_words}", also_saying="Last Updated Date",
-                                      day_in_words_is=AMAZON_WRITES_IT, day_in_words_of=THE_DAY_IT_WAS_MADE,
-                                      called="the Download of the Last Updated Date row requested today"),
-                 patience=90, why="taking the finished orders file"),
+            Step(TAKE_THE_NEW_ROW, find=Find(BY_PRESSABLE_TEXT, "Download", also_saying="Last Updated Date",
+                                             called="the Download of the new Last Updated Date row this run asked for"),
+                 patience=150, why="taking the orders file of the row that appeared after asking"),
         ),
     ),
 
