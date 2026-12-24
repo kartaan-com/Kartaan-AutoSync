@@ -3364,6 +3364,9 @@ for (const [start, end, from, expectedMonth] of [
   check('two new rows at once are counted as two and pressing is refused with nothing pressed',
     (await door.new_rows(BY_PRESSABLE_TEXT, 'Download', true, 0, 'Last Updated Date', before)) === 2
     && (() => { try { door.click_the_new_row(BY_PRESSABLE_TEXT, 'Download', true, 'Last Updated Date', before); return false; } catch (wrong) { return pressed.length === 1 && String(wrong.message).includes('2 new rows'); } })());
+  table.append(aRow('Last Updated Date 01/01 - 01/30 Ready'));
+  check('a second row with the very same words as the one held before is a new row: each held row cancels out only one row now',
+    (await door.new_rows(BY_PRESSABLE_TEXT, 'Download', true, 0, 'Last Updated Date', before)) === 3);
   check('the two calls are ones only the walk asks', ['rows_listed', 'new_rows', 'click_the_new_row'].every((one) => ASKED_ONLY_BY_THE_WALK.includes(one) && !THE_CALLS.includes(one)));
 }
 
@@ -4304,7 +4307,7 @@ for (const [start, end, from, expectedMonth] of [
   check('with nothing ever drawn it answers none after about the patience asked for, one second', none === 0 && took >= 900 && took < 3000);
 }
 
-const EXPECTED = 13 + 325 + 3 + 2 + 4 + 5 + 4 + 2 + 1 + 11 + 1 + 2 + 1 + 3 + 2 + 3 + 1 + 1 + 1 + 3 + 2 + 1 + 2 + 3 + 1 + 2 + 4 + 1 + 2 + 9 + 4 + 1 + 1 + 2 + 2 + 2 + 6 + 3 + 1 + 7 + 13 + 1 + 2 + 1 + 2 + 4 + 1 + 6 + 2;
+const EXPECTED = 13 + 325 + 3 + 2 + 4 + 5 + 4 + 2 + 1 + 11 + 1 + 2 + 1 + 3 + 2 + 3 + 1 + 1 + 1 + 3 + 2 + 1 + 2 + 3 + 1 + 2 + 4 + 1 + 2 + 9 + 4 + 1 + 1 + 2 + 2 + 2 + 6 + 3 + 1 + 7 + 13 + 1 + 2 + 1 + 2 + 4 + 1 + 6 + 2 + 1;
 if (ran !== EXPECTED) {
   console.log(`FAIL  checks went missing -- ${ran} ran, ${EXPECTED} expected`);
   failures++;

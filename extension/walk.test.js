@@ -3496,10 +3496,27 @@ check(`nothing above ended by throwing rather than by answering -- ${THREW}`, TH
   const stuck = aPortal({ rowsNow: [OLD, NEW], blockedNewRowPresses: 1 });
   const gotStuck = await aWalk(stuck, BOOKED)('me_orders', DAY, { askedAlready: DAY, rowsBefore: [OLD] });
   check('a press blocked with nothing to close is not tried again, and takes no file', gotStuck.state !== LANDED && stuck.pressedNewRow === undefined && stuck.tookFile === 0);
+
+  /* **R1200-1, PROVING SURVIVORS: THE LINES THE CHECKS ABOVE LET THROUGH.** */
+  const pressedAt = fresh.whatHappened.indexOf('pressed the new row');
+  check('the catcher is armed straight before the new row is pressed, not only somewhere earlier in the turn', pressedAt > 0 && fresh.whatHappened[pressedAt - 1] === 'armed');
+  check('the file is taken as the file that arrives, with the take step\'s own patience, and the list is not looked through a second time',
+    JSON.stringify(fresh.patienceTold) === JSON.stringify([['take_file', 30]]) && fresh.whatHappened.filter((one) => one === 'looked for new rows').length === 1);
+  const late = aPortal({ rowsNow: [OLD, NEW], newRowsHiddenUntilClosed: true });
+  late.door.close_pop_ups = async () => {
+    if (!late.whatHappened.includes('looked for new rows')) return [];
+    late.closedPopUps = 1;
+    return ['a pop-up'];
+  };
+  const gotLate = await aWalk(late, BOOKED)('me_orders', DAY, { askedAlready: DAY, rowsBefore: [OLD] });
+  check('a pop-up that is only found once no new row shows is closed and the list is looked at again, then the row is pressed and taken',
+    gotLate.state === LANDED && late.pressedNewRow === 1 && late.tookFile === 1 && late.whatHappened.filter((one) => one === 'looked for new rows').length === 2);
+  check('noting the rows is one look for the list and one read, then the turn goes on to the next step and does not look for the same list again',
+    asking.patienceTold.filter((one) => one[0] === 'find' && one[1] === 10).length === 1 && asking.whatHappened.filter((one) => one === 'found Download').length === 1);
 }
 
 
-const EXPECTED = 12 + 351 + 31 + 9 + 3 + 1 + 1 + 3 + 8 + 2 + 4 + 2 + 2 + 1 + 14 + 1 + 1 + 1 + 2 + 4 + 3 + 1 + 2 + 2 + 1 + 1 + 2 + 2 + 2 + 7;
+const EXPECTED = 12 + 351 + 31 + 9 + 3 + 1 + 1 + 3 + 8 + 2 + 4 + 2 + 2 + 1 + 14 + 1 + 1 + 1 + 2 + 4 + 3 + 1 + 2 + 2 + 1 + 1 + 2 + 2 + 2 + 7 + 4;
 if (ran !== EXPECTED) {
   console.log(`FAIL  checks went missing -- ${ran} ran, ${EXPECTED} expected`);
   failures++;

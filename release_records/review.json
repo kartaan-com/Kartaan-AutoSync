@@ -165,6 +165,19 @@
      "BUILD 1"
     ]
    }
+  },
+  {
+   "what": "second repair of the proving survivors on 8451bdb (test files only, no program line): a held row cancels out one equal row only, the catcher armed straight before the new row is pressed, the file taken as the file that arrives, a pop-up found only after no new row shows, and noting the rows is one look; plus tools/proven_survivors.json names the six survivors no check can notice and the one crash",
+   "files": [
+    "extension/driver.test.js",
+    "extension/walk.test.js",
+    "tools/proven_survivors.json"
+   ],
+   "belongs_to": {
+    "BRIEF_R1200-1-AUTOSYNC-AMAZON-PAST.md": [
+     "BUILD 1"
+    ]
+   }
   }
  ],
  "found": [
