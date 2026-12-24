@@ -1,27 +1,187 @@
 {
  "record": "review",
- "commit": "9b69448",
- "commit_note": "Program commits: 1db0280 (M2, M3, the two version lines), 4d02eca (M1) and 261de97 (one redundant condition removed, checks); 261de97 and f022d55 add checks only after that; 217f5bf adds only the asks and working records; 26cc4e1 and 31d9c5d refresh the test tool copy (ERP a9d7aa9, then 9bfabfb), and a3fe1f6 lists the merge of PR 13 by name (D2061); the commit these records name is 9b69448 (the working record only, on top of ccd1e86 and the merged 3b85845), and the commit that holds these three adds only these three files.",
- "run_at": "23 Dec 2026, afternoon IST: first read of 1db0280 (M2, M3), second read of the M1 change before 4d02eca.",
- "tool": "Two fresh independent Opus sub-agents, read-only, no stake in the code (one review, one security read on the first diff); a third fresh Opus sub-agent read the M1 diff.",
- "invoked_as": "Agent (model opus): git diff --cached of each commit, the touched functions in autosync/ledger.py, orders.py, ledger_sheet.py, reading.py, and a run of the checks files.",
- "ran_by": "Sub-agents that wrote none of the code. The code was written by the R1203 builder session (Sonnet 5.5); the readers are a higher model (Opus).",
- "scope": "v0.1.56 to f022d55: autosync/ledger.py, ledger_sheet.py, orders.py, ledger_checks.py, orders_checks.py, extension/bridge.js and manifest.json (version lines only).",
- "builder": "R1203 Round M (Sonnet 5.5)",
- "reader": "fresh Opus sub-agents, wrote none of it",
+ "commit": "489a9b1",
+ "fix_commit_note": "This verdict covers 6e66538 plus the staged fix (git diff --cached, 8 files: autosync/reports.py, autosync/reports_checks.py, extension/background.js, background.test.js, nightly.js, nightly.test.js, worker.js, tools/export_recipes.py). The fix is not yet a commit; the verdict holds for that staged content only, and the commit that carries it must hold exactly it.",
+ "verdict": "PASS",
+ "run_at": "24 Dec 2026, IST, on the Dell: read of git diff v0.1.57 HEAD and git diff --cached in D:\\Kartaan\\work\\r1200r1, every changed suite run on the staged tree, and seven fake-chrome probes of nightly.js (scratch file in the session scratchpad, outside the repo).",
+ "tool": "One fresh independent Opus sub-agent, read-only for code, no stake in the code.",
+ "invoked_as": "Agent (model opus, read-only for code), started by Kartaan Control: the staged fix and the round diff, the brief BRIEF_R1200-1-AUTOSYNC-AMAZON-PAST.md, the earlier reader's BLOCK findings, nightly.js startTheNextOne, thatOneIsDone, daysNobodyTried, handBeyondReachDaysToHim, theRecheckSync, worker.js theDaysInDrive, drive.js whatIsHeldFor, screen.js canGoBack, bridge.js past-day refusal, schedule.py cannot_backfill readers, D:\\Kartaan-ERP\\DECISION_LOG.md D110; node extension/*.test.js and python -m autosync.*_checks.",
+ "ran_by": "A sub-agent that wrote none of the code. The code was written by the R1200-1 builder sessions (Sonnet 5.5); the reader is a higher model (Opus).",
+ "scope": "v0.1.57 to 6e66538 plus the staged fix. version.json in the range is the Announce 0.1.57 commit f527f37, not this round's code, and is listed with the version line.",
+ "builder": "R1200-1 builder sessions (Sonnet 5.5)",
+ "reader": "fresh Opus sub-agent, wrote none of it",
  "changes": [
-  {"what": "M1: a Meesho delivered line beside a cancelled line of the same sub-order and SKU reads as one delivered sale; a later file holding only the cancelled line leaves a delivered sale alone", "files": ["autosync/orders.py", "autosync/ledger.py", "autosync/orders_checks.py", "autosync/ledger_checks.py"], "belongs_to": {"BRIEF_R1200-M-AUTOSYNC-MEESHO.md": ["YES 1", "BUILD 1"]}},
-  {"what": "M2: a Meesho payment goes on its sub-order's one sale row whatever the SKU spelling; an orders line takes the sub-order's one existing row; two sale rows are said, never guessed", "files": ["autosync/ledger.py", "autosync/ledger_checks.py"], "belongs_to": {"BRIEF_R1200-M-AUTOSYNC-MEESHO.md": ["YES 2", "BUILD 2"]}},
-  {"what": "M3: one pass moves the money of Meesho rows with no day onto their sale row, said line by line, nothing deleted", "files": ["autosync/ledger.py", "autosync/ledger_sheet.py", "autosync/ledger_checks.py"], "belongs_to": {"BRIEF_R1200-M-AUTOSYNC-MEESHO.md": ["YES 3", "BUILD 3"]}},
-  {"what": "version 0.1.56 to 0.1.57 in the manifest and the extension's build name", "files": ["extension/manifest.json", "extension/bridge.js"], "needed_by": {"BRIEF_R1200-M-AUTOSYNC-MEESHO.md": ["BUILD 1"]}, "reason": "a release has its own version number; every AutoSync release moves these two lines (checklist E2)"},
-  {"what": "test tool copy refreshed to the ERP prove_checks.py (a9d7aa9) and its hash line", "files": ["vendor/kartaan-erp/tools/prove_checks.py", "vendor/kartaan-erp/PROVER-SHA256.txt"], "needed_by": {"BRIEF_R1200-M-AUTOSYNC-MEESHO.md": ["BUILD 1"]}, "reason": "the GitHub pm-discipline check refuses a stale copy; same as 0.1.56"},
-  {"what": "main check list: the GitHub merge of PR 13 (8ed2f19) is listed by name, as 0.1.55 did", "files": [".github/workflows/pm_check.yml"], "needed_by": {"BRIEF_R1200-M-AUTOSYNC-MEESHO.md": ["BUILD 1"]}, "reason": "his yes D2061 (23 Dec 2026), sent by Kartaan Control as R1210: the merge was made without the review tag, so main stayed red without it"},
-  {"what": "release number and announce line", "files": ["version.json"], "needed_by": {"BRIEF_R1200-M-AUTOSYNC-MEESHO.md": ["BUILD 1"]}, "reason": "every release carries its version number; no program change"}
+  {
+   "what": "the az_orders walk chooses Exact dates and types From and To instead of pressing Request on the last day",
+   "files": [
+    "autosync/recipes.py",
+    "extension/recipes.json",
+    "autosync/recipes_checks.py",
+    "extension/recipes.test.js",
+    "tools/export_recipes_checks.py"
+   ],
+   "belongs_to": {
+    "BRIEF_R1200-1-AUTOSYNC-AMAZON-PAST.md": [
+     "YES 1",
+     "YES 2",
+     "BUILD 1"
+    ]
+   }
+  },
+  {
+   "what": "the box lets a past range through for az_orders: a new report flag the_box_can_ask_past_days makes only the exported recipe and reports.json carry no past-day note for az_orders, while cannot_backfill stays so the GitHub API nightly does not look back; az_orders taken off the newest-day-only list",
+   "files": [
+    "autosync/reports.py",
+    "autosync/reports_checks.py",
+    "tools/export_recipes.py",
+    "extension/recipes.json",
+    "src/shared/definitions/reports.json",
+    "extension/nightly.js",
+    "extension/nightly.test.js",
+    "extension/bridge.test.js",
+    "extension/background.test.js"
+   ],
+   "belongs_to": {
+    "BRIEF_R1200-1-AUTOSYNC-AMAZON-PAST.md": [
+     "YES 1",
+     "BUILD 1"
+    ]
+   }
+  },
+  {
+   "what": "a range of az_orders is cut into pieces of at most 30 days, each its own request named for its whole piece (ASKS_A_RANGE, MOST_DAYS_IN_A_PIECE, thePiecesOfTheDays); a 1-31 press asks the 1-30 piece and then the 31st",
+   "files": [
+    "extension/nightly.js",
+    "extension/nightly.test.js"
+   ],
+   "belongs_to": {
+    "BRIEF_R1200-1-AUTOSYNC-AMAZON-PAST.md": [
+     "YES 1",
+     "BUILD 1"
+    ]
+   }
+  },
+  {
+   "what": "a piece whose every day is already in Drive is not asked again: the file names in the az_orders Drive folder are read (worker.js theDaysInDrive, background.js theDaysInAFileName exported for it) and added to the landed days whyAlreadyLanded reads; a Drive that cannot be read counts as no days",
+   "files": [
+    "extension/nightly.js",
+    "extension/worker.js",
+    "extension/background.js",
+    "extension/nightly.test.js"
+   ],
+   "belongs_to": {
+    "BRIEF_R1200-1-AUTOSYNC-AMAZON-PAST.md": [
+     "YES 2",
+     "BUILD 2"
+    ]
+   }
+  },
+  {
+   "what": "two new step kinds, note-the-rows before Request and take-the-new-row at the collect, with the page-side row reader (rows_listed, new_rows, click_the_new_row), the list kept beside the held ask, and the Python door refusing them",
+   "files": [
+    "extension/walk.js",
+    "extension/walk.test.js",
+    "extension/driver.js",
+    "extension/driver.test.js",
+    "autosync/browser.py",
+    "autosync/browser_checks.py",
+    "autosync/browser_door.py",
+    "autosync/recipes.py",
+    "extension/recipes.json",
+    "extension/nightly.js"
+   ],
+   "needed_by": {
+    "BRIEF_R1200-1-AUTOSYNC-AMAZON-PAST.md": [
+     "BUILD 1"
+    ]
+   },
+   "reason": "with exact dates the finished row no longer carries the asked day, so the old lookup by the made day could take last night's file; the way of telling this run's row is Control's answer of 23 Dec 2026, not his own yes"
+  },
+  {
+   "what": "az_orders requests one at a time, at most two a sync: a held ask is collected first and let go only on landing, nothing to fetch, a list stop or needs you; the sync's own day or typed pieces are asked first, then the oldest owed day; a failed ask or a collect not ready asks nothing more that sync",
+   "files": [
+    "extension/nightly.js",
+    "extension/nightly.test.js"
+   ],
+   "needed_by": {
+    "BRIEF_R1200-1-AUTOSYNC-AMAZON-PAST.md": [
+     "BUILD 1"
+    ]
+   },
+   "reason": "two requests in flight would each see the other's row as new; the one-at-a-time rule and the cap of two are Control's ruling, not his words, and the cap is per sync (an hourly re-check or 4 pm run is its own sync); to be shown to him under C36"
+  },
+  {
+   "what": "the timed night now catches up owed az_orders days inside the 14-day reach (az_orders is in canGoBack once its note is gone); the beyond-reach needs-you lines are not written for az_orders, and afterALanding keeps no az_orders day older than 14 days in the landed record",
+   "files": [
+    "extension/nightly.js",
+    "extension/background.js",
+    "extension/background.test.js",
+    "extension/nightly.test.js"
+   ],
+   "needed_by": {
+    "BRIEF_R1200-1-AUTOSYNC-AMAZON-PAST.md": [
+     "BUILD 1",
+     "BUILD 2"
+    ]
+   },
+   "reason": "removing the note makes az_orders a report that goes back, so the night owes its missed days (his D110 asks the catching-up to chase missed days); a hand-asked January piece must not become the first landed day and turn every later day into needs you; Control's ruling, to be shown to him under C36"
+  },
+  {
+   "what": "version 0.1.57 to 0.1.58 in the manifest and the extension's build name; version.json in the range is the earlier Announce 0.1.57 commit",
+   "files": [
+    "extension/manifest.json",
+    "extension/bridge.js",
+    "version.json"
+   ],
+   "needed_by": {
+    "BRIEF_R1200-1-AUTOSYNC-AMAZON-PAST.md": [
+     "BUILD 1"
+    ]
+   },
+   "reason": "a release has its own number; every AutoSync release moves these lines"
+  },
+  {
+   "what": "test tool copy refreshed to the ERP prove_checks.py and its hash line",
+   "files": [
+    "vendor/kartaan-erp/tools/prove_checks.py",
+    "vendor/kartaan-erp/PROVER-SHA256.txt"
+   ],
+   "needed_by": {
+    "BRIEF_R1200-1-AUTOSYNC-AMAZON-PAST.md": [
+     "BUILD 1"
+    ]
+   },
+   "reason": "the GitHub pm-discipline check refuses a stale copy; no AutoSync program change"
+  },
+  {
+   "what": "checks added for the proving survivors on 489a9b1 (test files only, no program line): the finished-row reader's reach, shared list, refused way, exact default, plain press and waiting; the new-row walk's step refusals, asking-turn patience, unreadable list, pop-up and blocked press; the night's kept rows and start days, held ask walked once a night, Drive read only for the one-a-night report",
+   "files": [
+    "extension/driver.test.js",
+    "extension/walk.test.js",
+    "extension/nightly.test.js"
+   ],
+   "belongs_to": {
+    "BRIEF_R1200-1-AUTOSYNC-AMAZON-PAST.md": [
+     "BUILD 1"
+    ]
+   }
+  }
  ],
  "found": [
-  "First read (M2, M3): HIGH an orders file listed again after adoption made a second row; MEDIUM M3 overwrote the sale row's payment-day marker; LOW rows with an unreadable day counted as no day. All fixed with checks.",
-  "Security read: no order id or amount newly logged, no secrets, nothing sent; two weak spots (a typed order id cell, a blank order id) fixed on both paths with a check.",
-  "M1 read: MEDIUM the delivered-beats-cancelled rule worked inside one file only; fixed by a ledger guard (a Meesho row already Delivered is not turned Cancelled by a later cancelled line), with two checks. LOW: exact SKU match, and the word count still counts the dropped line (cosmetic).",
-  "Flipkart and Amazon paths untouched (every new path is gated on platform meesho); nothing built that was not asked; no dead code."
+  "The earlier BLOCK on the timed night is answered: yesterday is asked first and the oldest owed day after it; a probe with 16-21 Dec owed walked ask 22 Dec, collect, ask 16 Dec, collect, and stopped.",
+  "The earlier BLOCK on the landed record is answered: a January piece is no longer written to the landed record (afterALanding keeps nothing older than 14 days for az_orders), handBeyondReachDaysToHim is skipped for az_orders, and the skip of a landed piece reads the Drive file names, as Build 2 says.",
+  "The earlier narrower-than-Build-1 finding is answered: a 1-31 press asks the 1-30 piece and then the 31st in the same sync, each collected before the next, also when a timed ask was still held (it is collected first).",
+  "The earlier GitHub-nightly finding is answered: reports.py keeps cannot_backfill for az_orders, so schedule.py does not look back, and only the extension's recipe carries no past-day note, through the new flag.",
+  "At most two az_orders requests per sync, one at a time, held in every probe: a held ask from an earlier night is collected first, a collect not ready or a failed ask stops the report for that sync, and no third ask is made.",
+  "The cap of two is per sync, not per calendar night: the hourly re-check, the 4 pm and own-time runs are each a sync and may each ask up to two; still serial, so the new-row rule is not fooled, and Amazon order requests cost nothing.",
+  "The second ask of a sync is pressed only after the first landed, so the first row is among the noted rows; the earlier reader's remaining wrong-file risk (a row still building when the rows are noted) is unchanged.",
+  "A Drive read that fails counts as no days, so the day is asked as usual; days found in Drive are not written to the landed record, so for a seller whose orders come by the API the same owed days are re-checked every night as already-fetched lines (13 lines and 15 Drive listings in one probe night): noise, not wrong data.",
+  "An az_orders day that ages past the 14-day reach unfetched is dropped with no needs-you line; the same as live 0.1.57, where az_orders never went back, so not a step back, but his R169 rule is not extended to this report.",
+  "Approval: the catch-up of older az_orders days by the timed night and the cap of two are Control's ruling, listed as needed_by with their reason; his D110 supports the catch-up; Control shows both to him under C36.",
+  "Dead code looked for: none left; the removed panel sentence has no reader, theDaysInAFileName's new export is used by worker.js, every new import is used.",
+  "Every changed suite passes on the staged tree: node nightly 335, background 364, walk 464, driver 463, bridge 203, recipes 57; Python reports 101, recipes 467, browser 134, schedule 88, runner 106, export_recipes 126.",
+  "Security: the fix reads only file names in the seller's own az_orders Drive folder with the existing token, makes no folder, stores fewer days, and adds no permission, address, secret or log line; a planted file name can at worst skip one day.",
+  "Not seen, needs the real page: whether a row's words stay the same after a new row appears, and whether SP-API requests show on the All Orders list.",
+  "Queue (wording, not a finding): autosync/reports.py still says the All Orders page is asked for the last day only and, in the cannot_backfill sentence the GitHub box shows him, that the walk does not use exact dates yet, both now untrue; the snapshot comment repeats it; nightly.js whyAlreadyLanded says Amazon orders cannot go back by day in the browser walk; the check 'with 1-30 already in Drive only 31 is asked' seeds the landed record, not Drive; the two list-stop sentences in walk.js are new words he sees."
  ]
 }

@@ -40,6 +40,7 @@ import {
   NOT_BUILT_YET,
   WHAT_IS_BEING_BUILT,
   WHAT_THE_LIST_HELD,
+  WHAT_THE_RANGE_HELD,
   NOT_AVAILABLE_YET,
   NEEDS_YOU_STATE,
   NEEDS_YOU,
@@ -2927,6 +2928,95 @@ if (ran !== EXPECTED) {
   check('R1200-1: an old held ask is collected first, and not forgotten',
     oldWalk.started.length === 1 && oldWalk.started[0].askedAlready === '2025-12-01' && oldWalk.started[0].dataDate === '2025-12-01'
     && (await whatThatWasAskedUnder(old.chrome, 'az_orders', '2025-12-01')) === '2025-12-01');
+}
+
+{
+  /* **R1200-1 (proving): what the night keeps beside a held ask, what it does with a held ask it has already walked tonight, and when it reads Drive.** */
+  const jan = Array.from({ length: 31 }, (_, n) => `2026-01-${String(n + 1).padStart(2, '0')}`);
+  const begin = async (chrome, at, doing, days, dataDate) => startTheNight(chrome, {
+    doing, mayAskFor: 0, at, openAt: 'https://x/', dataDate, latestDay: '2026-12-22', days, canGoBack: ['az_orders'],
+  });
+  const asked = (one) => ({ state: 'still-waiting', reportId: 'az_orders', dataDate: one.dataDate, theirId: one.dataDate, say: 'Asked.', rowsBefore: [`row before ${one.dataDate}`] });
+  const held = async (chrome, range = '') => chrome.storage.local.set({
+    [WHAT_IS_BEING_BUILT]: { 'az_orders|2026-01-30': '2026-01-30' },
+    [WHAT_THE_LIST_HELD]: { 'az_orders|2026-01-30': ['row'] },
+    ...(range ? { [WHAT_THE_RANGE_HELD]: { 'az_orders|2026-01-30': range } } : {}),
+  });
+
+  /* an ask keeps what was kept for other asks, in both places, and the night keeps its other reports on its list once each */
+  const keep = installFakeChrome();
+  await keep.chrome.storage.local.set({
+    [WHAT_THE_LIST_HELD]: { 'az_orders|2025-05-05': ['old row'] },
+    [WHAT_THE_RANGE_HELD]: { 'az_orders|2025-05-05': '2025-05-01' },
+  });
+  const keepWalk = aWalkThat();
+  await begin(keep.chrome, 1, ['az_orders', 'fk_claims'], jan, '2026-01-31');
+  await carryTheNightOn(keep.chrome, { ...keepWalk, at: 2 });
+  keepWalk.itFinished(asked(keepWalk.started[0]));
+  await carryTheNightOn(keep.chrome, { ...keepWalk, at: 3 });
+  const keptRows = (await keep.chrome.storage.local.get(WHAT_THE_LIST_HELD))[WHAT_THE_LIST_HELD];
+  const keptRanges = (await keep.chrome.storage.local.get(WHAT_THE_RANGE_HELD))[WHAT_THE_RANGE_HELD];
+  check('R1200-1: a new ask keeps the rows and the start day kept for an older one, and adds its own',
+    JSON.stringify(keptRows['az_orders|2025-05-05']) === '["old row"]' && keptRows['az_orders|2026-01-30'].length === 1
+    && keptRanges['az_orders|2025-05-05'] === '2025-05-01' && keptRanges['az_orders|2026-01-30'] === '2026-01-01');
+  const nightNow = await theNight(keep.chrome);
+  check('R1200-1: while a held ask is still to be collected tonight the report is first on the list and every report appears once',
+    nightNow.left.filter((one) => one === 'az_orders').length === 1 && nightNow.left.filter((one) => one === 'fk_claims').length === 1 && nightNow.left[0] === 'az_orders');
+  const dayOnly = installFakeChrome();
+  await dayOnly.chrome.storage.local.set({ [WHAT_THE_RANGE_HELD]: { 'az_orders|2025-05-05': '2025-05-01' } });
+  const dayOnlyWalk = aWalkThat();
+  await begin(dayOnly.chrome, 1, ['az_orders'], [], '2026-12-22');
+  await carryTheNightOn(dayOnly.chrome, { ...dayOnlyWalk, at: 2 });
+  dayOnlyWalk.itFinished(asked(dayOnlyWalk.started[0]));
+  await carryTheNightOn(dayOnly.chrome, { ...dayOnlyWalk, at: 3 });
+  const dayOnlyRanges = (await dayOnly.chrome.storage.local.get(WHAT_THE_RANGE_HELD))[WHAT_THE_RANGE_HELD];
+  check('R1200-1: a single day asked has no start day to keep, and what was kept is left as it was',
+    JSON.stringify(dayOnlyRanges) === '{"az_orders|2025-05-05":"2025-05-01"}' && (await whatRangeWasHeld(dayOnly.chrome, 'az_orders', '2026-12-22')) === '');
+
+  /* a held ask collected on a later night names its whole piece */
+  const later = installFakeChrome();
+  await held(later.chrome, '2026-01-01');
+  const laterWalk = aWalkThat();
+  await begin(later.chrome, 100, ['az_orders'], [], '2026-12-22');
+  await carryTheNightOn(later.chrome, { ...laterWalk, at: 101 });
+  check('R1200-1: a held ask collected on a later night is collected as the piece it was asked for, named as a range',
+    laterWalk.started.length === 1 && laterWalk.started[0].askedAlready === '2026-01-30' && laterWalk.started[0].fromDay === '2026-01-01' && laterWalk.started[0].namedAsARange === true);
+
+  /* a held ask already walked tonight is not walked again: the night moves on to the next report */
+  const once = installFakeChrome();
+  await held(once.chrome);
+  const onceWalk = aWalkThat();
+  await begin(once.chrome, 200, ['az_orders', 'fk_claims'], [], '2026-12-22');
+  const onceOrder = [];
+  for (let turn = 201; turn < 210; turn += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    await carryTheNightOn(once.chrome, { ...onceWalk, at: turn });
+    if (onceWalk.started.length === onceOrder.length) break;
+    const one = onceWalk.started[onceOrder.length];
+    onceOrder.push(one.reportId);
+    onceWalk.itFinished(one.reportId === 'az_orders' ? asked(one) : { state: 'landed', reportId: one.reportId, size: 10, dataDate: one.dataDate });
+  }
+  const onceNight = await theNight(once.chrome);
+  check('R1200-1: a held ask that was collected twice tonight and is not ready is left for the next sync, and the night goes on to its other report',
+    onceOrder.join() === 'az_orders,az_orders,fk_claims' && !onceNight.left.includes('az_orders') && (onceNight.daysLeft.az_orders || []).length === 0);
+
+  /* Drive is read for the one-a-night report only, and a Drive that cannot be read leaves the day owed */
+  const driveCalls = [];
+  const driveOther = installFakeChrome();
+  const driveOtherWalk = aWalkThat();
+  await begin(driveOther.chrome, 300, ['fk_claims'], [], '2026-12-22');
+  await carryTheNightOn(driveOther.chrome, { ...driveOtherWalk, at: 301, theDaysInDrive: async (what) => { driveCalls.push(what.reportId); return []; } });
+  check('R1200-1: Drive is not read for a report that may ask many days', driveOtherWalk.started.length === 1 && driveCalls.length === 0);
+  const driveOne = installFakeChrome();
+  const driveOneWalk = aWalkThat();
+  await begin(driveOne.chrome, 400, ['az_orders'], [], '2026-12-22');
+  await carryTheNightOn(driveOne.chrome, { ...driveOneWalk, at: 401, theDaysInDrive: async (what) => { driveCalls.push(what.reportId); return []; } });
+  check('R1200-1: Drive is read for the one-a-night report, by its own name', driveOneWalk.started.length === 1 && driveCalls.join() === 'az_orders');
+  const unreadable = installFakeChrome();
+  const unreadableWalk = aWalkThat();
+  await begin(unreadable.chrome, 500, ['az_orders'], [], '2026-12-22');
+  await carryTheNightOn(unreadable.chrome, { ...unreadableWalk, at: 501, theDaysInDrive: async () => { throw new Error('Drive would not answer'); } });
+  check('R1200-1: a Drive that cannot be read leaves the day owed and asked, not skipped', unreadableWalk.started.length === 1 && unreadableWalk.started[0].dataDate === '2026-12-22');
 }
 
 reachedTheEnd = true;

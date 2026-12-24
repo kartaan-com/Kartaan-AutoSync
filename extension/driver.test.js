@@ -4206,7 +4206,105 @@ for (const [start, end, from, expectedMonth] of [
   }
 }
 
-const EXPECTED = 325 + 3 + 2 + 4 + 5 + 4 + 2 + 1 + 11 + 1 + 2 + 1 + 3 + 2 + 3 + 1 + 1 + 1 + 3 + 2 + 1 + 2 + 3 + 1 + 2 + 4 + 1 + 2 + 9 + 4 + 1 + 1 + 2 + 2 + 2 + 6 + 3 + 1 + 7 + 13 + 1 + 2 + 1 + 2 + 4 + 1 + 6 + 2;
+/* --------------------------------------------- R1200-1 (proving): the finished-row reader's edges -- how far up a row is looked for, a list that shares one ancestor, the way of finding being refused, the waiting, and the plain press. */
+{
+  const wrapped = (inner, times) => { let made = inner; for (let i = 0; i < times; i += 1) { const around = thing('div', '', { box: BIG }); around.append(made); made = around; } return made; };
+  const aButton = (label, pressed, events) => {
+    const button = thing('button', label, { box: BIG });
+    button.style.cursor = 'pointer';
+    button.click = () => pressed.push(label);
+    button.dispatchEvent = (event) => { if (events) events.push(event.type); };
+    return button;
+  };
+  const rowOf = (words, levels, pressed, events, label = 'Download') => {
+    const row = thing('div', '', { box: BIG });
+    row.append(thing('span', words, { box: BIG }), wrapped(aButton(label, pressed, events), levels));
+    return row;
+  };
+
+  /* how far up the row is looked for: the row's own words may sit above the control by several levels, but only so many */
+  const near = aPage();
+  const nearDoor = doorOn();
+  near.body.append(rowOf('Last Updated Date 01/01 Ready', 4, []));
+  const nearRows = await nearDoor.rows_listed(BY_PRESSABLE_TEXT, 'Download', true, 'Last Updated Date');
+  check('a control several levels below the words of its row still reads that row', nearRows.length === 1 && nearRows[0].includes('Last Updated Date 01/01'));
+  const edge = aPage();
+  const edgeDoor = doorOn();
+  edge.body.append(rowOf('Last Updated Date 01/02 Ready', 11, []));
+  check('the row that is twelve levels up is the last one looked at, and is read', (await edgeDoor.rows_listed(BY_PRESSABLE_TEXT, 'Download', true, 'Last Updated Date')).length === 1);
+  const far = aPage();
+  const farDoor = doorOn();
+  far.body.append(rowOf('Last Updated Date 01/03 Ready', 12, []));
+  check('a row thirteen levels up is not looked at, so the control is in no finished row', (await farDoor.rows_listed(BY_PRESSABLE_TEXT, 'Download', true, 'Last Updated Date')).length === 0);
+
+  /* a list that shares one ancestor is not a row of either control, and the words are never taken from the whole list */
+  const shared = aPage();
+  const sharedDoor = doorOn();
+  const list = thing('div', '', { box: BIG });
+  list.append(thing('span', 'Last Updated Date', { box: BIG }), wrapped(aButton('Download', []), 1), wrapped(aButton('Download', []), 1));
+  shared.body.append(list);
+  check('two controls in one list whose only words sit above both are in no finished row', (await sharedDoor.rows_listed(BY_PRESSABLE_TEXT, 'Download', true, 'Last Updated Date')).length === 0);
+  const two = aPage();
+  const twoDoor = doorOn();
+  const rows = thing('div', '', { box: BIG });
+  rows.append(rowOf('Last Updated Date 01/04 Ready', 2, []), rowOf('Last Updated Date 01/05 Ready', 2, []));
+  two.body.append(rows);
+  const both = await twoDoor.rows_listed(BY_PRESSABLE_TEXT, 'Download', true, 'Last Updated Date');
+  check('two proper rows are read one each, in page order, each with only its own words',
+    both.length === 2 && both[0].includes('01/04') && !both[0].includes('01/05') && both[1].includes('01/05') && !both[1].includes('01/04'));
+
+  /* the way of finding is refused in words, never answered with nothing, and nothing is pressed */
+  const refused = aPage();
+  const refusedDoor = doorOn();
+  const refusedPresses = [];
+  refused.body.append(rowOf('Last Updated Date 01/06 Ready', 0, refusedPresses));
+  const refusedWith = async (call) => { try { await call(); return ''; } catch (wrong) { return String(wrong.message); } };
+  check('an unknown way of finding is refused by all three calls, and nothing is pressed',
+    (await refusedWith(() => refusedDoor.rows_listed('by magic', 'Download', true, 'Last Updated Date'))).includes('not a way of finding')
+    && (await refusedWith(() => refusedDoor.new_rows('by magic', 'Download', true, 0, 'Last Updated Date', []))).includes('not a way of finding')
+    && (await refusedWith(() => refusedDoor.click_the_new_row('by magic', 'Download', true, 'Last Updated Date', []))).includes('not a way of finding')
+    && refusedPresses.length === 0);
+
+  /* exact is the default: a control whose words only start with the name is not a match */
+  const exact = aPage();
+  const exactDoor = doorOn();
+  const exactPresses = [];
+  const exactEvents = [];
+  exact.body.append(rowOf('Last Updated Date 01/07 Ready', 0, exactPresses, exactEvents), rowOf('Last Updated Date 01/08 Ready', 0, exactPresses, exactEvents, 'Download all'));
+  check('with no exact given, only the control with exactly those words counts',
+    (await exactDoor.rows_listed(BY_PRESSABLE_TEXT, 'Download', undefined, 'Last Updated Date')).length === 1
+    && (await exactDoor.new_rows(BY_PRESSABLE_TEXT, 'Download', undefined, 0, 'Last Updated Date', [])) === 1);
+  exactDoor.click_the_new_row(BY_PRESSABLE_TEXT, 'Download', undefined, 'Last Updated Date', []);
+  check('and pressing it is a plain press: no mouse-down or mouse-up first, and only that one control', exactPresses.length === 1 && exactPresses[0] === 'Download' && exactEvents.length === 0);
+  let noListGiven = '';
+  try { exactDoor.click_the_new_row(BY_PRESSABLE_TEXT, 'Download', true, 'Last Updated Date'); } catch (wrong) { noListGiven = String(wrong.message); }
+  check('with no list from before given, the one row there is counts as new', noListGiven === '' && exactPresses.length === 2);
+
+  /* the waiting: a row drawn a moment later is found within the patience, a second one drawn right after it is counted too, and patience of none looks once */
+  const late = aPage();
+  const lateDoor = doorOn();
+  const table = thing('div', '', { box: BIG });
+  late.body.append(table);
+  check('with no patience and nothing new it answers none at once', (await lateDoor.new_rows(BY_PRESSABLE_TEXT, 'Download', true, 0, 'Last Updated Date', [])) === 0);
+  setTimeout(() => table.append(rowOf('Last Updated Date 01/09 Ready', 0, [])), 400);
+  check('a row drawn after 0.4 seconds is found when it may be waited for 2 seconds', (await lateDoor.new_rows(BY_PRESSABLE_TEXT, 'Download', true, 2, 'Last Updated Date', [])) === 1);
+  const settle = aPage();
+  const settleDoor = doorOn();
+  const settleTable = thing('div', '', { box: BIG });
+  settle.body.append(settleTable);
+  setTimeout(() => settleTable.append(rowOf('Last Updated Date 01/10 Ready', 0, [])), 50);
+  setTimeout(() => settleTable.append(rowOf('Last Updated Date 01/11 Ready', 0, [])), 150);
+  check('a second row drawn right after the first is counted too: the list is read again after it settles', (await settleDoor.new_rows(BY_PRESSABLE_TEXT, 'Download', true, 2, 'Last Updated Date', [])) === 2);
+  const never = aPage();
+  const neverDoor = doorOn();
+  never.body.append(thing('div', '', { box: BIG }));
+  const started = Date.now();
+  const none = await neverDoor.new_rows(BY_PRESSABLE_TEXT, 'Download', true, 1, 'Last Updated Date', []);
+  const took = Date.now() - started;
+  check('with nothing ever drawn it answers none after about the patience asked for, one second', none === 0 && took >= 900 && took < 3000);
+}
+
+const EXPECTED = 13 + 325 + 3 + 2 + 4 + 5 + 4 + 2 + 1 + 11 + 1 + 2 + 1 + 3 + 2 + 3 + 1 + 1 + 1 + 3 + 2 + 1 + 2 + 3 + 1 + 2 + 4 + 1 + 2 + 9 + 4 + 1 + 1 + 2 + 2 + 2 + 6 + 3 + 1 + 7 + 13 + 1 + 2 + 1 + 2 + 4 + 1 + 6 + 2;
 if (ran !== EXPECTED) {
   console.log(`FAIL  checks went missing -- ${ran} ran, ${EXPECTED} expected`);
   failures++;
