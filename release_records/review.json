@@ -1,7 +1,7 @@
 {
  "record": "review",
- "commit": "6f46d76",
- "commit_note_r1200_1": "Read and security-read on 489a9b1 (every program line); 8451bdb and cfd9114 add only checks files and tools/proven_survivors.json, read by Kartaan Control, so the program lines are the ones 489a9b1 holds; 6f46d76 adds the asks and working records.",
+ "commit": "bab6e33",
+ "commit_note_r1200_1": "Read and security-read on 489a9b1 (every program line); 8451bdb and cfd9114 add only checks files and tools/proven_survivors.json, read by Kartaan Control, so the program lines are the ones 489a9b1 holds; bab6e33 adds the asks and working records.",
  "fix_commit_note": "This verdict covers 6e66538 plus the staged fix (git diff --cached, 8 files: autosync/reports.py, autosync/reports_checks.py, extension/background.js, background.test.js, nightly.js, nightly.test.js, worker.js, tools/export_recipes.py). The fix is not yet a commit; the verdict holds for that staged content only, and the commit that carries it must hold exactly it.",
  "verdict": "PASS",
  "run_at": "24 Dec 2026, IST, on the Dell: read of git diff v0.1.57 HEAD and git diff --cached in D:\\Kartaan\\work\\r1200r1, every changed suite run on the staged tree, and seven fake-chrome probes of nightly.js (scratch file in the session scratchpad, outside the repo).",
