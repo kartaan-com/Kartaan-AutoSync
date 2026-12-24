@@ -13,7 +13,7 @@
  */
 
 import {
-  THE_PANEL, THE_WALK, aFreshSecret, answerAnExternalAsk, answerThePage, answerThePanel, setARunTime, setTheHour, startAWalk,
+  THE_PANEL, THE_WALK, aFreshSecret, answerAnExternalAsk, answerThePage, answerThePanel, setARunTime, setTheHour, startAWalk, theDaysInAFileName,
   setTheOwnTimes, theClock, whyAnOwnTimeIsRefused, whyThatRunTimeIsRefused, whyThatIsNotATimeOfDay, wireUp,
 } from './background.js';
 import {
@@ -213,6 +213,13 @@ const theNightsParts = {
   thePipelineVerified: async () => {
     const ask = aWayOfAsking(chrome, { fetch: (...args) => fetch(...args) });
     return thePipelineVerified(chrome, ask, { inside: await theKartaanFolderIfThere(chrome, ask, await theLayout()) });
+  },
+  /* **WHICH DAYS A ONE-A-NIGHT REPORT (Amazon orders) ALREADY HAS IN DRIVE, read from the file names there (R1200, D2052)**: looks only, never makes the folder, and a folder that is not there holds nothing. */
+  theDaysInDrive: async ({ reportId }) => {
+    const ask = aWayOfAsking(chrome, { fetch: (...args) => fetch(...args) });
+    const layout = await theLayout();
+    const inside = await theKartaanFolderIfThere(chrome, ask, layout);
+    return inside ? (await whatIsHeldFor(chrome, ask, { reportId, inside, layout })).flatMap((name) => theDaysInAFileName(name)) : [];
   },
 };
 

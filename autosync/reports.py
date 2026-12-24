@@ -93,11 +93,15 @@ class Report:
     # None means it CAN be re-fetched. A string is the reason it cannot, in words
     # a person reads -- never a bare False, which tells nobody why.
     cannot_backfill: Optional[str] = None
+    # **THE BROWSER BOX MAY ASK A PAST DAY EVEN THOUGH THE KEYS' NIGHT MAY NOT (R1200, D2050).** True only for a report whose browser walk types exact dates:
+    # the extension's recipe then carries no refusal, while `cannot_backfill` stays what the nightly run (schedule.py) reads.
+    the_box_can_ask_past_days: bool = False
     # Reports this one cannot run without. Rule 10.
     depends_on: Tuple[str, ...] = field(default_factory=tuple)
     # It needs somebody sitting there. Almost nothing should be this.
     needs_a_person: bool = False
-    # **A PICTURE OF NOW, ASKED OF THE API (AS7b).** Told apart from `cannot_backfill`: the runner's snapshot handling (an ask kept for days, a fresh ask after a
+    # **A PICTURE OF NOW, ASKED OF THE API (AS7b).** Told apart from `cannot_backfill`, which is true of Amazon orders too (the browser page
+    # takes the last day only) though the API takes an exact day: the runner's snapshot handling (an ask kept for days, a fresh ask after a
     # landing) is for pictures of now and must not reach a day-keyed report.
     snapshot: bool = False
 
@@ -309,9 +313,11 @@ REPORTS: Tuple[Report, ...] = (
     # ---- browser anywhere near it.** This is the report the whole spine gets
     # ---- proven on, precisely because nothing is built there yet and so nothing
     # ---- can break by being touched.
-    # **BY THE BROWSER SINCE N018 (his ruling D726).** Orders > Order reports > All Orders, by Last Updated date, by exact dates (R1200, D2050: at most 30 days a request); the same tab-separated order file the reader already reads.
+    # **BY THE BROWSER SINCE N018 (his ruling D726).** Orders > Order reports > All Orders, by Last Updated date, last day; the same tab-separated order file the reader already reads. A rolling day from the
+    # request, so a past day cannot be asked for again by the run.
     # **AS7b (D947/D949): THE NIGHTLY RUN ASKS FOR IT BY THE API WHERE THE SELLER'S KEYS ALLOW THIS REPORT; a day the API did not bring has no verified line, so the extension's browser walk takes it.** Same file name either way. The newest day only, as the browser walk.
-    Report("az_orders", "amazon", "Amazon orders", API, DAILY, "csv"),
+    Report("az_orders", "amazon", "Amazon orders", API, DAILY, "csv", the_box_can_ask_past_days=True,
+           cannot_backfill="Amazon's All Orders page is asked for the last day only, so a day already gone cannot be fetched again by the run (the page itself offers exact dates, which the walk does not use yet)."),
     # **AMAZON MAKES THIS ONE ITSELF AND THERE IS NO WAY TO ASK FOR IT.** Its own
     # documentation: settlement reports cannot be requested. So a day it did not
     # publish one is not a day anybody is owed anything.

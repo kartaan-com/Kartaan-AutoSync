@@ -2797,14 +2797,45 @@ if (ran !== EXPECTED) {
   const serialWalk = aWalkThat();
   await begin(serial.chrome);
   const order = await walkTheNight(serial.chrome, serialWalk, 2, (one) => (one.askedAlready ? landed(one) : asked(one)));
-  check('R1200-1: two orders pieces due in one night: only the first is asked and collected, and it says the other day waits for the next nights',
-    order.join() === 'ask 2026-01-30<2026-01-01,collect 2026-01-30<2026-01-01'
-    && (await theNight(serial.chrome)).done.some((one) => /One az_orders request is made a night, so the other 1 day waits/.test(one.say)));
+  check('R1200-1: 1-31 Jan in one night: the 1-30 piece and then the 31st are each asked and collected, one at a time, so no day of the press is left out',
+    order.join() === 'ask 2026-01-30<2026-01-01,collect 2026-01-30<2026-01-01,ask 2026-01-31,collect 2026-01-31');
   for (const one of jan.slice(0, 30)) await rememberLastLanded(serial.chrome, 'az_orders', one);
   const nextNight = aWalkThat();
   await begin(serial.chrome, 100);
   const nextOrder = await walkTheNight(serial.chrome, nextNight, 101, (one) => (one.askedAlready ? landed(one) : asked(one)));
-  check('R1200-1: and the next night asks the day that waited, and collects it', nextOrder.join() === 'ask 2026-01-31,collect 2026-01-31');
+  check('R1200-1: and the next night, with 1-30 recorded, asks the 31st again and collects it', nextOrder.join() === 'ask 2026-01-31,collect 2026-01-31');
+
+  /* **A MISSED DAY NEVER STARVES YESTERDAY, AND AT MOST TWO REQUESTS A NIGHT**: the timed sync asks yesterday first, then the oldest owed day. */
+  const timed = installFakeChrome();
+  const timedWalk = aWalkThat();
+  await rememberLastLanded(timed.chrome, 'az_orders', '2026-12-15');
+  await startTheNight(timed.chrome, { doing: ['az_orders'], mayAskFor: 0, at: 1, openAt: 'https://x/', dataDate: '2026-12-22', latestDay: '2026-12-22', canGoBack: ['az_orders'] });
+  const timedOrder = await walkTheNight(timed.chrome, timedWalk, 2, (one) => (one.askedAlready ? landed(one) : asked(one)));
+  check('R1200-1: with days missed, the timed night asks yesterday first, then the oldest owed day, and no third request',
+    timedOrder.join() === 'ask 2026-12-22,collect 2026-12-22,ask 2026-12-16,collect 2026-12-16');
+
+  /* **A PIECE LANDED BY HAND IS KNOWN FROM THE FILE NAMES IN DRIVE**, whatever the record of landed days holds. */
+  const inDrive = installFakeChrome();
+  const driveWalk = aWalkThat();
+  await begin(inDrive.chrome);
+  const driveOrder = [];
+  for (let turn = 2; turn < 16; turn += 1) {
+    await carryTheNightOn(inDrive.chrome, { ...driveWalk, at: turn, theDaysInDrive: async () => jan.slice(0, 30) });
+    if (driveWalk.started.length === driveOrder.length) break;
+    const one = driveWalk.started[driveOrder.length];
+    driveOrder.push(`${one.askedAlready ? 'collect' : 'ask'} ${one.dataDate}`);
+    driveWalk.itFinished(one.askedAlready ? landed(one) : asked(one));
+  }
+  check('R1200-1: with 1-30 Jan named in Drive only the 31st is asked, though the record of landed days holds none of them', driveOrder.join() === 'ask 2026-01-31,collect 2026-01-31');
+  check('R1200-1: a January piece in the landed record does not turn every later day into "needs you"',
+    await (async () => {
+      const flood = installFakeChrome();
+      const floodWalk = aWalkThat();
+      for (const one of jan) await rememberLastLanded(flood.chrome, 'az_orders', one);
+      await startTheNight(flood.chrome, { doing: ['az_orders'], mayAskFor: 0, at: 1, openAt: 'https://x/', dataDate: '2026-12-22', latestDay: '2026-12-22', canGoBack: ['az_orders'] });
+      await carryTheNightOn(flood.chrome, { ...floodWalk, at: 2 });
+      return (await whatNeedsYou(flood.chrome)).length === 0;
+    })());
 
   const held = installFakeChrome();
   const heldWalk = aWalkThat();

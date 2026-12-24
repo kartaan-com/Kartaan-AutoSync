@@ -1074,11 +1074,9 @@ export async function thatOneIsDone(chrome, {
   if (toCollect) {
     collectLater[counted] = true;
     if (oneAtATime) {
-      /* **ONE REQUEST A NIGHT: the days still to ask wait for a later night** (they were never fetched, so a later night asks them), and the report says so. */
-      if ((daysLeft[reportId] || []).length) {
-        written = { ...written, say: `${written.say} One ${reportId} request is made a night, so the other ${daysLeft[reportId].length} day${daysLeft[reportId].length === 1 ? '' : 's'} wait${daysLeft[reportId].length === 1 ? 's' : ''} for the next nights.`.trim() };
-      }
-      daysLeft[reportId] = [day];
+      /* **AT MOST TWO REQUESTS A NIGHT, ONE AT A TIME: the night's own day, then one older day or piece, each collected before the next is asked.** The days after that were never fetched, so a later night asks them. */
+      const askedTonight = Object.keys(collectLater).filter((one) => one.startsWith(`${reportId}|`)).length;
+      daysLeft[reportId] = askedTonight < 2 ? [day, ...(daysLeft[reportId] || [])] : [day];
     } else {
       daysLeft[reportId] = [...(daysLeft[reportId] || []), day];
     }
@@ -1498,7 +1496,7 @@ export function inTheNightsOwnLine(job) {
 }
 
 async function carryItOn(chrome, {
-  theWalkNow, startAWalk, endTheWalkNow, tellKartaan = null, at = Date.now(), thePipelineVerified = null,
+  theWalkNow, startAWalk, endTheWalkNow, tellKartaan = null, at = Date.now(), thePipelineVerified = null, theDaysInDrive = null,
 }) {
   const night = await theNight(chrome);
   if (!night || night.finishedAt) return null;
@@ -1510,7 +1508,7 @@ async function carryItOn(chrome, {
    * without walking anything. Cleared, not booked. */
   if (walk && walk.answer && Number(walk.startedAt) < Number(night.startedAt)) {
     await endTheWalkNow();
-    return startTheNextOne(chrome, { startAWalk, at, tellKartaan, thePipelineVerified });
+    return startTheNextOne(chrome, { startAWalk, at, tellKartaan, thePipelineVerified, theDaysInDrive });
   }
   /* **A WALK STILL GOING IS LEFT ALONE.** One at a time: two walks share one tab
    * and one armed download-cancel, and the file that came down could belong to
@@ -1574,7 +1572,7 @@ async function carryItOn(chrome, {
     }
   }
 
-  return startTheNextOne(chrome, { startAWalk, at, tellKartaan, thePipelineVerified });
+  return startTheNextOne(chrome, { startAWalk, at, tellKartaan, thePipelineVerified, theDaysInDrive });
 }
 
 /** The platforms still queued for the scheduled sync (also exported by screen.js as THE_QUEUE). */
@@ -1690,7 +1688,7 @@ async function theRangeForThisWalk(chrome, night, reportId, day, collecting = fa
 }
 
 /** Start the next report the night owes, skipping any it may not ask for. */
-async function startTheNextOne(chrome, { startAWalk, at, tellKartaan = null, thePipelineVerified = null }) {
+async function startTheNextOne(chrome, { startAWalk, at, tellKartaan = null, thePipelineVerified = null, theDaysInDrive = null }) {
   for (;;) {
     // eslint-disable-next-line no-await-in-loop
     const night = await theNight(chrome);
@@ -1748,7 +1746,8 @@ async function startTheNextOne(chrome, { startAWalk, at, tellKartaan = null, the
         // eslint-disable-next-line no-await-in-loop
         owed.push(...await daysNobodyTried(chrome, next, night.dataDate));
         // eslint-disable-next-line no-await-in-loop
-        await handBeyondReachDaysToHim(chrome, next, night.dataDate, night.startedAt);
+        /* **NOT FOR A ONE-A-NIGHT REPORT**: a past piece asked by hand (January) is its first landed day, and the days after it are not days AutoSync owes him. */
+        if (!ONE_AT_A_TIME.includes(next)) await handBeyondReachDaysToHim(chrome, next, night.dataDate, night.startedAt);
       }
       /* **A57, JOB 2: AND EVERY DAY A REPORT READING ITS LIST STILL OWES**, or the
        * list is never fetched for those days and they wait for ever. */
@@ -1772,9 +1771,14 @@ async function startTheNextOne(chrome, { startAWalk, at, tellKartaan = null, the
       /* **A REPORT THAT SPENDS THE FLIPKART ALLOWANCE ASKS FOR ITS OWN DAYS FIRST, THEN THE GAPS (review
        * finding, 2026-10-05).** Oldest first meant the gap days used the request cap and yesterday -- the day
        * the sync is for -- was refused first, so with a backlog it was never fetched until the gap was gone. */
+      /* **A ONE-A-NIGHT REPORT ASKS THE NIGHT'S OWN DAYS FIRST (yesterday, or the days he typed), THEN THE OLDEST OWED DAY**, so a missed day never starves yesterday: the night asks at most two requests (see `thatOneIsDone`). */
+      const outsideThePieces = (list) => [...new Set(list)].filter((one) => !inAPiece(one)).sort();
+      const theNightsOwnFirst = [...pieces.map((piece) => piece.to), ...outsideThePieces(asked), ...outsideThePieces(owed.filter((one) => !asked.includes(one)))];
       daysLeft = {
         ...daysLeft,
-        [next]: pieces.length
+        [next]: ONE_AT_A_TIME.includes(next)
+          ? [...new Set(theNightsOwnFirst)]
+          : pieces.length
           ? [...pieces.map((piece) => piece.to), ...[...new Set([...owed, ...asked])].filter((one) => !inAPiece(one)).sort()]
           : spendsTheAllowance(next)
             ? [...new Set([...[...asked].sort(), ...[...owed].sort()])]
@@ -1821,7 +1825,12 @@ async function startTheNextOne(chrome, { startAWalk, at, tellKartaan = null, the
     // eslint-disable-next-line no-await-in-loop
     const pipelineDays = await theDaysThePipelineVerified(chrome, night, thePipelineVerified);
     // eslint-disable-next-line no-await-in-loop
-    const ownDays = ((await chrome.storage.local.get(LAST_LANDED))[LAST_LANDED] || {})[next] || [];
+    /* **FOR A ONE-A-NIGHT REPORT THE DAYS ALREADY LANDED ARE READ FROM THE FILE NAMES IN DRIVE** (a piece asked by hand for January is not in the record of the newest 60 days); a Drive that cannot be read counts as no days, so the report is asked as usual. */
+    let driveDays = [];
+    if (theDaysInDrive && ONE_AT_A_TIME.includes(next)) {
+      try { driveDays = (await theDaysInDrive({ reportId: next })) || []; } catch (unreadable) { driveDays = []; /* said by asking again: a Drive that cannot be read leaves the day owed, not skipped */ }
+    }
+    const ownDays = [...(((await chrome.storage.local.get(LAST_LANDED))[LAST_LANDED] || {})[next] || []), ...driveDays];
     const alreadyThere = whyAlreadyLanded(
       night, next, day, ownDays, Boolean(askedAlready),
       typedPiece ? theDaysOfAPiece(typedPiece) : [day], pipelineDays[next] || [],
