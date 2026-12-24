@@ -75,7 +75,7 @@
  * marked close button before a page's first step, the reference's own
  * `dismissFkPopups`. The Python door asks neither. */
 export const ASKED_ONLY_BY_THE_WALK = Object.freeze(['where_they_sit', 'banners_seen', 'close_pop_ups', 'row_texts',
-  'try_signing_in',
+  'rows_listed', 'new_rows', 'click_the_new_row', 'try_signing_in',
   /* **AND TYPING (2026-09-15)** -- a campaign id into Flipkart's campaign search box.
    * The Python door refuses a report done once per campaign, so it asks none. */
   'type_in']);
@@ -2189,6 +2189,69 @@ export function pageDoor({ go, takeFile, signedOutSigns } = {}) {
     });
   }
 
+  /** **THE FINISHED ROWS OF A LIST, EACH WITH ITS OWN WORDS (R1200).** The row of a control is the nearest ancestor that says `alsoSaying` and has not taken in another matching control; a control in no such row is not a finished row of this list and is left out. Unlike `rowTexts`, which climbs while no other match is held and so
+   *  reads a whole page when only one control matches, this stops at the row that names itself, so the same row reads the same before and after another one is added. */
+  function theFinishedRows(how, what, exact, alsoSaying) {
+    const found = whatMatches(how, what, exact, [], alsoSaying);
+    const wanted = words(String(alsoSaying || '')).toLowerCase();
+    return found.map((node) => {
+      let up = theParentOf(node);
+      for (let howFar = 0; howFar < AS_FAR_UP_AS_A_STATEMENT && up; howFar += 1) {
+        if (found.some((other) => other !== node && holds(up, other))) return null;
+        /* **A GRID ROW IS WHERE THE CLIMB ENDS, AND ITS OTHER HALF IS READ WITH IT** (as the climb in `whatMatches` does): past an element naming its own `aria-rowindex` is the grid, which holds the page's own "Last Updated Date" choice too. */
+        const indexed = typeof up.getAttribute === 'function' && Boolean(up.getAttribute('aria-rowindex'));
+        const said = words(indexed ? theWordsOfTheRow(up) : whatAPersonReads(up));
+        if (said.toLowerCase().includes(wanted)) return { node, row: said };
+        if (indexed) return null;
+        up = theParentOf(up);
+      }
+      return null;
+    }).filter(Boolean);
+  }
+
+  /** The words of every finished row on the list now, in page order (R1200). */
+  function rowsListed(how, what, exact = true, alsoSaying = '') {
+    refuseAnUnknownWay(how);
+    return theFinishedRows(how, what, exact, alsoSaying).map((one) => one.row);
+  }
+
+  /** The finished rows that were NOT among the rows read earlier. Each earlier row cancels out one equal row now, so two identical rows are told apart by count. */
+  function onlyTheNewRows(how, what, exact, alsoSaying, before) {
+    const unused = [...before];
+    return theFinishedRows(how, what, exact, alsoSaying).filter((one) => {
+      const at = unused.indexOf(one.row);
+      if (at === -1) return true;
+      unused.splice(at, 1);
+      return false;
+    });
+  }
+
+  /** How many finished rows are new, waited for like `find` (R1200). */
+  async function newRows(how, what, exact = true, patienceSeconds = 0, alsoSaying = '', before = []) {
+    refuseAnUnknownWay(how);
+    const giveUpAt = Date.now() + Math.max(0, Number(patienceSeconds) || 0) * 1000;
+    for (;;) {
+      let many = onlyTheNewRows(how, what, exact, alsoSaying, before).length;
+      if (many > 0) {
+        await rest(SETTLE_MS);
+        many = onlyTheNewRows(how, what, exact, alsoSaying, before).length;
+        if (many > 0) return many;
+      }
+      if (Date.now() >= giveUpAt) return 0;
+      await rest(LOOK_AGAIN_MS);
+    }
+  }
+
+  /** Presses the control of the one new row, counted again first: not exactly one now is a refusal and nothing is pressed (R1200). */
+  function clickTheNewRow(how, what, exact = true, alsoSaying = '', before = []) {
+    refuseAnUnknownWay(how);
+    const fresh = onlyTheNewRows(how, what, exact, alsoSaying, before);
+    if (fresh.length !== 1) {
+      throw new Error(`${fresh.length} new rows match "${what}", so which one was meant cannot be known. Nothing was clicked.`);
+    }
+    pressIt(fresh[0].node, what, false);
+  }
+
   /* **THE WATCH STARTS WITH THE DOOR, WHICH IS AS SOON AS THE PAGE HALF LOADS.**
    * Every change the page makes is looked at as it happens, so a banner drawn
    * and removed within a second is still kept. A browser with nothing to watch
@@ -2307,6 +2370,9 @@ export function pageDoor({ go, takeFile, signedOutSigns } = {}) {
     find,
     where_they_sit: whereTheySit,
     row_texts: rowTexts,
+    rows_listed: rowsListed,
+    new_rows: newRows,
+    click_the_new_row: clickTheNewRow,
     banners_seen: () => bannersHere.seen(),
     close_pop_ups: closePopUps,
     try_signing_in: trySigningIn,

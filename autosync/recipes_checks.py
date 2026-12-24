@@ -103,7 +103,7 @@ for report_id in tool.every_recipe():
     ENDS_WITH = {"me_views": pages.ADD_TO_THE_LIST, "me_ads": pages.SWEEP_THE_ADS,
                  "fk_keywords": pages.READ_THE_KEYWORDS, "me_product_performance": pages.READ_THE_TABLE,
                  "me_pricing": pages.READ_THE_TABLE, "fk_quality_insights": pages.READ_THE_TABLE, "az_settlements": pages.TAKE_EVERY_NEW, "me_quality": pages.READ_THE_TABLE,
-                 "az_health": pages.ADD_TO_THE_LIST}
+                 "az_health": pages.ADD_TO_THE_LIST, "az_orders": pages.TAKE_THE_NEW_ROW}
     check(f"and {report_id} ends by putting the day away",
           answered(lambda: one.to_take[-1].do
                    == ENDS_WITH.get(report_id, pages.TAKE_FILE)))
@@ -240,7 +240,7 @@ SHAPES = {
     # **AMAZON SAFE-T CLAIMS (N018):** open the SAFE-T report page, wait for the report-type choice, choose SAFE-T Claims, choose the dates, press Generate Report; later open it again, wait for today's row's Download, take it.
     "az_claims": ((pages.GO, pages.WAIT_FOR, pages.CLICK, pages.CLICK, pages.CLICK, pages.CLICK, pages.CLICK), (pages.GO, pages.WAIT_FOR, pages.TAKE_FILE)),
     # **AMAZON ORDERS (N018):** open All Orders, wait for the Last Updated Date choice, choose it, press Request; later take today's row's Download. **AMAZON SETTLEMENTS (N018)** are one-phase: open All Statements, wait for the table, take the statement that ended on the day.
-    "az_orders": ((pages.GO, pages.WAIT_FOR, pages.CLICK, pages.CLICK), (pages.GO, pages.WAIT_FOR, pages.TAKE_FILE)),
+    "az_orders": ((pages.GO, pages.WAIT_FOR, pages.CLICK, pages.PICK_RANGE, pages.NOTE_THE_ROWS, pages.CLICK), (pages.GO, pages.TAKE_THE_NEW_ROW)),
     "az_settlements": ((), (pages.GO, pages.WAIT_FOR, pages.TAKE_EVERY_NEW)),
     # **AMAZON ACCOUNT HEALTH (N018):** open the dashboard, wait for the rating, read the rating and four rates, write the day as its own one-row file.
     "az_health": ((), (pages.GO, pages.WAIT_FOR, pages.READ_NUMBER, pages.READ_NUMBER, pages.READ_NUMBER, pages.READ_NUMBER, pages.READ_NUMBER, pages.READ_NUMBER, pages.READ_NUMBER, pages.READ_NUMBER, pages.READ_NUMBER, pages.READ_NUMBER, pages.ADD_TO_THE_LIST)),
@@ -812,22 +812,24 @@ check("az_claims is not asked a second time in a day: the Generate Report press 
 AZO = answered(lambda: tool.RECIPES["az_orders"])
 AZO_ASK = AZO.to_ask if AZO else ()
 AZO_TAKE = AZO.to_take if AZO else ()
-check("az_orders is a two-phase walk: four steps to ask, three to take",
-      AZO is not None and AZO.two_phase and len(AZO_ASK) == 4 and len(AZO_TAKE) == 3)
+check("az_orders is a two-phase walk: six steps to ask, two to take",
+      AZO is not None and AZO.two_phase and len(AZO_ASK) == 6 and len(AZO_TAKE) == 2)
 check("az_orders opens the All Orders report page for both phases, the address carrying nothing of the seller's own",
       bool(AZO_ASK) and bool(AZO_TAKE) and AZO_ASK[0].do == pages.GO and AZO_TAKE[0].do == pages.GO
       and AZO_ASK[0].address == AZO_TAKE[0].address == "https://sellercentral.amazon.in/order-reports-and-feeds/reports/allOrders")
-check("az_orders asks for the report by LAST UPDATED date (the way the order reader keys it), the page's own default range, and presses the one real Request button last",
-      len(AZO_ASK) == 4 and [s.do for s in AZO_ASK[1:]] == [pages.WAIT_FOR, pages.CLICK, pages.CLICK]
+check("az_orders asks for the report by LAST UPDATED date (the way the order reader keys it), types the exact days, reads the finished rows already listed, and presses the one real Request button last",
+      len(AZO_ASK) == 6 and [s.do for s in AZO_ASK[1:]] == [pages.WAIT_FOR, pages.CLICK, pages.PICK_RANGE, pages.NOTE_THE_ROWS, pages.CLICK]
       and AZO_ASK[2].find.what == "Last Updated Date" and AZO_ASK[1].find == AZO_ASK[2].find
-      and AZO_ASK[3].find.how == pages.BY_PRESSABLE_TEXT and AZO_ASK[3].find.what == "Request")
+      and AZO_ASK[3].choose_first == "Exact dates"
+      and AZO_ASK[5].find.how == pages.BY_PRESSABLE_TEXT and AZO_ASK[5].find.what == "Request")
 # **"REQUEST REPORT" IS THE SECTION HEADING (a collapse toggle), THE BUTTON READS EXACTLY "REQUEST" (his screenshot and console, 27 Oct 2026):** pressing the heading logged "Asked for it" and made no row.
 check("az_orders never presses the Request Report heading: its button is looked for by the exact words Request",
-      len(AZO_ASK) == 4 and AZO_ASK[3].find.what == "Request" and "Request Report" not in AZO_ASK[3].find.called)
-check("az_orders takes only the Download of the Last Updated Date row requested on the run's own day, written Amazon's day-first way, so an old row is never taken for today's",
-      len(AZO_TAKE) == 3 and AZO_TAKE[2].do == pages.TAKE_FILE and AZO_TAKE[1].find == AZO_TAKE[2].find
-      and AZO_TAKE[2].find.what == "Download" and AZO_TAKE[2].find.near == "{day_in_words}" and AZO_TAKE[2].find.also_saying == "Last Updated Date"
-      and AZO_TAKE[2].find.day_in_words_is == "amazon" and AZO_TAKE[2].find.day_in_words_of == pages.THE_DAY_IT_WAS_MADE)
+      len(AZO_ASK) == 6 and AZO_ASK[5].find.what == "Request" and "Request Report" not in AZO_ASK[5].find.called)
+# **R1200, Control's answer of 23 Dec 2026: NEVER A ROW PICKED BY ITS DAY ALONE** (last night's file shows the same days). The rows already listed are read just before the press; the collect takes only a finished row that was not among them.
+check("az_orders reads the finished rows just before the press and takes only the finished row that was not among them, never one named by its day",
+      len(AZO_TAKE) == 2 and AZO_TAKE[1].do == pages.TAKE_THE_NEW_ROW and AZO_TAKE[1].find.what == "Download"
+      and AZO_TAKE[1].find.near == "" and AZO_TAKE[1].find.day_in_words_is == "" and AZO_TAKE[1].find.also_saying == "Last Updated Date"
+      and AZO_ASK[4].find.what == "Download" and AZO_ASK[4].find.also_saying == "Last Updated Date" and AZO_ASK[4].find.near == "")
 # **AMAZON SETTLEMENTS THROUGH THE BROWSER (N018, 26 Oct 2026; Control's ruling of the same day):** Finance > Manage payments > All Statements (`/payments/past-settlements`): one row per WEEKLY statement, `13/10/2026 – 20/10/2026`,
 # each closed one with a `Download Flat File V2` button. Nothing is asked for. **EVERY CLOSED STATEMENT THE LIST SHOWS THAT THE SELLER'S DRIVE DOES NOT ALREADY HOLD IS TAKEN (not just the newest, not named by a day)**, each filed under the day it ENDED, so a missed
 # run or a late-closed week is picked up next time; when none is new there is nothing to fetch. **NOT YET RUN LIVE.**
@@ -1205,9 +1207,9 @@ def names_a_row_in_words():
 # **SEVEN SINCE 2026-09-11: `fk_listings` joined them.** Its Downloads History
 # holds four `Listing` rows from four different days, so the word alone finds
 # four and refuses -- the row has to be named by the day the file was MADE.
-check("exactly the fourteen reports that name a row by the day in words do so (Amazon's listings and fee reports joined, lane 1 job 8; returns, N018)",
+check("exactly the thirteen reports that name a row by the day in words do so (Amazon's listings and fee reports joined, lane 1 job 8; returns, N018; az_orders no longer does, R1200)",
       answered(lambda: sorted(set(names_a_row_in_words()))
-               == ["az_ads", "az_claims", "az_fee_preview", "az_listings", "az_orders", "az_returns", "fk_listings", "fk_orders", "fk_payments", "fk_returns", "fk_views",
+               == ["az_ads", "az_claims", "az_fee_preview", "az_listings", "az_returns", "fk_listings", "fk_orders", "fk_payments", "fk_returns", "fk_views",
                    "me_claims", "me_returns", "me_views"]))
 # **AND THE SIXTH NAMES NO ROW AT ALL -- IT NAMES A CARD.** On his dashboard the
 # words `Orders` match twice, the sidebar item and the card, and the card carries

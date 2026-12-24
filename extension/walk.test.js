@@ -841,6 +841,27 @@ function aPortal(how = {}) {
       it.whatHappened.push('read the rows');
       return how.rows || [];
     },
+    /* **THE NEW-ROW QUESTIONS (R1200).** `how.rowsNow` is what the list shows when the collect looks; a row is new when it is not cancelled out by an equal row in `before`. */
+    async rows_listed() {
+      it.whatHappened.push('read the rows');
+      return how.rows || [];
+    },
+    async new_rows(what1, what2, exact, patience, alsoSaying, before) {
+      it.whatHappened.push('looked for new rows');
+      const unused = [...before];
+      it.newRows = (how.rowsNow || how.rows || []).filter((row) => {
+        const at = unused.indexOf(row);
+        if (at === -1) return true;
+        unused.splice(at, 1);
+        return false;
+      });
+      return it.newRows.length;
+    },
+    async click_the_new_row(what1, what2, exact, alsoSaying, before) {
+      it.whatHappened.push('pressed the new row');
+      it.pressedNewRow = (it.pressedNewRow || 0) + 1;
+      it.clicked.push('the new row');
+    },
     async where_they_sit() {
       return how.whereTheySit || [];
     },
@@ -1245,6 +1266,61 @@ check('asked to step back by nothing at all, it answers the day itself',
     got.state === LANDED && portal.numbersRead.length === 2 && portal.numbersRead[0].reads === '' && portal.numbersRead[1].reads === 'percent');
   check('and both figures reach the day\'s row under the names the recipe gives them',
     portal.rowsAdded.length === 1 && portal.rowsAdded[0].header === 'Date,Account Health Rating,Late Dispatch Rate' && portal.rowsAdded[0].row.endsWith(',187,1.4'));
+}
+
+/* --------------------------- R1200: ONLY A ROW THAT APPEARED AFTER THE REQUEST (Control's answer of 23 Dec 2026)
+ * **A ROW IS NEVER PICKED BY ITS DAY ALONE, because last night's file shows the same days.** The rows already listed are read just before the press and handed back with the asking answer; the collect takes only a finished row
+ * that was not among them, and two new rows at once is a stop that says so. */
+{
+  const ORDERS = {
+    recipes: {
+      me_orders: {
+        readyInMinutes: 2,
+        toAsk: [
+          step({ do: 'go', address: 'https://supplier.example.invalid/panel/{panel}/orders', why: 'opening the orders page' }),
+          step({ do: 'note-the-rows', find: find('Download', { alsoSaying: 'Last Updated Date' }), patience: 10, why: 'reading the rows already listed' }),
+          step({ do: 'click', find: find('Request'), why: 'asking for the orders' }),
+        ],
+        toTake: [
+          step({ do: 'go', address: 'https://supplier.example.invalid/panel/{panel}/orders', why: 'coming back to the orders' }),
+          step({ do: 'take-the-new-row', find: find('Download', { alsoSaying: 'Last Updated Date' }), patience: 30, why: 'taking the row that appeared after asking' }),
+        ],
+      },
+    },
+    whatItMeans: BOOK.whatItMeans,
+    daysInWords: BOOK.daysInWords,
+    fileNames: BOOK.fileNames,
+  };
+  const LAST_NIGHT = 'Last Updated Date 01/01/2026 - 01/30/2026 Ready Download';
+  const THIS_RUN = 'Last Updated Date 01/01/2026 - 01/30/2026 Ready Download (made now)';
+  const asked = aPortal({ rows: [LAST_NIGHT] });
+  const gotAsk = await aWalk(asked, ORDERS)('me_orders', DAY);
+  check('the asking turn reads the finished rows before pressing Request and hands them back with the answer',
+    gotAsk.state === 'still-waiting' && JSON.stringify(gotAsk.rowsBefore) === JSON.stringify([LAST_NIGHT])
+    && asked.whatHappened.indexOf('read the rows') !== -1 && asked.clicked.includes('Request')
+    && asked.whatHappened.indexOf('read the rows') < asked.whatHappened.indexOf('clicked Request'));
+  const old = aPortal({ rows: [LAST_NIGHT], rowsNow: [LAST_NIGHT], patience: 1 });
+  const gotOld = await aWalk(old, ORDERS)('me_orders', DAY, { askedAlready: DAY, rowsBefore: [LAST_NIGHT] });
+  check("LAST NIGHT'S FILE ALREADY ON THE LIST PICKS NOTHING: no new row means nothing is pressed and no file is taken",
+    gotOld.state === FAILED && old.pressedNewRow === undefined && old.tookFile === 0);
+  const fresh = aPortal({ rows: [LAST_NIGHT], rowsNow: [LAST_NIGHT, THIS_RUN] });
+  const gotFresh = await aWalk(fresh, ORDERS)('me_orders', DAY, { askedAlready: DAY, rowsBefore: [LAST_NIGHT] });
+  check('ONE NEW ROW: only it is pressed, and its file is taken',
+    gotFresh.state === LANDED && fresh.pressedNewRow === 1 && fresh.tookFile === 1 && fresh.putAway.length === 1);
+  const twins = aPortal({ rowsNow: [LAST_NIGHT, LAST_NIGHT] });
+  const gotTwins = await aWalk(twins, ORDERS)('me_orders', DAY, { askedAlready: DAY, rowsBefore: [LAST_NIGHT] });
+  check('a row equal to one that was already listed counts once: the second equal row is the new one',
+    gotTwins.state === LANDED && twins.pressedNewRow === 1);
+  const two = aPortal({ rowsNow: [LAST_NIGHT, THIS_RUN, `${THIS_RUN} 2`] });
+  const gotTwo = await aWalk(two, ORDERS)('me_orders', DAY, { askedAlready: DAY, rowsBefore: [LAST_NIGHT] });
+  check('TWO NEW ROWS AT ONCE: it stops, says so, and presses and takes nothing',
+    gotTwo.state === FAILED && gotTwo.listStop === true && gotTwo.say.includes('2 new rows') && two.pressedNewRow === undefined && two.tookFile === 0);
+  const noList = aPortal({ rowsNow: [LAST_NIGHT, THIS_RUN] });
+  const gotNoList = await aWalk(noList, ORDERS)('me_orders', DAY, { askedAlready: DAY });
+  check('with no list kept from before the request it refuses, because any row could be last night\'s file',
+    gotNoList.state === FAILED && gotNoList.listStop === true && gotNoList.say.includes('not held') && noList.pressedNewRow === undefined && noList.tookFile === 0);
+  check('a step that notes or takes the new row has to say what to look for',
+    ['note-the-rows', 'take-the-new-row'].every((kind) => String(whyStepIsRefused(step({ do: kind }))).includes('has to say what to look for')));
 }
 
 /* --------------------------- N018: EVERY CLOSED STATEMENT THE DRIVE DOES NOT ALREADY HOLD (Control's ruling of 26 Oct 2026)
@@ -3365,7 +3441,7 @@ check(`nothing above ended by throwing rather than by answering -- ${THREW}`, TH
   check('a press narrowed to a row that sees several is still refused', narrowedClick.state === FAILED);
 }
 
-const EXPECTED = 351 + 31 + 9 + 3 + 1 + 1 + 3 + 8 + 2 + 4 + 2 + 2 + 1 + 14 + 1 + 1 + 1 + 2 + 4 + 3 + 1 + 2 + 2 + 1 + 1 + 2 + 2 + 2;
+const EXPECTED = 351 + 31 + 9 + 3 + 1 + 1 + 3 + 8 + 2 + 4 + 2 + 2 + 1 + 14 + 1 + 1 + 1 + 2 + 4 + 3 + 1 + 2 + 2 + 1 + 1 + 2 + 2 + 2 + 7;
 if (ran !== EXPECTED) {
   console.log(`FAIL  checks went missing -- ${ran} ran, ${EXPECTED} expected`);
   failures++;

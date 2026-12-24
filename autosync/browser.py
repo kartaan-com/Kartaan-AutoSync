@@ -331,8 +331,11 @@ TYPE_IN = "type-in"                # words into the one box that matches
 READ_THE_KEYWORDS = "read-the-keywords"  # every listing's top search keywords, off the page
 READ_THE_TABLE = "read-the-table"  # one named table off the page, every page of it, made into one file (job 15 walkers)
 TAKE_EVERY_NEW = "take-every-new"  # every closed statement the list shows that the Drive does not already hold, one file each (N018, Amazon settlements)
+NOTE_THE_ROWS = "note-the-rows"    # read the finished rows the list shows now and keep them, just before a request is pressed (R1200, Amazon orders)
+TAKE_THE_NEW_ROW = "take-the-new-row"  # the one finished row that was NOT on the list when the request was pressed (R1200, Amazon orders)
 STEP_KINDS = (GO, CLICK, WAIT_FOR, PICK_RANGE, TAKE_FILE, WAIT,
-              READ_NUMBER, ADD_TO_THE_LIST, SWEEP_THE_ADS, TYPE_IN, READ_THE_KEYWORDS, READ_THE_TABLE, TAKE_EVERY_NEW)
+              READ_NUMBER, ADD_TO_THE_LIST, SWEEP_THE_ADS, TYPE_IN, READ_THE_KEYWORDS, READ_THE_TABLE, TAKE_EVERY_NEW,
+              NOTE_THE_ROWS, TAKE_THE_NEW_ROW)
 
 # **THE TABLES THE EXTENSION KNOWS HOW TO READ (plan jobs 43 and 44, and Flipkart's Product Quality Insights).** Each is a table
 # on a page with no download button, read page by page. What is on each -- its column names, where a page's buttons are -- is
@@ -588,7 +591,7 @@ def why_step_is_refused(step: Step) -> Optional[str]:
         return f"{step.do!r} is not something this door knows how to do."
     if step.do == GO and not step.address:
         return "A step that goes somewhere has to say where."
-    if step.do in (CLICK, WAIT_FOR, READ_NUMBER, TYPE_IN, TAKE_EVERY_NEW) and step.find is None:
+    if step.do in (CLICK, WAIT_FOR, READ_NUMBER, TYPE_IN, TAKE_EVERY_NEW, NOTE_THE_ROWS, TAKE_THE_NEW_ROW) and step.find is None:
         return f"A {step.do} step has to say what to look for."
     # **A NUMBER IS READ BY THE LABEL BESIDE IT, so the label is what names the
     # column it lands in.** Unnamed, two cards on one page would both write into
@@ -674,8 +677,15 @@ def why_step_is_refused(step: Step) -> Optional[str]:
         # placeholder, and only one lookup carries one.
         return ("Only a lookup that names a row by the day in the platform's own wording can say "
                 "which day it means.")
+    if step.do in (NOTE_THE_ROWS, TAKE_THE_NEW_ROW) and step.find is not None and not step.find.also_saying:
+        # **A ROW IS THE NEAREST PLACE THAT SAYS WHAT KIND OF ROW IT IS (R1200).** With nothing to say, a control has no row to be read as and every row would read as the whole page.
+        return "A step that reads the rows already listed, or takes the new one, has to say what a finished row says, or it has no row to read."
+    if step.do in (NOTE_THE_ROWS, TAKE_THE_NEW_ROW) and step.find is not None and (step.find.near or step.find.day_in_words_is or step.find.day_in_words_of):
+        # **THE NEW ROW IS TOLD BY WHAT WAS ON THE LIST BEFORE THE PRESS, NEVER BY A DAY (R1200).** A day named here would be ignored by the page half and read as a second way of choosing the row.
+        return "A step that reads the rows already listed, or takes the new one, names no day: the new row is the one that was not on the list before."
     if (step.find is not None and step.find.also_saying
             and not step.find.near
+            and step.do not in (NOTE_THE_ROWS, TAKE_THE_NEW_ROW)
             and step.find.how != BY_THE_BUTTON_BESIDE):
         # **WHAT ELSE A ROW SAYS NARROWS; IT DOES NOT NAME A ROW ON ITS OWN.**
         # The report's own kind is on the same row every night, so a lookup

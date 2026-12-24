@@ -33,9 +33,13 @@ import {
   whyItCannotBeAskedFor,
   whatIsBeingBuilt,
   whatThatWasAskedUnder,
+  whatTheListHeldBefore,
+  whatRangeWasHeld,
   carryTheNightOn,
   thatOneIsBeingTried,
   NOT_BUILT_YET,
+  WHAT_IS_BEING_BUILT,
+  WHAT_THE_LIST_HELD,
   NOT_AVAILABLE_YET,
   NEEDS_YOU_STATE,
   NEEDS_YOU,
@@ -55,6 +59,7 @@ import {
   CATCH_UP_REACH_DAYS,
   clearNamedNeedsYouEntries,
   theRangeOfTheDays,
+  thePiecesOfTheDays,
   TAB_CLOSED_SAY,
 } from './nightly.js';
 import { STARTED_AFTER_IDLE, startWhenFree } from './idle.js';
@@ -138,9 +143,9 @@ async function said(fn) {
     ['me_product_performance', 'me_pricing', 'fk_quality_insights', 'az_listings', 'az_fee_preview', 'az_ads'].every((one) => ONLY_ITS_NEWEST_DAY.includes(one)));
   check('while a rolling-window report is not on that list',
     !ONLY_ITS_NEWEST_DAY.includes('me_returns') && !ONLY_ITS_NEWEST_DAY.includes('me_claims'));
-  /* **AMAZON RETURNS IS ASKED BY THE EXACT DAY (AJ12, R168), SO A PAST DAY IS A REAL DAY, NOT A PICTURE OF NOW.** Left on that list, an owed day was skipped as "nothing to fetch" and settled as landed. Orders stays on it until it can be asked by the day too. */
-  check('Amazon returns is not on it: a past day of it is fetched, not skipped, while Amazon orders still is',
-    !ONLY_ITS_NEWEST_DAY.includes('az_returns') && ONLY_ITS_NEWEST_DAY.includes('az_orders')
+  /* **AMAZON RETURNS IS ASKED BY THE EXACT DAY (AJ12, R168), SO A PAST DAY IS A REAL DAY, NOT A PICTURE OF NOW.** Left on that list, an owed day was skipped as "nothing to fetch" and settled as landed.  */
+  check('Amazon returns is not on it: a past day of it is fetched, not skipped, and neither is Amazon orders (asked by exact dates since R1200)',
+    !ONLY_ITS_NEWEST_DAY.includes('az_returns') && !ONLY_ITS_NEWEST_DAY.includes('az_orders')
     && whyOnlyItsNewestDay({ latestDay: '2026-11-02' }, 'az_returns', '2026-10-30') === null
     && whyOnlyItsNewestDay({ latestDay: '2026-11-02' }, 'az_listings', '2026-10-30') !== null);
   check('and the shipped recipe book no longer says Amazon returns cannot be asked for again, so it can go back',
@@ -795,9 +800,12 @@ function aWalkThat() {
 
   walk.itFinished({
     state: 'still-waiting', reportId: 'fk_orders', dataDate: '2026-09-10',
-    theirId: '2026-09-10', say: 'Asked for it.',
+    theirId: '2026-09-10', say: 'Asked for it.', rowsBefore: ['row A'],
   });
   await carryTheNightOn(browser.chrome, { ...walk, at: 3 });
+  check('and the rows the list showed before the request (R1200) are kept beside it, for that report and day only',
+    JSON.stringify(await whatTheListHeldBefore(browser.chrome, 'fk_orders', '2026-09-10')) === '["row A"]'
+    && (await whatTheListHeldBefore(browser.chrome, 'fk_orders', '2026-09-09')) === null);
   check('what Flipkart is building is remembered, not thrown away with the night',
     (await whatIsBeingBuilt(browser.chrome))['fk_orders|2026-09-10'] === '2026-09-10');
   check('and it is asked for by the report and the day together',
@@ -814,6 +822,8 @@ function aWalkThat() {
   await carryTheNightOn(browser.chrome, { ...second, at: 11 });
   check('THE NEXT RUN IS TOLD WHAT IT WAS ASKED UNDER, so it collects instead of asking',
     second.started[0].askedAlready === '2026-09-10');
+  check('and is handed those rows, so only a row that appeared after the request can be taken',
+    JSON.stringify(second.started[0].rowsBefore) === '["row A"]' && walk.started[0].rowsBefore === undefined);
   /* **AND COLLECTING COSTS NOTHING.** The twenty are requests; coming back for a
    * finished report is a page and a download. Counted, four collections of one
    * report would take a fifth of the seller's day for no requests at all. */
@@ -851,6 +861,8 @@ function aWalkThat() {
   await carryTheNightOn(browser.chrome, { ...third, at: 22 });
   check('and once the file lands it is forgotten',
     (await whatThatWasAskedUnder(browser.chrome, 'fk_orders', '2026-09-10')) === null);
+  check('and the rows kept from before the request are forgotten with it',
+    (await whatTheListHeldBefore(browser.chrome, 'fk_orders', '2026-09-10')) === null);
 }
 
 {
@@ -1171,21 +1183,21 @@ check('and three days of trying is the reference\'s own number', GIVE_UP_AFTER_D
   const walk = aWalkThat();
   const days = ['2026-09-13', '2026-09-14'];
   await startTheNight(browser.chrome, {
-    doing: ['az_orders', 'az_traffic'], mayAskFor: 0, at: 1, openAt: 'https://sellercentral.example.test/', dataDate: days[1], days,
+    doing: ['az_returns', 'az_traffic'], mayAskFor: 0, at: 1, openAt: 'https://sellercentral.example.test/', dataDate: days[1], days,
   });
   const finish = async (answer, at) => { walk.itFinished(answer); await carryTheNightOn(browser.chrome, { ...walk, at }); };
   await carryTheNightOn(browser.chrome, { ...walk, at: 2 });
   for (let at = 3; at < 12 && walk.held; at += 1) {
     const now = walk.started.at(-1);
     // eslint-disable-next-line no-await-in-loop
-    if (now.reportId === 'az_orders' && !now.askedAlready) await finish({ state: 'still-waiting', reportId: 'az_orders', theirId: now.dataDate, dataDate: now.dataDate }, at);
+    if (now.reportId === 'az_returns' && !now.askedAlready) await finish({ state: 'still-waiting', reportId: 'az_returns', theirId: now.dataDate, dataDate: now.dataDate }, at);
     // eslint-disable-next-line no-await-in-loop
     else await finish({ state: 'landed', reportId: now.reportId, size: 10, dataDate: now.dataDate }, at);
     if (!(await theNight(browser.chrome)) || (await theNight(browser.chrome)).finishedAt) break;
   }
   const order = walk.started.map((one) => `${one.reportId}${one.askedAlready ? '+collect' : ''}`).join();
   check('N037: every ask of every day comes first, then the download-only report, then the collects, and none is asked twice',
-    order === 'az_orders,az_orders,az_traffic,az_traffic,az_orders+collect,az_orders+collect');
+    order === 'az_returns,az_returns,az_traffic,az_traffic,az_returns+collect,az_returns+collect');
 }
 
 {
@@ -2704,7 +2716,7 @@ async function toTheLastTry(c, run, id, day, at) {
   check('R253: a list kept on another day is not carried into today\'s', (await kept(old)).ids.join() === 'fk_claims');
 }
 
-const EXPECTED = 181 + 16 + 5 + 1 + 1 + 1 + 1 + 12 + 8 + 11 + 1 + 2 + 5 + 3 + 1 + 4 + 3 + 2 + 2 + 2 + 1 + 8 + 3 + 13 + 2 + 6 + 3 + 1 + 3 + 2 - 9 + 9 + 4 + 1;
+const EXPECTED = 181 + 16 + 5 + 1 + 1 + 1 + 1 + 12 + 8 + 11 + 1 + 2 + 5 + 3 + 1 + 4 + 3 + 2 + 2 + 2 + 1 + 8 + 3 + 13 + 2 + 6 + 3 + 1 + 3 + 2 - 9 + 9 + 4 + 1 + 3;
 if (ran !== EXPECTED) {
   console.log(`FAIL  checks went missing -- ${ran} ran, ${EXPECTED} expected`);
   failures++;
@@ -2721,6 +2733,169 @@ if (ran !== EXPECTED) {
   await showTheCountOnTheIcon(chrome);
   check('PN2a: no number on the icon with nothing to do, and the count of open days when there are some', seen[0] === '' && seen[1] === '2');
   check('PN2a: and the number is red, only when there is one', colours.length === 1 && colours[0] === '#A32D2D');
+}
+
+{
+  /* **R1200: AMAZON ORDERS FOR 1-31 JAN ARE ASKED IN PIECES OF 30 DAYS AT MOST, ONE AT A TIME, AND A PIECE ALREADY IN DRIVE IS NOT ASKED AGAIN.** */
+  const jan = Array.from({ length: 31 }, (_, n) => `2026-01-${String(n + 1).padStart(2, '0')}`);
+  check('thePiecesOfTheDays: 31 days of orders are one piece of 30 and a day on its own; a gap is no piece; Flipkart keeps one piece',
+    JSON.stringify(thePiecesOfTheDays(jan, 'az_orders')) === JSON.stringify([{ from: '2026-01-01', to: '2026-01-30' }])
+    && thePiecesOfTheDays(['2026-01-01', '2026-01-03'], 'az_orders').length === 0
+    && thePiecesOfTheDays([...jan, '2026-02-01'], 'fk_orders').length === 0 && thePiecesOfTheDays(jan.slice(0, 5), 'fk_orders').length === 1);
+  const walkJan = async (landedDays) => {
+    const browser = installFakeChrome();
+    const walk = aWalkThat();
+    for (const one of landedDays) await rememberLastLanded(browser.chrome, 'az_orders', one);
+    await startTheNight(browser.chrome, {
+      doing: ['az_orders'], mayAskFor: 0, at: 1, openAt: 'https://x/', dataDate: '2026-01-31', latestDay: '2026-12-22', days: jan, canGoBack: ['az_orders'],
+    });
+    const walked = [];
+    for (let turn = 2; turn < 12; turn += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      await carryTheNightOn(browser.chrome, { ...walk, at: turn });
+      if (walk.started.length === walked.length) break;
+      walked.push(walk.started[walked.length]);
+      walk.itFinished({ state: 'landed', reportId: 'az_orders', size: 10, dataDate: walked[walked.length - 1].dataDate });
+    }
+    return { walked, night: await theNight(browser.chrome) };
+  };
+  const first = await walkJan([]);
+  check('1-31 Jan of az_orders asks two pieces: 1-30 as a range, then 31 alone',
+    first.walked.map((one) => `${one.fromDay || ''}>${one.dataDate}`).join() === '2026-01-01>2026-01-30,>2026-01-31');
+  const second = await walkJan(jan.slice(0, 30));
+  check('with 1-30 already in Drive only 31 is asked', second.walked.map((one) => one.dataDate).join() === '2026-01-31');
+  const onlyLast = await walkJan(['2026-01-30']);
+  check('with only 30 Jan landed the piece 1-30 is still asked', onlyLast.walked.map((one) => one.dataDate).join() === '2026-01-30,2026-01-31');
+  const third = await walkJan(jan);
+  check('with every piece landed nothing is asked, and it says so',
+    third.walked.length === 0 && third.night.done.every((one) => one.state === 'nothing-to-fetch' && /already fetched/.test(one.say)));
+}
+
+{
+  /* **R1200-1: AMAZON ORDERS ARE ONE REQUEST A NIGHT, COLLECTED STRAIGHT AFTER ITS ASK -- the other days wait for later nights, a held ask is never forgotten (it is collected first, on the next night), it keeps its piece's start day, and a stop on the list forgets the ask so it is asked afresh.** */
+  const jan = Array.from({ length: 31 }, (_, n) => `2026-01-${String(n + 1).padStart(2, '0')}`);
+  const begin = async (chrome, at = 1, days = jan, dataDate = '2026-01-31') => startTheNight(chrome, {
+    doing: ['az_orders'], mayAskFor: 0, at, openAt: 'https://x/', dataDate, latestDay: '2026-12-22', days, canGoBack: ['az_orders'],
+  });
+  const asked = (one) => ({ state: 'still-waiting', reportId: 'az_orders', dataDate: one.dataDate, theirId: one.dataDate, say: 'Asked.', rowsBefore: [`row before ${one.dataDate}`] });
+  const landed = (one) => ({ state: 'landed', reportId: 'az_orders', size: 10, dataDate: one.dataDate });
+  /* Walk a night to its end, answering each walk the way `answer` says; returns what was walked, in order. */
+  const walkTheNight = async (chrome, walk, first, answer) => {
+    const order = [];
+    for (let turn = first; turn < first + 14; turn += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      await carryTheNightOn(chrome, { ...walk, at: turn });
+      if (walk.started.length === order.length) break;
+      const one = walk.started[order.length];
+      order.push(`${one.askedAlready ? 'collect' : 'ask'} ${one.dataDate}${one.fromDay ? `<${one.fromDay}` : ''}`);
+      walk.itFinished(answer(one));
+    }
+    return order;
+  };
+
+  const serial = installFakeChrome();
+  const serialWalk = aWalkThat();
+  await begin(serial.chrome);
+  const order = await walkTheNight(serial.chrome, serialWalk, 2, (one) => (one.askedAlready ? landed(one) : asked(one)));
+  check('R1200-1: two orders pieces due in one night: only the first is asked and collected, and it says the other day waits for the next nights',
+    order.join() === 'ask 2026-01-30<2026-01-01,collect 2026-01-30<2026-01-01'
+    && (await theNight(serial.chrome)).done.some((one) => /One az_orders request is made a night, so the other 1 day waits/.test(one.say)));
+  for (const one of jan.slice(0, 30)) await rememberLastLanded(serial.chrome, 'az_orders', one);
+  const nextNight = aWalkThat();
+  await begin(serial.chrome, 100);
+  const nextOrder = await walkTheNight(serial.chrome, nextNight, 101, (one) => (one.askedAlready ? landed(one) : asked(one)));
+  check('R1200-1: and the next night asks the day that waited, and collects it', nextOrder.join() === 'ask 2026-01-31,collect 2026-01-31');
+
+  const held = installFakeChrome();
+  const heldWalk = aWalkThat();
+  await begin(held.chrome);
+  const heldOrder = await walkTheNight(held.chrome, heldWalk, 2, (one) => (one.askedAlready
+    ? { state: 'failed', reportId: 'az_orders', dataDate: one.dataDate, say: 'The row is not there yet.' } : asked(one)));
+  check('R1200-1: a collect that is not ready is tried once in the night, and nothing else of the report is asked behind it',
+    heldOrder.join() === 'ask 2026-01-30<2026-01-01,collect 2026-01-30<2026-01-01');
+  check('R1200-1: the held ask is not forgotten, and neither is the start day of its piece',
+    (await whatThatWasAskedUnder(held.chrome, 'az_orders', '2026-01-30')) === '2026-01-30'
+    && (await whatRangeWasHeld(held.chrome, 'az_orders', '2026-01-30')) === '2026-01-01');
+  const heldNext = aWalkThat();
+  await begin(held.chrome, 100);
+  const heldNextOrder = await walkTheNight(held.chrome, heldNext, 101, (one) => (one.askedAlready ? landed(one) : asked(one)));
+  check('R1200-1: the next night collects the held ask first, with its whole piece named, before it asks anything new',
+    heldNextOrder[0] === 'collect 2026-01-30<2026-01-01');
+
+  const stopped = installFakeChrome();
+  const stoppedWalk = aWalkThat();
+  await begin(stopped.chrome);
+  await carryTheNightOn(stopped.chrome, { ...stoppedWalk, at: 2 });
+  stoppedWalk.itFinished(asked(stoppedWalk.started[0]));
+  await carryTheNightOn(stopped.chrome, { ...stoppedWalk, at: 3 });
+  check('R1200-1: before the stop the ask, the rows seen before it and the start day are held',
+    (await whatThatWasAskedUnder(stopped.chrome, 'az_orders', '2026-01-30')) === '2026-01-30'
+    && (await whatTheListHeldBefore(stopped.chrome, 'az_orders', '2026-01-30')) !== null
+    && (await whatRangeWasHeld(stopped.chrome, 'az_orders', '2026-01-30')) === '2026-01-01');
+  stoppedWalk.itFinished({ state: 'failed', reportId: 'az_orders', dataDate: '2026-01-30', say: '2 new rows appeared.', listStop: true });
+  await carryTheNightOn(stopped.chrome, { ...stoppedWalk, at: 4 });
+  check('R1200-1: a stop on the list forgets the ask, the kept rows and the start day, so the next try asks again instead of stopping the same way',
+    (await whatThatWasAskedUnder(stopped.chrome, 'az_orders', '2026-01-30')) === null
+    && (await whatTheListHeldBefore(stopped.chrome, 'az_orders', '2026-01-30')) === null
+    && (await whatRangeWasHeld(stopped.chrome, 'az_orders', '2026-01-30')) === '');
+  check('R1200-1: a list stop is owed to the next sync and not rechecked every hour (so it cannot ask and stop for ever)',
+    (await theNight(stopped.chrome)).done.some((one) => one.dataDate === '2026-01-30' && one.state === 'failed' && /next sync/.test(one.say))
+    && !Object.keys((await stopped.chrome.storage.local.get(RECHECKS))[RECHECKS] || {}).includes('az_orders|2026-01-30'));
+
+  /* A held single day collected on a night whose typed range ends on that day is collected as that one day. */
+  const single = installFakeChrome();
+  await single.chrome.storage.local.set({ [WHAT_IS_BEING_BUILT]: { 'az_orders|2026-01-30': '2026-01-30' }, [WHAT_THE_LIST_HELD]: { 'az_orders|2026-01-30': ['row'] } });
+  const singleWalk = aWalkThat();
+  await begin(single.chrome, 100, jan.slice(0, 30), '2026-01-30');
+  await carryTheNightOn(single.chrome, { ...singleWalk, at: 101 });
+  check('R1200-1: a held single day is collected as one day even when tonight\'s typed range ends on it',
+    singleWalk.started.length === 1 && singleWalk.started[0].askedAlready === '2026-01-30' && !singleWalk.started[0].fromDay);
+
+  /* A list stop on three different nights is given up on, not asked afresh for ever (the tried days are kept when it is asked again). */
+  const forever = installFakeChrome();
+  for (let night = 0; night < 3; night += 1) {
+    const base = Date.UTC(2026, 0, 10 + night);
+    // eslint-disable-next-line no-await-in-loop
+    await begin(forever.chrome, base, jan.slice(29), '2026-01-30');
+    // eslint-disable-next-line no-await-in-loop
+    await walkTheNight(forever.chrome, aWalkThat(), base + 1, (one) => (one.askedAlready
+      ? { state: 'failed', reportId: 'az_orders', dataDate: one.dataDate, say: '2 new rows appeared.', listStop: true } : asked(one)));
+  }
+  check('R1200-1: a list stop on three different nights reaches "needs you" instead of asking the same day for ever',
+    (await whatNeedsYou(forever.chrome)).some((one) => one.reportId === 'az_orders' && one.triedOn.length === 3)
+    && Object.keys(await whatIsBeingBuilt(forever.chrome)).length === 0);
+
+  /* A failed ask asks nothing more tonight: the request may have gone, and a second one could finish first. */
+  const failedAsk = installFakeChrome();
+  await begin(failedAsk.chrome, 1, ['2026-01-02', '2026-01-04'], '2026-01-04');
+  const failedOrder = await walkTheNight(failedAsk.chrome, aWalkThat(), 2, (one) => ({ state: 'failed', reportId: 'az_orders', dataDate: one.dataDate, say: 'The tab was closed.' }));
+  check('R1200-1: a failed ask of a one-a-night report asks no other day of it tonight', failedOrder.length === 1);
+
+  /* A day given up on ("needs you") forgets its held ask, or it would hold back every later request for ever. */
+  const given = installFakeChrome();
+  const givenWalk = aWalkThat();
+  await begin(given.chrome);
+  await carryTheNightOn(given.chrome, { ...givenWalk, at: 2 });
+  givenWalk.itFinished(asked(givenWalk.started[0]));
+  await carryTheNightOn(given.chrome, { ...givenWalk, at: 3 });
+  await given.chrome.storage.local.set({ [NOT_BUILT_YET]: { 'az_orders|2026-01-30': { reportId: 'az_orders', dataDate: '2026-01-30', triedOn: ['2026-01-01', '2026-01-02'] } } });
+  givenWalk.itFinished({ state: NOT_AVAILABLE_YET, reportId: 'az_orders', dataDate: '2026-01-30', say: 'Not there.' });
+  await carryTheNightOn(given.chrome, { ...givenWalk, at: 4 });
+  check('R1200-1: a day that reaches "needs you" forgets its held ask, kept rows and start day, so later requests are not held back for ever',
+    (await theNight(given.chrome)).done.some((one) => one.state === NEEDS_YOU_STATE)
+    && (await whatThatWasAskedUnder(given.chrome, 'az_orders', '2026-01-30')) === null
+    && (await whatTheListHeldBefore(given.chrome, 'az_orders', '2026-01-30')) === null
+    && (await whatRangeWasHeld(given.chrome, 'az_orders', '2026-01-30')) === '');
+
+  /* A held ask an older build or a Stop left, with no start day kept, is still collected first, never forgotten. */
+  const old = installFakeChrome();
+  const oldWalk = aWalkThat();
+  await begin(old.chrome);
+  await old.chrome.storage.local.set({ [WHAT_IS_BEING_BUILT]: { 'az_orders|2025-12-01': '2025-12-01' }, [WHAT_THE_LIST_HELD]: { 'az_orders|2025-12-01': ['row'] } });
+  await carryTheNightOn(old.chrome, { ...oldWalk, at: 2 });
+  check('R1200-1: an old held ask is collected first, and not forgotten',
+    oldWalk.started.length === 1 && oldWalk.started[0].askedAlready === '2025-12-01' && oldWalk.started[0].dataDate === '2025-12-01'
+    && (await whatThatWasAskedUnder(old.chrome, 'az_orders', '2025-12-01')) === '2025-12-01');
 }
 
 reachedTheEnd = true;

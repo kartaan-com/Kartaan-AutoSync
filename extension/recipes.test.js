@@ -93,7 +93,7 @@ check('and the words each failure means', Object.keys(BOOK.whatItMeans).length >
    * one-row file for the day. What this check is really about is unchanged: a recipe that
    * clicks about and ends on neither of them runs perfectly and produces nothing. */
   const PUTS_THE_DAY_AWAY = ['take-file', 'add-to-the-list', 'sweep-the-ads', 'read-the-keywords',
-    'read-the-table', 'take-every-new'];
+    'read-the-table', 'take-every-new', 'take-the-new-row'];
   const missing = Object.entries(BOOK.recipes)
     .filter(([, r]) => !r.toTake.length
       || !PUTS_THE_DAY_AWAY.includes(r.toTake[r.toTake.length - 1].do))
@@ -160,6 +160,8 @@ check('and the words each failure means', Object.keys(BOOK.whatItMeans).length >
         /* **AND A TABLE READ WAITS FOR ITS OWN TABLE before it touches anything**, and presses nothing but the page buttons named in
          * `tables.js`: the same reason, for the three tables with no download. */
         if (next && next.do === 'read-the-table') return;
+        /* **AND THE NEW-ROW TAKE WAITS FOR ITS OWN ROW** (patience of its own) before it presses anything (R1200). */
+        if (next && next.do === 'take-the-new-row') return;
         if (!next || next.do !== 'wait-for') unguarded.push(`${name}.${which}[${at}]`);
       });
     }

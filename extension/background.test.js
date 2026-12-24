@@ -299,7 +299,8 @@ const LATER = '2026-08-27T16:04:00.000Z';
   check('but the same name for a DIFFERENT report is refused', typeof whyTheseAreNotNames('fk_payments', orders) === 'string');
   check('a range is let through for the two reports asked for in one request and for no other',
     whyTheseAreNotNames('fk_payments', 'flipkart_fk_payments_2026-09-29_to_2026-10-03.xlsx') === null
-    && ['me_payments', 'fk_views', 'fk_ads_daily', 'az_orders'].every((one) => typeof whyTheseAreNotNames(
+    && whyTheseAreNotNames('az_orders', 'amazon_az_orders_2026-01-01_to_2026-01-30.csv') === null
+    && ['me_payments', 'fk_views', 'fk_ads_daily', 'az_returns'].every((one) => typeof whyTheseAreNotNames(
       one, `x_${one}_2026-09-29_to_2026-10-03.csv`) === 'string'));
   check('JOB 9: a Meesho orders range name reaches the Drive, and a range of Meesho payments does not',
     whyTheseAreNotNames('me_orders', 'meesho_me_orders_2026-09-29_to_2026-10-03.csv') === null
