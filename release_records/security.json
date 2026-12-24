@@ -1,7 +1,7 @@
 {
  "record": "security",
- "commit": "cfd9114",
- "commit_note_r1200_1": "Read and security-read on 489a9b1 (every program line); 8451bdb and cfd9114 add only checks files and tools/proven_survivors.json, read by Kartaan Control, so the program lines are the ones 489a9b1 holds.",
+ "commit": "6f46d76",
+ "commit_note_r1200_1": "Read and security-read on 489a9b1 (every program line); 8451bdb and cfd9114 add only checks files and tools/proven_survivors.json, read by Kartaan Control, so the program lines are the ones 489a9b1 holds; 6f46d76 adds the asks and working records.",
  "fix_commit_note": "Read covers 6e66538 plus the staged fix (git diff --cached): autosync/reports.py, reports_checks.py, extension/background.js, nightly.js, worker.js, tools/export_recipes.py and their tests. The fix is not yet a commit; this verdict holds for that staged content only, and any further change to it needs a fresh read.",
  "run_at": "24 Dec 2026, 10:13 IST.",
  "tool": "A separate fresh Opus security read (the cso lens: what is newly read, stored, logged or sent; Drive file names steering the extension; permissions; the AI door past-day limits; a second Request a night and whether it can bypass a cap or press twice).",
