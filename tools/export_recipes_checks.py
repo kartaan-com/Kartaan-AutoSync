@@ -821,7 +821,7 @@ check("a Meesho row comes out named by the day the run is happening",
       answered(lambda: any("1 Sep 2026" == one for one in
                            ROWS_IN_JAVASCRIPT["me_returns/toTake/6"])))
 check("while a Flipkart row comes out named by the day the data is about",
-      answered(lambda: any("To 05 Jun 2026" == one for one in
+      answered(lambda: any("04 Jun 2026 To 05 Jun 2026" == one for one in
                            ROWS_IN_JAVASCRIPT["fk_orders/toTake/4"])))
 
 # **WHOSE WORDING EACH LOOKUP MEANS CROSSES WITH IT.** Handed the placeholder and

@@ -15,6 +15,7 @@
  * read side by side by a person and seen to agree.
  */
 
+import { readFileSync } from 'node:fs';
 import {
   A_PERSON_BETWEEN_TWO_STEPS, A_PERSON_LOOKS_AT_A_NEW_PAGE, aMomentLikeAPerson,
   BUILT_IN_THE_PAGE,
@@ -3254,6 +3255,22 @@ check(`nothing above ended by throwing rather than by answering -- ${THREW}`, TH
 }
 
 {
+  /* **R1313-A: FLIPKART'S REQUESTED LIST HOLDS LAST NIGHT'S READY ROW ENDING THE SAME DAY AS A LONGER ASK** (his payments, 28 Dec 2026: a file named 3-25 Dec held 24-25). The shipped steps must take only the row with both ends. */
+  const shipped = JSON.parse(readFileSync(new URL('./recipes.json', import.meta.url), 'utf8'));
+  // Spelled as his Requested list writes them (run log 17 Dec 2026).
+  const rows = { night: 'Settled Transactions Dec 24 2026 To Dec 25 2026 One Time Generated', wide: 'Settled Transactions Dec 3 2026 To Dec 25 2026 One Time Generated' };
+  for (const id of ['fk_payments', 'fk_orders']) {
+    const { toAsk, toTake } = shipped.recipes[id];
+    const lookups = [...toAsk, ...toTake].flatMap((s) => [s.find, s.orFind]).filter((f) => f && f.near);
+    const names = (row, fromDay) => lookups.map((f) => theRowsItCouldBe(shipped, f, '2026-12-25', '2026-12-28', fromDay).some((near) => row.includes(near)));
+    check(`${id}: a typed range takes the row with both its ends, never a shorter row ending the same day`,
+      lookups.length === 3 && names(rows.wide, '2026-12-03').every(Boolean) && !names(rows.night, '2026-12-03').some(Boolean));
+    check(`${id}: a night's one day takes its own two-day row, never a longer one ending the same day`,
+      names(rows.night, '').every(Boolean) && !names(rows.wide, '').some(Boolean));
+  }
+}
+
+{
   /* **WHEN THE PLATFORM SHOWS ITS OWN ERROR, THE PAGE IS LOADED AGAIN ONCE (his word, 28 Oct 2026, Meesho's returns: "Something went wrong. Please try again after some time").** Only a failed walk, only with that sentence on the page, only once for the walk. */
   const address = 'https://seller.example.invalid/asked';
   const book = { ...BOOK, recipes: { ...BOOK.recipes, reload_me: {
@@ -3516,7 +3533,7 @@ check(`nothing above ended by throwing rather than by answering -- ${THREW}`, TH
 }
 
 
-const EXPECTED = 12 + 351 + 31 + 9 + 3 + 1 + 1 + 3 + 8 + 2 + 4 + 2 + 2 + 1 + 14 + 1 + 1 + 1 + 2 + 4 + 3 + 1 + 2 + 2 + 1 + 1 + 2 + 2 + 2 + 7 + 4;
+const EXPECTED = 12 + 351 + 31 + 9 + 3 + 1 + 1 + 3 + 8 + 2 + 4 + 2 + 2 + 1 + 14 + 1 + 1 + 1 + 2 + 4 + 3 + 1 + 2 + 2 + 1 + 1 + 2 + 2 + 2 + 7 + 4 + 4;
 if (ran !== EXPECTED) {
   console.log(`FAIL  checks went missing -- ${ran} ran, ${EXPECTED} expected`);
   failures++;

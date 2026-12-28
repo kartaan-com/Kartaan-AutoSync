@@ -385,8 +385,8 @@ def _collecting(report_id):
 check("the reports-centre file is taken from a row named by the day",
       answered(lambda: all(any(s.do == pages.TAKE_FILE and s.find.near for s in _collecting(r))
                            for r in RC)))
-check("and the row is named by the END of its range, not by the day on its own",
-      answered(lambda: all(s.find.near.startswith("To ")
+check("and the row is named by BOTH ends of its range, never the day on its own",
+      answered(lambda: all(s.find.near == "{first_day_in_words} To {day_in_words}"
                            for r in RC for s in _collecting(r) if s.find.near)))
 check("and the wait for a finished report is narrowed to that same row",
       answered(lambda: all(any(s.do == pages.WAIT_FOR and s.find.what == "Generated" and s.find.near

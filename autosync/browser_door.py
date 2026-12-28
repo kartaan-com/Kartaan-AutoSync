@@ -348,9 +348,11 @@ def _the_rows_it_could_be(find, data_date, run_day):
     # **WHICH DAY NAMES THE ROW IS THE LOOKUP'S OWN ANSWER**, and there is no
     # default: a lookup that has not said is refused before it gets here.
     named_by = run_day if find.day_in_words_of == pages.THE_DAY_IT_WAS_MADE else data_date
+    # `{first_day_in_words}`: the first day Flipkart was asked for -- this door asks one day, so the day before (its two-day range).
+    first = book.the_days_in_words(find.day_in_words_is, data_date - timedelta(days=1))
     return tuple(
-        near.replace("{day_in_words}", in_words).replace("{day}", data_date.isoformat())
-        for in_words in book.the_days_in_words(find.day_in_words_is, named_by)
+        near.replace("{first_day_in_words}", first[i]).replace("{day_in_words}", in_words).replace("{day}", data_date.isoformat())
+        for i, in_words in enumerate(book.the_days_in_words(find.day_in_words_is, named_by))
     )
 
 

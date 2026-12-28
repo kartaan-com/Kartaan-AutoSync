@@ -878,7 +878,7 @@ a_fetch(fake)("fk_payments", FIFTH_OF_JUNE, asked_already=FIFTH_OF_JUNE.isoforma
 # **FLIPKART GOES THE OTHER WAY: the row is named by the day the data is ABOUT**,
 # because the end of the range it asked for IS that day.
 check("A FLIPKART ROW IS LOOKED FOR BY THE DAY THE DATA IS ABOUT",
-      answered(lambda: "To 05 Jun 2026" in fake.rows_asked))
+      answered(lambda: "04 Jun 2026 To 05 Jun 2026" in fake.rows_asked))
 check("AND NOT BY THE DAY THE RUN IS HAPPENING, which is Meesho's rule and not this one",
       answered(lambda: not any("Aug" in one for one in fake.rows_asked)))
 # **THE REFERENCE'S OWN FIVE SPELLINGS, AND THE MONTH-FIRST ONE ITS COMMENT
@@ -886,21 +886,21 @@ check("AND NOT BY THE DAY THE RUN IS HAPPENING, which is Meesho's rule and not t
 # are tried, because two written records of one portal disagree and choosing
 # between them is what went wrong twice.
 check("the reference's month-first spelling reaches the page",
-      answered(lambda: "To Jun 5 2026" in fake.rows_asked))
+      answered(lambda: "Jun 4 2026 To Jun 5 2026" in fake.rows_asked))
 check("and the document's day-first-with-a-nought spelling reaches it as well",
-      answered(lambda: "To 05 Jun 2026" in fake.rows_asked))
+      answered(lambda: "04 Jun 2026 To 05 Jun 2026" in fake.rows_asked))
 # **CONTAINMENT DOES NOT RESCUE THE UNPADDED ONE**, which is why the padded one
-# has to be listed: `To 5 Jun 2026` is not inside `To 05 Jun 2026`.
+# has to be listed: `To 5 Jun 2026` is not inside `To 05 Jun 2026`. Both ends of the range are written, the same spelling.
 check("and so does the unpadded one, which does not sit inside the padded one",
-      answered(lambda: "To 5 Jun 2026" in fake.rows_asked))
+      answered(lambda: "4 Jun 2026 To 5 Jun 2026" in fake.rows_asked))
 check("both the wait for a finished report and the taking are narrowed to that row",
-      answered(lambda: len([one for one in fake.rows_asked if one == "To 05 Jun 2026"]) == 2))
+      answered(lambda: len([one for one in fake.rows_asked if one == "04 Jun 2026 To 05 Jun 2026"]) == 2))
 for which in ("fk_orders", "fk_payments"):
     fake = FakeMeesho()
     a_fetch(fake)(which, FIFTH_OF_JUNE, asked_already=FIFTH_OF_JUNE.isoformat())
     check(f"and {which} the same way",
-          answered(lambda: "To 05 Jun 2026" in fake.rows_asked
-                   and "To Jun 5 2026" in fake.rows_asked))
+          answered(lambda: "04 Jun 2026 To 05 Jun 2026" in fake.rows_asked
+                   and "Jun 4 2026 To Jun 5 2026" in fake.rows_asked))
 
 # ------------- A CONTROL THAT TOGGLES IS PRESSED AGAIN WHILE WAITING (A53)
 #
