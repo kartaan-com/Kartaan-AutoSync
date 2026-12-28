@@ -3047,6 +3047,29 @@ if (ran !== EXPECTED) {
   const orders = await two('fk_orders', one, { dataDate: '2026-12-25', latestDay: '2026-12-26', days: ['2026-12-25'] });
   check('R1313-A: held 30-day orders are collected under their own first day when that day alone is asked',
     Boolean(orders.askedAlready) && orders.fromDay === '2026-11-26');
+
+  /* An ask held with no first day saved (made by 0.1.58) is collected under tonight's own typed range, as before. */
+  const collectHeld = async (report, range) => {
+    const { chrome } = installFakeChrome();
+    await chrome.storage.local.set({ [WHAT_IS_BEING_BUILT]: { [`${report}|2026-12-25`]: '2026-12-25' }, ...(range ? { [WHAT_THE_RANGE_HELD]: { [`${report}|2026-12-25`]: range } } : {}) });
+    await startTheNight(chrome, { doing: [report], mayAskFor: 20, at: 1, openAt: 'https://x.invalid/', canGoBack: [report], ...wide });
+    const next = aWalkThat();
+    await carryTheNightOn(chrome, { ...next, at: 2 });
+    return next.started[0];
+  };
+  const oldAsk = await collectHeld('fk_payments', '');
+  check('R1313-A: a held ask with no first day saved is collected under the typed range', Boolean(oldAsk.askedAlready) && oldAsk.fromDay === '2026-12-03');
+  const amazon = await collectHeld('az_orders', '2026-12-25');
+  check('R1313-A: only Flipkart asks again for a held ask that starts later; Amazon collects its own as before', Boolean(amazon.askedAlready));
+
+  const both = installFakeChrome();
+  const bothWalk = aWalkThat();
+  await startTheNight(both.chrome, { doing: ['fk_orders', 'fk_payments'], mayAskFor: 20, at: 1, openAt: 'https://x.invalid/', canGoBack: ['fk_orders', 'fk_payments'], ...one });
+  await carryTheNightOn(both.chrome, { ...bothWalk, at: 2 });
+  bothWalk.itFinished({ state: 'still-waiting', reportId: 'fk_orders', theirId: '2026-12-25', dataDate: '2026-12-25' });
+  await carryTheNightOn(both.chrome, { ...bothWalk, at: 3 });
+  const ranges = (await both.chrome.storage.local.get(WHAT_THE_RANGE_HELD))[WHAT_THE_RANGE_HELD] || {};
+  check('R1313-A: the first day of one request is kept when the next report is asked', Boolean(ranges['fk_orders|2026-12-25']) && Boolean(ranges['fk_payments|2026-12-25']));
 }
 
 reachedTheEnd = true;
