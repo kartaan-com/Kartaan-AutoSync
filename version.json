@@ -1,5 +1,5 @@
 {
-  "version": "0.1.57",
+  "version": "0.1.58",
   "url": "https://github.com/kartaan-com/Kartaan-AutoSync/releases/latest/download/kartaan-autosync-extension.zip",
-  "notes": "Meesho money lands on its sale rows; a delivered then cancelled sub-order counts once; dateless Meesho money rows moved onto their sales"
+  "notes": "Past Amazon orders and returns for days you name"
 }
