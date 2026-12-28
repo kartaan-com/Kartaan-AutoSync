@@ -579,8 +579,11 @@ export function theRowsItCouldBe(book, find, dataDate, runDay, fromDay = '') {
    * before it is ever written out, and a walker that quietly picked one would be
    * the guess the whole field exists to remove. */
   const namedBy = find.dayInWordsOf === THE_DAY_IT_WAS_MADE ? runDay : dataDate;
+  /* **`{first_day_in_words}`: the first day Flipkart was asked for -- the typed first day, else the day before (its two-day range).** A row
+   * named by its end alone matched last night's ready file when a longer range ended the same day (28 Dec 2026). */
+  const first = theDaysInWords(book, find.dayInWordsIs, fromDay && fromDay < dataDate ? fromDay : daysBefore(dataDate, 1));
   return theDaysInWords(book, find.dayInWordsIs, namedBy).map(
-    (inWords) => near.split('{day_in_words}').join(inWords).split('{from}').join(from)
+    (inWords, i) => near.split('{first_day_in_words}').join(first[i]).split('{day_in_words}').join(inWords).split('{from}').join(from)
       .split('{day}').join(dataDate)
   );
 }

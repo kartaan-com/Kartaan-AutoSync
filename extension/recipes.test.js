@@ -655,14 +655,14 @@ function aWalk(portal) {
     // eslint-disable-next-line no-await-in-loop
     await aWalk(flipkart)(which, FIFTH_OF_JUNE, { askedAlready: FIFTH_OF_JUNE });
     check(`${which} looks for the row by the day the data is ABOUT`,
-      flipkart.rowsAsked.includes('To 05 Jun 2026')
-      && !flipkart.rowsAsked.includes(`To ${todayPlainly}`));
+      flipkart.rowsAsked.includes('04 Jun 2026 To 05 Jun 2026')
+      && !flipkart.rowsAsked.some((row) => row.endsWith(`To ${todayPlainly}`)));
     /* **AND IN EVERY SPELLING THE REFERENCE TRIES, month-first included.**
      * Committing to one is what chose, on Flipkart, a spelling the reference's
      * own working matcher excludes. */
     check(`and ${which} tries the reference's month-first spelling too`,
-      flipkart.rowsAsked.includes('To Jun 5 2026')
-      && flipkart.rowsAsked.includes('To 5 Jun 2026'));
+      flipkart.rowsAsked.includes('Jun 4 2026 To Jun 5 2026')
+      && flipkart.rowsAsked.includes('4 Jun 2026 To 5 Jun 2026'));
   }
 
   /* **AND NOTHING ANYWHERE REACHES A PAGE STILL HOLDING A PLACEHOLDER.** That is

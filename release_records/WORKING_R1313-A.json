@@ -1,0 +1,37 @@
+{
+  "code": "R1313-A",
+  "commit": "0938b42",
+  "commit_note": "Seen working on 1145121; afbf861 adds only a checks file and 0938b42 only main's version.json announce.",
+  "code_commit": "1145121",
+  "result": "PASS",
+  "run_at": "28 Dec 2026, this Dell, throw-away Chrome for Testing 1223 profile, extension loaded as an ordinary unpacked extension, every web address but this machine blocked. HP and live AutoSync not touched.",
+  "tries": [
+    {
+      "try": "1 (D2212, before review), A1 row pick only",
+      "commit": "bc2b832",
+      "result": "PASS",
+      "seen": "0.1.59 loads (manifest and bridge BUILD v0.1.59, 4 bridge tools). Asked to reload itself through reload-the-extension: a new worker came by itself and the AI switch was still on. The shipped page-finding code on a made-up Requested list with a 24-25 Dec and a 3-25 Dec ready row: typed 3-25 took only the 3-25 row, one night took only 24-25, one match at each of the three lookups, fk_payments and fk_orders."
+    },
+    {
+      "try": "2 (D2212, after the review and security fixes, before proving)",
+      "commit": "1145121",
+      "result": "PASS",
+      "seen": "Same throw-away profile steps as try 1, all still pass (load, self-reload, AI switch, right row taken). Also in the loaded extension with its real storage: a held one-night payments ask followed by a typed 3-25 Dec asks again from 3 Dec; a held 3-25 ask followed by one night collects it under 3 Dec."
+    }
+  ],
+  "hp_run": {
+    "commit": "1145121",
+    "by": "Kartaan Control, on the HP, 28 Dec 2026 about 18:50 IST",
+    "result": "PASS",
+    "seen": "fk_payments 3-26 Dec landed flipkart_fk_payments_2026-12-03_to_2026-12-26.xlsx (51839 bytes), 'Finished: 1 landed'. The file says Payment Duration 2026-12-03 - 2026-12-26, 0 sale orders, 0 returns, Net Bank Settlement 0.00: Flipkart's own report shows nothing settled in that stretch."
+  },
+  "not_tried": [
+    "Advertised product: left out of this round on his ruling D2214."
+  ],
+  "tried": [
+    "Loaded 0.1.59 in a throw-away Chrome for Testing profile: self-reload seen, AI switch still on after it.",
+    "The shipped row lookup on a made-up Flipkart Requested list: typed 3-25 Dec took the 3-25 row, one night the 24-25 row, payments and orders.",
+    "A held payments ask in the loaded extension's own storage: asked again from 3 Dec, or collected under 3 Dec, as it should.",
+    "Kartaan Control on the HP through the Bridge: fk_payments 3-26 Dec landed."
+  ]
+}

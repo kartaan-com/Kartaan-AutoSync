@@ -5225,7 +5225,7 @@
             "what": "Orders",
             "exact": true,
             "called": "the orders request in the requested list",
-            "near": "To {day_in_words}",
+            "near": "{first_day_in_words} To {day_in_words}",
             "alsoSaying": "",
             "dayInWordsIs": "flipkart",
             "dayInWordsOf": "about"
@@ -5328,7 +5328,7 @@
             "what": "Generated",
             "exact": false,
             "called": "a finished report",
-            "near": "To {day_in_words}",
+            "near": "{first_day_in_words} To {day_in_words}",
             "alsoSaying": "Orders",
             "dayInWordsIs": "flipkart",
             "dayInWordsOf": "about"
@@ -5358,7 +5358,7 @@
             "what": "Download",
             "exact": false,
             "called": "",
-            "near": "To {day_in_words}",
+            "near": "{first_day_in_words} To {day_in_words}",
             "alsoSaying": "Orders",
             "dayInWordsIs": "flipkart",
             "dayInWordsOf": "about"
@@ -5691,7 +5691,7 @@
             "what": "Settled Transactions",
             "exact": true,
             "called": "the payments request in the requested list",
-            "near": "To {day_in_words}",
+            "near": "{first_day_in_words} To {day_in_words}",
             "alsoSaying": "",
             "dayInWordsIs": "flipkart",
             "dayInWordsOf": "about"
@@ -5794,7 +5794,7 @@
             "what": "Generated",
             "exact": false,
             "called": "a finished report",
-            "near": "To {day_in_words}",
+            "near": "{first_day_in_words} To {day_in_words}",
             "alsoSaying": "Settled Transactions",
             "dayInWordsIs": "flipkart",
             "dayInWordsOf": "about"
@@ -5824,7 +5824,7 @@
             "what": "Download",
             "exact": false,
             "called": "",
-            "near": "To {day_in_words}",
+            "near": "{first_day_in_words} To {day_in_words}",
             "alsoSaying": "Settled Transactions",
             "dayInWordsIs": "flipkart",
             "dayInWordsOf": "about"

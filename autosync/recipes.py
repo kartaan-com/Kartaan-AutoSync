@@ -684,7 +684,7 @@ def _reports_centre(kind: str, sub_kind: str, why_it_is: str) -> Recipe:
             # for exactly this (`content/flipkart.js:1382-1390`): a toast can vanish
             # between two looks on a slowed tab, and the row does not.
             Step(WAIT_FOR, find=Find(BY_TEXT, "successfully", exact=False, called="the confirmation"),
-                 or_find=Find(BY_TEXT, sub_kind, near="To {day_in_words}",
+                 or_find=Find(BY_TEXT, sub_kind, near="{first_day_in_words} To {day_in_words}",
                               day_in_words_is=FLIPKART_WRITES_IT,
                               day_in_words_of=THE_DAY_IT_IS_ABOUT,
                               called=f"the {why_it_is} request in the requested list"),
@@ -705,14 +705,12 @@ def _reports_centre(kind: str, sub_kind: str, why_it_is: str) -> Recipe:
             # and fetches nothing -- and on the night it finds exactly one, that
             # one is whichever report happened to be alone, which is worse.
             #
-            # **WHY THE END DATE AND NOT THE START.** A row reads
+            # **BY BOTH ENDS OF THE RANGE.** A row reads
             # `Fulfilment Reports  Orders  05 Jun 2026 To 06 Jun 2026
-            # Generated`. The range asked for is [the day before, the day], so
-            # the END is the day actually being fetched and is the only part of
-            # the row that names it. The reference matches the date after
-            # `" To "` for exactly this reason (`findReportRowDownloadBtn`), and
-            # the word `To` is carried across with it -- without it, last
-            # night's row, whose START is today's day, matches just as well.
+            # Generated`, and the range asked for is [the day before, the day],
+            # or the typed stretch. By the end alone a longer range ending the
+            # same day took last night's ready file and named it for the whole
+            # stretch (his Flipkart payments, 28 Dec 2026).
             #
             # **AND THE WAIT IS NARROWED TOO, not only the taking.** Waiting for
             # any "Generated" anywhere and then looking for this day's Download
@@ -757,7 +755,7 @@ def _reports_centre(kind: str, sub_kind: str, why_it_is: str) -> Recipe:
             # somebody else's finished row hands the next step a report that is
             # still being built -- the same reason the day is asked of both.
             Step(WAIT_FOR, find=Find(BY_TEXT, "Generated", exact=False,
-                                     near="To {day_in_words}", called="a finished report",
+                                     near="{first_day_in_words} To {day_in_words}", called="a finished report",
                                      also_saying=sub_kind,
                                      day_in_words_is=FLIPKART_WRITES_IT,
                                      day_in_words_of=THE_DAY_IT_IS_ABOUT),
@@ -772,7 +770,7 @@ def _reports_centre(kind: str, sub_kind: str, why_it_is: str) -> Recipe:
             # the word is enough here, because the row is already pinned** by the
             # day and by the report's own kind, and the reference matches a
             # download control in the row by the word alone.
-            Step(TAKE_FILE, find=Find(BY_ROLE_AND_TEXT, "Download", exact=False, near="To {day_in_words}",
+            Step(TAKE_FILE, find=Find(BY_ROLE_AND_TEXT, "Download", exact=False, near="{first_day_in_words} To {day_in_words}",
                                       also_saying=sub_kind,
                                       day_in_words_is=FLIPKART_WRITES_IT,
                                       day_in_words_of=THE_DAY_IT_IS_ABOUT),
