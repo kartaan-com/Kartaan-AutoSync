@@ -1,7 +1,7 @@
 {
   "record": "security",
-  "commit": "0938b42",
-  "commit_note": "0938b42 is afbf861 (the last code and checks change) plus the asks and working records and main's version.json announce. Read on 1145121 (every program line); afbf861 adds only a checks file.",
+  "commit": "21b77dd",
+  "commit_note": "21b77dd is 0938b42 plus the asks and working records only. 0938b42 is afbf861 (the last code and checks change) plus the asks and working records and main's version.json announce. Read on 1145121 (every program line); afbf861 adds only a checks file.",
   "run_at": "28 Dec 2026",
   "tool": "A separate fresh Opus security read (no new permission, host, secret or data; nothing private in a log line; typed dates only dates; no business name or trade word; no test code in the live extension).",
   "invoked_as": "Agent (model opus), read-only: git diff v0.1.58 (to bc2b832), then the same reader on git diff bc2b832 1145121 in D:\\Kartaan\\work\\R1313-A\\autosync.",
