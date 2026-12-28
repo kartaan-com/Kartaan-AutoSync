@@ -1,48 +1,16 @@
 {
- "record": "proving",
- "commit": "8ca0275",
- "commit_note": "Proved on cfd9114, the last code commit. It and 8451bdb add only checks files and tools/proven_survivors.json (no program line) on top of 489a9b1, the commit the review and security records name; the program lines are the ones 489a9b1 holds; 8ca0275 adds the asks and working records.",
- "run_at": "24 Dec 2026, three runs on this computer, about 23 minutes each, slot 1 (the last 12:54 to 13:30 IST).",
- "tool": "D:/Control/tools/proving_gate.py here (slot 1): python tools/proving.py --against v0.1.57, the ERP's prover pointed at this repository: each changed program line is changed on purpose and the covering checks must go red.",
- "invoked_as": "proving_gate.py here R1200-1 D:/Kartaan/work/r1200-1-prove <commit> -- python tools/proving.py --against v0.1.57 (Python 3.12 first in PATH, KARTAAN = a fresh ERP clone)",
- "ran_by": "The R1200-1 finisher builder sessions (Sonnet 5.5, workers for Kartaan Control).",
- "scope": "Every changed program line between v0.1.57 and cfd9114 in the 12 files the round changed; the two version lines are not counted.",
- "found": [
-  "First run, on 489a9b1: 427 deliberate changes, 50 survived and one crashed with no reason: the first checks were too shallow (removing the climb to the parent row still passed).",
-  "Second run, on 8451bdb, after 25 checks were added for those lines (read by Kartaan Control): 11 survived and one crash with no reason.",
-  "Final run, on cfd9114, after 5 more checks: 427 deliberate changes, 312 run (115 would not parse), 298 caught by a check, 8 ended in a crash (noticed by the checks file failing to load), 4 hung and were stopped (counted as caught), 6 survived and all 6 are accepted with a reason. 'every deliberate change was either caught or recorded with a reason', exit 0.",
-  "The proving needed two rounds of added checks before it passed."
- ],
- "survivors": [
-  {
-   "file": "extension/driver.js",
-   "line": 2208,
-   "why": "the return that ends the climb gives undefined instead of null and the next step (filter) drops both alike"
-  },
-  {
-   "file": "extension/driver.js",
-   "line": 2225,
-   "why": "onlyTheNewRows filter returns undefined instead of false; Array.filter treats both as leave out"
-  },
-  {
-   "file": "extension/walk.js",
-   "line": 1196,
-   "why": "last return of clickTheNewRow gives undefined instead of null; its callers only test truthiness"
-  },
-  {
-   "file": "extension/nightly.js",
-   "line": 1681,
-   "why": "the default of collecting is never used: its only caller always passes the argument"
-  },
-  {
-   "file": "autosync/browser.py",
-   "line": 683,
-   "why": "two or-to-and changes: every Find that gets there answers the same either way, the refusals above leave one shape"
-  },
-  {
-   "file": "autosync/browser.py",
-   "line": 683,
-   "why": "second or-to-and change on the same line, same reason"
-  }
- ]
+  "record": "proving",
+  "commit": "afbf861",
+  "commit_note": "afbf861 is the last code commit; after 1145121 (the commit the review and security records name for program lines) it adds only a checks file.",
+  "run_at": "28 Dec 2026, on this computer, slot 1, about 3 minutes each run.",
+  "tool": "D:/Control/tools/proving_gate.py here: python tools/proving.py --against v0.1.58, each changed program line changed on purpose and the covering checks must go red.",
+  "invoked_as": "proving_gate.py here R1313-A D:/Kartaan/work/R1313-A/prove afbf861 -- python tools/proving.py --against v0.1.58 (Python 3.12 first in PATH, KARTAAN = an ERP clone)",
+  "ran_by": "The R1313-A AutoSync builder session (Sonnet 5.6).",
+  "scope": "Every changed program line between v0.1.58 and afbf861 in 7 files.",
+  "found": [
+    "First run, on 1145121: 37 deliberate changes, 29 run, 3 survived in extension/nightly.js (lines 1688, 1818, 1895): no check noticed them.",
+    "Second run, on afbf861, after 3 checks were added: 37 changes, 29 run (8 would not parse), 29 caught, 0 survived, exit 0.",
+    "A first run started from the wrong folder stopped at once and proved nothing."
+  ],
+  "survivors": []
 }

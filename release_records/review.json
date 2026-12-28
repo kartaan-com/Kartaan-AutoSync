@@ -1,4 +1,17 @@
 {
+  "record": "review",
+  "commit": "afbf861",
+  "commit_note": "Read on bc2b832 and the fix on 1145121; afbf861 adds only a checks file.",
+  "run_at": "28 Dec 2026.",
+  "tool": "A separate fresh Opus code reader.",
+  "invoked_as": "Agent (model opus), read-only: git diff v0.1.58 in D:\\Kartaan\\work\\R1313-A\\autosync, then the same reader on the fix.",
+  "ran_by": "A sub-agent that wrote none of the code.",
+  "found": [
+    "HIGH: a Flipkart request still building was collected under a different first day than asked, so its row could never match. Fixed: the first day is kept at ask time, and an ask that does not cover what is wanted is made again.",
+    "MEDIUM (second read): a replacement request that failed before pressing Request left the old held ask. Fixed: the old ask is let go first, with a check.",
+    "LOW, left: in the unpadded day-first spelling a first day 3 also sits inside 13; Flipkart's list writes month-first.",
+    "LOW, left: an ask held by 0.1.58 or earlier carries no first day, so it is collected under tonight's range as before."
+  ],
   "builder": "R1313-A AutoSync builder (claude-sonnet-5-6)",
   "reader": "fresh Opus sub-agent (code), and a second fresh Opus sub-agent (security); neither wrote any of it",
   "changes": [
