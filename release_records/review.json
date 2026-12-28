@@ -16,6 +16,12 @@
   "reader": "fresh Opus sub-agent (code), and a second fresh Opus sub-agent (security); neither wrote any of it",
   "changes": [
     {
+      "what": "main's own announce of the released 0.1.58, merged in before the tag (added by the builder at pretag, after the reads)",
+      "files": ["version.json"],
+      "needed_by": {"BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": ["YES 1"]},
+      "reason": "the tag has to sit on main, which already holds this announce"
+    },
+    {
       "what": "a Flipkart Reports Centre row is taken only when both its first and last day match (payments and orders)",
       "files": [
         "extension/walk.js",
