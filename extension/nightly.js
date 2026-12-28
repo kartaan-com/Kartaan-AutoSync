@@ -23,7 +23,7 @@
  * for none of them at all.
  */
 
-import { MOST_DAYS_IN_A_RANGE_FILE } from './walk.js';
+import { MOST_DAYS_IN_A_RANGE_FILE, daysBefore } from './walk.js';
 import { STARTED_AFTER_IDLE } from './idle.js';
 
 /* What the night's own record is called in storage. */
@@ -1669,6 +1669,11 @@ function theDaysAsked(night, reportId) {
   });
 }
 
+/** The first day a Flipkart request starting at `fromDay` and ending on `day` asks for: one day, or none named, is its two-day range. */
+function theFirstDayFlipkartIsAsked(fromDay, day) {
+  return fromDay && fromDay < day ? fromDay : daysBefore(day, 1);
+}
+
 /** `{ fromDay }` when this walk is the one request for a range, else nothing -- what a re-check must remember. */
 function theRangeFromFor(night, reportId, day) {
   const piece = ASKS_A_RANGE.includes(reportId) ? thePiecesOfTheDays(theDaysAsked(night, reportId), reportId).find((one) => one.to === day) : null;
@@ -1680,10 +1685,11 @@ function theRangeFromFor(night, reportId, day) {
  *  after it are walked as the single days they are. */
 async function theRangeForThisWalk(chrome, night, reportId, day, collecting = false) {
   /* **A COLLECT OF A ONE-A-NIGHT REPORT TAKES ITS RANGE FROM THE ASK ALONE**, never from tonight's typed range: a held single day collected on a night whose range ends on the same day would otherwise be named, and recorded as landed, for the whole range. */
-  const range = collecting && ONE_AT_A_TIME.includes(reportId) ? {} : theRangeFromFor(night, reportId, day);
+  const ofTheAsk = collecting && (ONE_AT_A_TIME.includes(reportId) || (spendsTheAllowance(reportId) && await whatRangeWasHeld(chrome, reportId, day)));
+  const range = ofTheAsk ? {} : theRangeFromFor(night, reportId, day);
   if (range.fromDay) return { fromDay: range.fromDay, namedAsARange: true };
   /* **A HELD ASK KEEPS THE START DAY OF ITS PIECE**, so its collect, tonight or on a later night, names and records the whole piece and not its last day alone. */
-  const heldFrom = ASKS_A_RANGE.includes(reportId) ? await whatRangeWasHeld(chrome, reportId, day) : '';
+  const heldFrom = ASKS_A_RANGE.includes(reportId) && (collecting || !spendsTheAllowance(reportId)) ? await whatRangeWasHeld(chrome, reportId, day) : '';
   return heldFrom ? { fromDay: heldFrom, namedAsARange: true } : { fromDay: '' };
 }
 
@@ -1807,7 +1813,13 @@ async function startTheNextOne(chrome, { startAWalk, at, tellKartaan = null, the
       }
     }
     // eslint-disable-next-line no-await-in-loop
-    const askedAlready = await whatThatWasAskedUnder(chrome, next, day);
+    let askedAlready = await whatThatWasAskedUnder(chrome, next, day);
+    /* **FLIPKART'S ROW IS TAKEN BY BOTH ITS DAYS, SO A HELD ASK IS COLLECTED ONLY UNDER ITS OWN FIRST DAY (R1313-A).** One that starts later than what is wanted now does not cover it, and is asked again. */
+    if (askedAlready && spendsTheAllowance(next)) {
+      // eslint-disable-next-line no-await-in-loop
+      const held = await whatRangeWasHeld(chrome, next, day);
+      if (held && theFirstDayFlipkartIsAsked(held, day) > theFirstDayFlipkartIsAsked(theRangeFromFor(night, next, day).fromDay, day)) askedAlready = null;
+    }
     /* **A REPORT THE PLATFORM ONLY GIVES FOR ITS NEWEST DAY IS LEFT OUT OF AN
      * OLDER ONE (his ruling, 2026-09-16), before anything is opened.** */
     const onlyNewest = whyOnlyItsNewestDay(night, next, day);
@@ -1875,6 +1887,14 @@ async function startTheNextOne(chrome, { startAWalk, at, tellKartaan = null, the
     if (spendsTheAllowance(next) && !askedAlready) {
       // eslint-disable-next-line no-await-in-loop
       await oneWasAskedFor(chrome, { counting: thatOneAndThatDay(next, day) });
+      /* The first day this request is made with, kept for its collect -- written now because the walk that finds it still building cannot say it.
+       * An older ask that did not cover it is let go first, so a request that never gets pressed is asked again and not only looked for. */
+      // eslint-disable-next-line no-await-in-loop
+      await forgetTheHeldAsk(chrome, thatOneAndThatDay(next, day));
+      // eslint-disable-next-line no-await-in-loop
+      const ranges = (await chrome.storage.local.get(WHAT_THE_RANGE_HELD))[WHAT_THE_RANGE_HELD] || {};
+      // eslint-disable-next-line no-await-in-loop
+      await chrome.storage.local.set({ [WHAT_THE_RANGE_HELD]: { ...ranges, [thatOneAndThatDay(next, day)]: theRangeFromFor(night, next, day).fromDay || day } });
     }
     try {
       // eslint-disable-next-line no-await-in-loop

@@ -3019,6 +3019,36 @@ if (ran !== EXPECTED) {
   check('R1200-1: a Drive that cannot be read leaves the day owed and asked, not skipped', unreadableWalk.started.length === 1 && unreadableWalk.started[0].dataDate === '2026-12-22');
 }
 
+/* R1313-A: a Flipkart ask still building is collected under the days it was asked with, or asked again when it does not cover what is wanted now. */
+{
+  const two = async (report, first, second) => {
+    const { chrome } = installFakeChrome();
+    const walk = aWalkThat();
+    const night = { doing: [report], mayAskFor: 20, openAt: 'https://x.invalid/', canGoBack: [report] };
+    await startTheNight(chrome, { ...night, at: 1, ...first });
+    await carryTheNightOn(chrome, { ...walk, at: 2 });
+    walk.itFinished({ state: 'still-waiting', reportId: report, theirId: first.dataDate, dataDate: first.dataDate });
+    await carryTheNightOn(chrome, { ...walk, at: 3 });
+    await endTheNight(chrome, { at: 3, why: 'Stop' });
+    await startTheNight(chrome, { ...night, at: 4, ...second });
+    const next = aWalkThat();
+    await carryTheNightOn(chrome, { ...next, at: 5 });
+    return { ...next.started[0], held: await whatThatWasAskedUnder(chrome, report, second.dataDate) };
+  };
+  const one = { dataDate: '2026-12-25', latestDay: '2026-12-25' };
+  const wide = { dataDate: '2026-12-25', latestDay: '2026-12-26', days: Array.from({ length: 23 }, (_, k) => `2026-12-${String(k + 3).padStart(2, '0')}`) };
+  const narrowThenWide = await two('fk_payments', one, wide);
+  check('R1313-A: a held one-night ask does not cover a typed range ending the same day, which is asked again',
+    !narrowThenWide.askedAlready && narrowThenWide.fromDay === '2026-12-03');
+  check('R1313-A: the older ask that did not cover it is let go, so a request never pressed is asked again, not only looked for', narrowThenWide.held === null);
+  const wideThenNight = await two('fk_payments', wide, one);
+  check('R1313-A: a held typed range is collected under its own first day when the night wants only its last',
+    Boolean(wideThenNight.askedAlready) && wideThenNight.fromDay === '2026-12-03');
+  const orders = await two('fk_orders', one, { dataDate: '2026-12-25', latestDay: '2026-12-26', days: ['2026-12-25'] });
+  check('R1313-A: held 30-day orders are collected under their own first day when that day alone is asked',
+    Boolean(orders.askedAlready) && orders.fromDay === '2026-11-26');
+}
+
 reachedTheEnd = true;
 console.log(failures ? `\n${failures} FAILED (${ran} checks)` : `\nall ${ran} checks passed`);
 process.exit(failures ? 1 : 0);
