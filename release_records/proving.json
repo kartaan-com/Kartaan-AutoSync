@@ -1,7 +1,7 @@
 {
   "record": "proving",
-  "commit": "afbf861",
-  "commit_note": "afbf861 is the last code commit; after 1145121 (the commit the review and security records name for program lines) it adds only a checks file.",
+  "commit": "0938b42",
+  "commit_note": "0938b42 is afbf861 (the last code and checks change) plus the asks and working records and main's version.json announce. afbf861 is the last code commit; after 1145121 (the commit the review and security records name for program lines) it adds only a checks file.",
   "run_at": "28 Dec 2026, on this computer, slot 1, about 3 minutes each run.",
   "tool": "D:/Control/tools/proving_gate.py here: python tools/proving.py --against v0.1.58, each changed program line changed on purpose and the covering checks must go red.",
   "invoked_as": "proving_gate.py here R1313-A D:/Kartaan/work/R1313-A/prove afbf861 -- python tools/proving.py --against v0.1.58 (Python 3.12 first in PATH, KARTAAN = an ERP clone)",

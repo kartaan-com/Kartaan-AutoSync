@@ -1,7 +1,7 @@
 {
   "record": "review",
-  "commit": "afbf861",
-  "commit_note": "Read on bc2b832 and the fix on 1145121; afbf861 adds only a checks file.",
+  "commit": "0938b42",
+  "commit_note": "0938b42 is afbf861 (the last code and checks change) plus the asks and working records and main's version.json announce. Read on bc2b832 and the fix on 1145121; afbf861 adds only a checks file.",
   "run_at": "28 Dec 2026.",
   "tool": "A separate fresh Opus code reader.",
   "invoked_as": "Agent (model opus), read-only: git diff v0.1.58 in D:\\Kartaan\\work\\R1313-A\\autosync, then the same reader on the fix.",
@@ -15,9 +15,62 @@
   "builder": "R1313-A AutoSync builder (claude-sonnet-5-6)",
   "reader": "fresh Opus sub-agent (code), and a second fresh Opus sub-agent (security); neither wrote any of it",
   "changes": [
-    {"what": "a Flipkart Reports Centre row is taken only when both its first and last day match (payments and orders)", "files": ["extension/walk.js", "extension/recipes.json", "autosync/recipes.py", "autosync/browser_door.py", "autosync/browser.py"], "belongs_to": {"BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": ["YES 1"]}},
-    {"what": "a Flipkart request still building is collected under the first day it was asked with, and asked again when it does not cover what is wanted now", "files": ["extension/nightly.js"], "needed_by": {"BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": ["YES 1"]}, "reason": "with both days matched, a held request could otherwise never be found"},
-    {"what": "checks for both of the above", "files": ["extension/walk.test.js", "extension/recipes.test.js", "extension/nightly.test.js", "autosync/browser_door_checks.py", "autosync/recipes_checks.py", "tools/export_recipes_checks.py"], "needed_by": {"BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": ["YES 1"]}, "reason": "they hold the fix"},
-    {"what": "version 0.1.59", "files": ["extension/manifest.json", "extension/bridge.js"], "needed_by": {"BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": ["YES 1"]}, "reason": "the release carrying the fix needs its own version"}
+    {
+      "what": "a Flipkart Reports Centre row is taken only when both its first and last day match (payments and orders)",
+      "files": [
+        "extension/walk.js",
+        "extension/recipes.json",
+        "autosync/recipes.py",
+        "autosync/browser_door.py",
+        "autosync/browser.py"
+      ],
+      "belongs_to": {
+        "BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": [
+          "YES 1"
+        ]
+      }
+    },
+    {
+      "what": "a Flipkart request still building is collected under the first day it was asked with, and asked again when it does not cover what is wanted now",
+      "files": [
+        "extension/nightly.js"
+      ],
+      "needed_by": {
+        "BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": [
+          "YES 1"
+        ]
+      },
+      "reason": "with both days matched, a held request could otherwise never be found"
+    },
+    {
+      "what": "checks for both of the above",
+      "files": [
+        "extension/walk.test.js",
+        "extension/recipes.test.js",
+        "extension/nightly.test.js",
+        "autosync/browser_door_checks.py",
+        "autosync/recipes_checks.py",
+        "tools/export_recipes_checks.py"
+      ],
+      "needed_by": {
+        "BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": [
+          "YES 1"
+        ]
+      },
+      "reason": "they hold the fix"
+    },
+    {
+      "what": "version 0.1.59",
+      "files": [
+        "extension/manifest.json",
+        "extension/bridge.js"
+      ],
+      "needed_by": {
+        "BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": [
+          "YES 1"
+        ]
+      },
+      "reason": "the release carrying the fix needs its own version"
+    }
   ]
 }
