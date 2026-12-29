@@ -206,6 +206,22 @@ COLUMNS_BEFORE_ORDER_ITEM = PLAIN_FIELDS + CHARGE_COLUMNS + WHAT_HAPPENED_COLUMN
 
 COLUMNS = COLUMNS_BEFORE_ORDER_ITEM + ORDER_ITEM_COLUMNS
 
+# **WHAT A PLATFORM NEVER HAS (D2211, B5).** The run writes these words into each of these cells, and both the run and the ERP read them as blank.
+# **THE SAME LIST AS THE ERP's `NOT_FOR_PLATFORM` (`sheet-store.js`)**, pinned by `sales_checks`. Shopsy is read with Flipkart's.
+NOT_FOR_PLATFORM_WORDS = "not for this platform"
+NOT_FOR_PLATFORM = {
+    "meesho": ("isShopsy", "orderItemId", "charge_collectionFee", "charge_penalty"),
+    "flipkart": ("charge_returnPremium", "charge_warehousing"),
+    "amazon": ("isShopsy", "orderItemId", "charge_collectionFee", "charge_penalty", "charge_returnPremium", "charge_warehousing",
+               "charge_returnShipping"),
+}
+
+
+def never_for(platform: str) -> Tuple[str, ...]:
+    """The columns a sale of this platform never has."""
+    return NOT_FOR_PLATFORM.get("flipkart" if platform == "shopsy" else platform, ())
+
+
 # **THE COLUMNS THE ERP WRITES AND THE RUN NEVER DOES (P15 piece 4, D462).** A write of a whole row from a copy read earlier puts the ERP's own cells
 # back to what the run read: a blank `took` put back is a sale taken off stock a second time. The run writes only the cells it changed, and
 # `ledger.plan` refuses a reading that would change one of these (`ledger_checks` pins this list to the sheet's own "comes back from Kartaan" set).

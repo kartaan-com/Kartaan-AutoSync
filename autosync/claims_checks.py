@@ -109,8 +109,10 @@ COLS = list(sales.COLUMNS)
 
 
 def sheet_with_row(order, sku="RING"):
-    row = sales.the_row_for(sales.Sale(platform="meesho", order_id=order, sku=sku, on="2026-09-20", qty=1, gmv="100"))
-    return [COLS, list(row)]
+    row = list(sales.the_row_for(sales.Sale(platform="meesho", order_id=order, sku=sku, on="2026-09-20", qty=1, gmv="100")))
+    for column in sales.never_for("meesho"):  # as a sheet the run has written holds it (B5)
+        row[COLS.index(column)] = sales.NOT_FOR_PLATFORM_WORDS
+    return [COLS, row]
 
 
 def a_claims_reading(day, *those):
@@ -444,6 +446,11 @@ check("every row of both sheets is counted in the file", _holes is not None and 
 
 _fk_one = [COLS, list(sales.the_row_for(sales.Sale(platform="flipkart", order_id="OD111", sku="RING", on="2026-04-20", qty=1, gmv="100")))]
 _fk_pair = [COLS, _fk_one[1], list(sales.the_row_for(sales.Sale(platform="flipkart", order_id="OD111", sku="CHAIN", on="2026-04-20", qty=1, gmv="80")))]
+
+
+for _row in (_fk_one[1], _fk_pair[2]):  # as a sheet the run has written holds them (B5)
+    for _column in sales.never_for("flipkart"):
+        _row[COLS.index(_column)] = sales.NOT_FOR_PLATFORM_WORDS
 
 
 def fk_claims_reading(day, *those):
