@@ -17,27 +17,35 @@
   "changes": [
     {
       "what": "main's own announce of the released 0.1.58, merged in before the tag (added by the builder at pretag, after the reads)",
-      "files": ["version.json"],
-      "needed_by": {"BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": ["YES 1"]},
+      "files": [
+        "version.json"
+      ],
+      "needed_by": {
+        "BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": [
+          "YES 1"
+        ]
+      },
       "reason": "the tag has to sit on main, which already holds this announce"
     },
     {
-      "what": "a Flipkart Reports Centre row is taken only when both its first and last day match (payments and orders)",
+      "what": "the tax % of a Flipkart sale is its listing's tax code (his D2228), written once; the Shopsy mark is the payments file's Shopsy Order column (his D2229)",
       "files": [
-        "extension/walk.js",
-        "extension/recipes.json",
-        "autosync/recipes.py",
-        "autosync/browser_door.py",
-        "autosync/browser.py"
+        "autosync/ledger.py",
+        "autosync/listings.py",
+        "autosync/payments.py",
+        "autosync/reading.py",
+        "autosync/sales.py",
+        "autosync/ledger_sheet.py"
       ],
       "belongs_to": {
-        "BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": [
-          "YES 1"
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "YES 2",
+          "BUILD 3"
         ]
       }
     },
     {
-      "what": "a Flipkart request still building is collected under the first day it was asked with, and asked again when it does not cover what is wanted now",
+      "what": "the payments files already read are read once more, so sales already paid get their paid price and Shopsy mark",
       "files": [
         "extension/nightly.js"
       ],
@@ -49,7 +57,7 @@
       "reason": "with both days matched, a held request could otherwise never be found"
     },
     {
-      "what": "checks for both of the above",
+      "what": "checks for the price, the tax %, the Shopsy mark and an exchange of an exchange (one row per item, already live since 0.1.49)",
       "files": [
         "extension/walk.test.js",
         "extension/recipes.test.js",

@@ -1373,6 +1373,100 @@ _unkeyed = answered(lambda: read_as("fk_payments", "flipkart_fk_payments_2026-08
 check("A10: a file with no NEFT id column is read as before, without a key, not refused",
       _unkeyed is not None and _unkeyed[0].sales[0].notes is None)
 
+# ------------------------------------------------------------ R1313 B1, B4, D3: a Flipkart sale's price, its GST rate, and a replacement
+def a_flipkart_payment_line(item, price, shopsy="No", order="OD1", sku="DJ 14", settlement="10", payout=""):
+    said = {"Order ID": order, "Seller SKU": sku, "Bank Settlement Value (Rs.)": settlement, "Order item ID": item,
+            "Sale Amount (Rs.)": price, "Shopsy Order": shopsy}
+    return a_line(FLIPKART_HEADER, **said)
+
+
+def an_fk_orders_file(*items):
+    cols = ["order_item_id", "order_id", "order_date", "order_item_status", "sku", "quantity"]
+    rows = [[f"OI:{item}", order, "2026-10-02 10:00:00", "DELIVERED", f"SKU:{sku}", qty] for item, order, sku, qty in items]
+    return a_spreadsheet([("Help", [["How to read"]]), ("Orders", [cols] + rows)])
+
+
+def an_fk_listings_file(*listed, codes=None):
+    head = ["Seller SKU Id", "Product Title", "Flipkart Serial Number", "Listing ID", "System Stock count", "MRP",
+            "Your Selling Price", "Bank Settlement", "Listing Status", "Inactive Reason", "Sub-category", "Tax Code"]
+    help_row = ["Your Identifier for a product"] + [""] * (len(head) - 1)
+    rows = [[sku, "Name", serial, "L1", "1", "999", price, "1", "ACTIVE", "", sub, (codes or {}).get(serial, "")] for sku, serial, price, sub in listed]
+    return a_spreadsheet([("Listings", [head, help_row] + rows)])
+
+
+def a_flipkart_night(the_sheet, orders=None, payments=None, listings=None, already=()):
+    files, bodies = {}, {}
+    for report, kind, made in (("fk_orders", "orders", orders), ("fk_payments", "payments", payments), ("fk_listings", "listings", listings)):
+        for day, body in (made or {}).items():
+            files.setdefault(report, []).append(a_folder_file(f"{kind}-{day}", f"flipkart_fk_{kind}_{day}.xlsx"))
+            bodies[f"{kind}-{day}"] = body
+    return a_night(the_sheet, files, bodies, already=already)
+
+
+_fk = TheSheet([list(sales.COLUMNS)])
+_listing = {"2026-10-01": an_fk_listings_file(("DJ 14", "SERIAL2", "150", "shopsy_earring"), ("DJ 14", "SERIAL1", "199", "earring"),
+                                              ("OLD", "SERIAL3", "50", "earring"), codes={"SERIAL1": "GST_3", "SERIAL2": "GST_18"})}
+_listing["2026-09-01"] = an_fk_listings_file(("DJ 14", "SERIAL1", "111", "earring"))
+_night = answered(lambda: a_flipkart_night(
+    _fk, orders={"2026-10-02": an_fk_orders_file(("1", "OD1", "DJ 14", "1"), ("2", "OD2", "DJ 14", "2"), ("3", "OD3", "NONE", "1"))},
+    listings=_listing))
+
+
+def of(order, column, item=None, sku="DJ 14"):
+    name = sales.name_for("flipkart", order, sku) + (f"::OI:{item}" if item else "")
+    return (a_row(_fk.values, name) or {}).get(column)
+
+
+check("B1: a Flipkart sale with no payment yet carries the NEWEST listing file's Flipkart price (not Shopsy's, not an older file's), times its quantity",
+      (of("OD1", "gmv"), of("OD2", "gmv")) == ("199", "398"))
+check("B1: and a SKU the listing file does not name stays without a price", of("OD3", "gmv", sku="NONE") == "")
+check("B4: the tax % is the Flipkart listing's tax code (GST_3 is 3), and a SKU with none stays blank",
+      (of("OD1", "taxPct"), of("OD2", "taxPct"), of("OD3", "taxPct", sku="NONE")) == ("3", "3", ""))
+check("B4: and with no payment yet there is no Shopsy mark", of("OD1", "isShopsy") == "")
+_paid = {"2026-10-12": a_flipkart_file(a_flipkart_payment_line("1", "180", "Yes"), a_flipkart_payment_line("1", "0", "Yes", settlement="-5"),
+                                       a_flipkart_payment_line("2", "-398", "No", order="OD2"))}
+answered(lambda: a_flipkart_night(_fk, payments=_paid, listings=_listing))
+check("B1/B4: the payments file's price for that item replaces the listing price (a nought or minus line says none), and its Shopsy mark is yes or no",
+      (of("OD1", "gmv"), of("OD1", "isShopsy"), of("OD2", "gmv"), of("OD2", "isShopsy")) == ("180", "yes", "398", "no"))
+answered(lambda: a_flipkart_night(_fk, listings=_listing))
+check("B1: and the listing price never comes back over the paid one", of("OD1", "gmv") == "180")
+answered(lambda: a_flipkart_night(_fk, listings={"2026-10-20": an_fk_listings_file(("DJ 14", "SERIAL1", "199", "earring"), codes={"SERIAL1": "GST_5"})}))
+check("B4: a later change of the listing's tax code does not restate a sale already made", of("OD1", "taxPct") == "3")
+
+# **A RE-READ OF OLD FILES:** the payments file that states the price is OLDER than the row's last payment, and must still price it.
+_late = TheSheet(sheet_with(an_order("flipkart", "OD9", "DJ 14", payments_on="2026-11-01", order_item_id="OI:9")))
+_late_values = [list(r) for r in _late.values]
+_late_values[1][list(_late_values[0]).index("gmv")] = "199"
+_late.values = _late_values
+answered(lambda: a_flipkart_night(_late, payments={"2026-10-05": a_flipkart_file(a_flipkart_payment_line("9", "170", order="OD9"))}))
+check("B1: a payments file older than the row's last payment still gives the paid price of that sale",
+      (a_row(_late.values, sales.name_for("flipkart", "OD9", "DJ 14")) or {}).get("gmv") == "170")
+
+# A row written before each item had its own id (D1616) takes its order + SKU's one item; with two items it takes neither.
+_old = TheSheet(sheet_with(an_order("flipkart", "OD5", "DJ 14"), an_order("flipkart", "OD6", "DJ 14")))
+answered(lambda: a_flipkart_night(_old, payments={"2026-10-05": a_flipkart_file(
+    a_flipkart_payment_line("51", "170", order="OD5"), a_flipkart_payment_line("61", "160", order="OD6"),
+    a_flipkart_payment_line("62", "150", order="OD6"))}))
+check("B1: a row with no item id takes the price of its order's one item, and neither of two",
+      [(a_row(_old.values, sales.name_for("flipkart", order, "DJ 14")) or {}).get("gmv") for order in ("OD5", "OD6")] == ["170", "199"])
+
+# D3: an exchange of an exchange is three items of one order and SKU: three rows, each with its own price, each to leave the shelf once.
+_swap = TheSheet([list(sales.COLUMNS)])
+_three = {"2026-10-02": an_fk_orders_file(("71", "OD7", "DJ 14", "1"), ("72", "OD7", "DJ 14", "1"), ("73", "OD7", "DJ 14", "1"))}
+_three_paid = {"2026-10-12": a_flipkart_file(a_flipkart_payment_line("72", "150", order="OD7"), a_flipkart_payment_line("73", "140", order="OD7"))}
+answered(lambda: a_flipkart_night(_swap, orders=_three, payments=_three_paid, listings=_listing))
+answered(lambda: a_flipkart_night(_swap, orders=_three, payments=_three_paid, listings=_listing))
+_rows = [dict(zip(_swap.values[0], cells)) for cells in _swap.values[1:]]
+check("D3: an exchange of an exchange is three rows, one per item, however often the files are read, each with its own price",
+      sorted((r["orderItemId"], r["gmv"]) for r in _rows) == [("OI:71", "199"), ("OI:72", "150"), ("OI:73", "140")])
+
+_no_columns = answered(lambda: tool.read_payments(tool.a_table_to_ask_with("flipkart"), "flipkart", "2026-10-05"))
+_gone = answered(lambda: read_as("fk_payments", "flipkart_fk_payments_2026-10-05.xlsx",
+                                 a_flipkart_file(a_flipkart_line("OD1", "DJ 14", "1"), rename={"Sale Amount (Rs.)": "Something Else"})))
+check("B1: a payments file whose price column has moved says so, and still reads its money",
+      _no_columns is not None and _gone is not None and _gone[0].sales[0].settlement == "1"
+      and any("Sale Amount (Rs.)" in line for line in _gone[0].set_aside))
+
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
 HIS_FILES_GROUP = 6
@@ -1381,7 +1475,7 @@ if failures:
     print(f"{len(failures)} FAILED: {failures}")
     sys.exit(1)
 WITHOUT = ran - real_ran
-if WITHOUT != 95 + 22 + 17 + 8 + 2 + 3 + 5 + 3 + 5 + 14 + 9 + 4 + 2 + 1 + 1 + 2 + 1 + 1 + 1 + 1:  # one 1 is N018 (AU3 #6), the other AP11 proving, the 14 are A90d proving, the 9 A90e (D581), the 6 A90f (D582)
-    print(f"FAIL  checks went missing -- {WITHOUT} ran without his files, 197 expected")
+if WITHOUT != 95 + 22 + 17 + 8 + 2 + 3 + 5 + 3 + 5 + 14 + 9 + 4 + 2 + 1 + 1 + 2 + 1 + 1 + 1 + 1 + 11:  # one 1 is N018 (AU3 #6), the other AP11 proving, the 14 are A90d proving, the 9 A90e (D581), the 6 A90f (D582)
+    print(f"FAIL  checks went missing -- {WITHOUT} ran without his files, 208 expected")
     sys.exit(1)
 print(f"all {ran} checks passed" + ("" if real_ran == HIS_FILES_GROUP else f" ({HIS_FILES_GROUP - real_ran} of his real-file checks not run -- the files are elsewhere)"))

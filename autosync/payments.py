@@ -36,7 +36,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 from orders import CAME_BACK, DELIVERED, NotRead, _unwrap_flipkart_sku, a_figure, the_day_in
-from sales import CHARGE_COLUMNS, CHARGE_IDS, Sale
+from sales import CHARGE_COLUMNS, CHARGE_IDS, Paid, Sale
 from table import CannotRead, Row, Table
 
 AMAZON = "amazon"
@@ -79,6 +79,8 @@ class WhatWasPaid:
     # **WHICH SETTLEMENT THE FILE IS (Amazon's settlement file only, job 18).** Settlements are separate periods, so one order can be in
     # several; this is what tells two copies of one settlement from two settlements. Empty for every other kind of payments file.
     settlement_id: str = ""
+    # Flipkart only: the price and Shopsy mark each line states for its own item of an order (the ledger's `gmv` and `isShopsy`).
+    paid: Tuple[Paid, ...] = ()
 
     def says(self) -> str:
         return (
@@ -315,6 +317,11 @@ FLIPKART_CHARGES: Tuple[Tuple[str, str], ...] = (
 )
 FLIPKART_ORDER_ID = "Order ID"
 FLIPKART_SKU = "Seller SKU"
+# **THE PRICE AND SHOPSY MARK OF ONE ITEM (R1313 B1, B4).** Only a price above nought says anything: a fee or return line states 0. The file's own
+# `Item GST Rate (%)` is not read: it is 0.0 on every line of his files, so the rate comes from the listing's tax code (D2228).
+FLIPKART_ITEM_ID = "Order item ID"
+FLIPKART_PRICE = "Sale Amount (Rs.)"
+FLIPKART_SHOPSY = "Shopsy Order"
 # The settlement's heading carries its own formula after a line break, which the platform may reword; the start is the name.
 FLIPKART_SETTLEMENT_STARTS = "Bank Settlement Value"
 # **EACH FLIPKART PAYMENTS FILE IS ONE PAYOUT (PR1, A10), AND THE PAYOUT'S ID IS ITS NEFT ID.** An order's sale and its later return are paid in
@@ -402,6 +409,16 @@ def _flipkart_rebates(lines: "_Lines", found) -> List[str]:
     return [f"{said.count(one)} {one}" for one in sorted(set(said))]
 
 
+def _only_column(columns: Sequence[str], name: str) -> Optional[int]:
+    found = [at for at, one in enumerate(columns) if one.strip() == name]
+    return found[0] if len(found) == 1 else None
+
+
+def _above_nought(row: Row, at: Optional[int]) -> Optional[str]:
+    figure = None if at is None else a_decimal(_cell(row, at))
+    return None if figure is None or figure <= 0 else as_text(figure)
+
+
 def read_flipkart(rows: Table, data_date: str, extras: Optional[Dict[str, object]] = None) -> WhatWasPaid:
     columns = rows.columns
     order_at = _where(columns, FLIPKART_ORDER_ID)
@@ -410,6 +427,8 @@ def read_flipkart(rows: Table, data_date: str, extras: Optional[Dict[str, object
     places = _places(columns, FLIPKART_CHARGES)
     payout_at = [at for at, one in enumerate(columns) if one.strip() == FLIPKART_PAYOUT_ID]
 
+    item_at, price_at, shopsy_at = (_only_column(columns, one) for one in (FLIPKART_ITEM_ID, FLIPKART_PRICE, FLIPKART_SHOPSY))
+    paid_items: List[Paid] = []
     lines = _PayoutGroups()
     not_read = _the_refused(rows)
     nameless_money = 0
@@ -423,10 +442,19 @@ def read_flipkart(rows: Table, data_date: str, extras: Optional[Dict[str, object
             if paid is not None or charges:
                 nameless_money += 1
             continue
+        item = "" if item_at is None else _cell(row, item_at).strip().upper().replace("OI:", "")
+        price = _above_nought(row, price_at)
+        shopsy = "" if shopsy_at is None else _cell(row, shopsy_at).strip().lower()
+        shopsy = shopsy if shopsy in ("yes", "no") else None
+        if item and (price or shopsy):
+            paid_items.append(Paid(order_id, _unwrap_flipkart_sku(_cell(row, sku_at)), f"OI:{item}", price, shopsy))
         payout = "_".join(_cell(row, payout_at[0]).split()) if len(payout_at) == 1 else ""
         lines.put((order_id, _unwrap_flipkart_sku(_cell(row, sku_at))), paid, charges, PAYOUT_KEY + payout if payout and _PAYOUT_ID.match(payout) else "")
 
     aside: List[str] = []
+    missing = [name for name, at in ((FLIPKART_ITEM_ID, item_at), (FLIPKART_PRICE, price_at), (FLIPKART_SHOPSY, shopsy_at)) if at is None]
+    if missing:
+        aside.append(f"no single column {', '.join(repr(one) for one in missing)}, so the paid price or Shopsy mark was not read from it")
     if nameless_money:
         aside.append(f"{nameless_money} lines with money in them and no order id")
     for name, found in (extras or {}).items():
@@ -436,7 +464,7 @@ def read_flipkart(rows: Table, data_date: str, extras: Optional[Dict[str, object
             said = _lines_stating_money(name, found, lambda one: one.strip().lower().startswith("settlement value"))
             if said:
                 aside.append(said)
-    return WhatWasPaid(FLIPKART, lines.sales(FLIPKART, data_date), tuple(not_read), tuple(aside))
+    return WhatWasPaid(FLIPKART, lines.sales(FLIPKART, data_date), tuple(not_read), tuple(aside), paid=tuple(paid_items))
 
 
 # ---------------------------------------------------------------- Meesho
@@ -813,7 +841,7 @@ def the_columns_a_file_of(platform: str) -> Tuple[str, ...]:
     """Every column a payments file of that platform must have, in an order the reader can read. Asked of the reader's own lists."""
     key = (platform or "").strip().lower()
     if key == FLIPKART:
-        return (FLIPKART_ORDER_ID, FLIPKART_SKU, FLIPKART_SETTLEMENT_STARTS + " (Rs.)") + tuple(
+        return (FLIPKART_ORDER_ID, FLIPKART_SKU, FLIPKART_SETTLEMENT_STARTS + " (Rs.)", FLIPKART_ITEM_ID, FLIPKART_PRICE, FLIPKART_SHOPSY) + tuple(
             name for _, name in FLIPKART_CHARGES
         )
     if key == MEESHO:

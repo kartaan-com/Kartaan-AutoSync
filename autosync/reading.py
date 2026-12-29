@@ -130,7 +130,7 @@ WHAT_ORDERS_KNOWS = ("platform", "orderId", "on", "sku", "qty", "gmv", "status",
 # learns to write a column it did not, and every file is read once more -- which is safe, because reading a
 # file again writes the same figures and an older file never undoes a newer one (D150 rule 2).
 # **NOT CHANGED FOR `orderItemId` (D1616):** reading every old file again would split rows already in his sheet without him seeing which.
-READING_RULES = "orders-with-the-platforms-status-word-and-what-happened-india-day-a81-returns-in-the-ledger-a87-flipkart-payouts-added-pr1"
+READING_RULES = "orders-with-the-platforms-status-word-and-what-happened-india-day-a81-returns-in-the-ledger-a87-flipkart-payouts-added-pr1-flipkart-price-r1313"
 # Payments reports whose lines wait for their order (A81). Named in `ledger.py`, where the history date that ends the wait is asked.
 PAYMENTS_THAT_WAIT_FOR_THEIR_ORDERS = ledger.PAYMENTS_THAT_WAIT_FOR_THEIR_ORDERS
 
@@ -741,7 +741,7 @@ def _a_reading_of_the_rows(
         return (
             Reading(
                 report=how.report_id, on=day, knows=how.knows, sales=paid.sales, which=one.which,
-                only_existing=True, set_aside=paid.set_aside,
+                only_existing=True, set_aside=paid.set_aside, paid=paid.paid,
             ),
             len(paid.not_read),
         )
@@ -826,6 +826,28 @@ def a_notes_reading(
     if not said.notes and said.not_read:
         raise table.CannotRead(f"no row of {one.name or one.which} could be read; the first was {said.not_read[0]}")
     return said, when.isoformat()
+
+
+def the_listing_facts(listed: Dict[str, List[whats_new.InTheFolder]], bring_it_back: Callable[[str], bytes]) -> Optional[Reading]:
+    """The newest Flipkart listing file's selling price (for the sales no payment has priced yet, R1313 B1) and tax code (D2228) of each SKU, or nothing
+    with no such file.
+
+    **ASKED EVERY NIGHT, not only when the file is new:** a sale that arrives tonight is priced from the listing file fetched days ago.
+    """
+    dated = [(landing.data_date_in(one.name), one) for one in listed.get("fk_listings", ()) if not one.is_empty]
+    dated = [(day, one) for day, one in dated if day is not None]
+    if not dated:
+        return None
+    day, one = max(dated, key=lambda pair: (pair[0], pair[1].which))
+    body = bring_it_back(one.which)
+    said, _ = a_listings_reading(HowToRead("fk_listings", (), kind="listings"), one, body)
+    prices: Dict[str, str] = {}
+    # A SKU sold on Flipkart and on Shopsy has two listings; `flipkart::` sorts first, and the orders file cannot say which shop a sale was in.
+    for _, listing in sorted(said.records.items()):
+        if listing.get("sellingPrice") is not None:
+            prices.setdefault(listing["sku"], str(listing["sellingPrice"]))
+    return Reading(report="fk_listings", on=day.isoformat(), knows=("gmv", "taxPct"), sales=(), which=one.which, only_existing=True, prices=prices,
+                   rates=listings.flipkart_tax_rates(body, one.name or one.which))
 
 
 def _the_day_of(one: whats_new.InTheFolder):
@@ -1417,6 +1439,16 @@ def read_what_is_new(
                 into="the sales ledger", rows_in_file=len(reading.sales) + refused_rows,
                 rows_read=len(reading.sales),
             ))
+
+    # **LAST, AFTER EVERY ORDERS AND PAYMENTS FILE:** the listing price and tax code fill only what is still without one.
+    try:
+        facts = the_listing_facts(listed, bring_it_back)
+        if facts is not None:
+            record_the_sales([facts])
+    except LedgerRefused as wrong:
+        the_ledger_refused.append(f"the listing prices and tax codes: {wrong}")
+    except Exception as wrong:  # noqa: BLE001 - named, never swallowed
+        could_not_read.append(f"the listing prices and tax codes: {wrong}")
 
     keep, let_go_of, refused_to_forget = _what_is_still_worth_remembering(
         remembered, listed, can_be_read, could_not_list,
