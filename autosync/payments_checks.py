@@ -1545,6 +1545,9 @@ _marked = a_flipkart_payment_line("5", "150")
 _marked[FLIPKART_HEADER.index("Additional Information")] = "REPLACEMENT_ITEM"
 _read = answered(lambda: read_as("fk_payments", "flipkart_fk_payments_2026-10-05.xlsx", a_flipkart_file(_marked, a_flipkart_payment_line("6", "150"))))
 check("B1: the file's replacement mark is read, on that line only", _read is not None and [p.replacement for p in _read[0].paid] == [True, False])
+check("B1: an item any of whose lines is marked a replacement stays a replacement, whichever line comes first",
+      (told("gmv", [held_row()], paid=[a_paid(replacement=True), a_paid(price="160")]),
+       told("gmv", [held_row()], paid=[a_paid(price="160"), a_paid(replacement=True)])) == ([""], [""]))
 check("B1: a replacement's own row still takes its price",
       told("gmv", [held_row("OI:7")], paid=[a_paid(price="215", replacement=True)]) == ["215"])
 check("B4: a further item is given the tax % too",
@@ -1579,8 +1582,8 @@ def refused(change):
 
 
 _one = sales.Paid("O1", "S1", "OI:1")
-check("B1: what a payments line states cannot be changed, and says no refund unless told",
-      refused(lambda: setattr(_one, "price", "1")) and _one.refund is False)
+check("B1: what a payments line states cannot be changed, and says no refund and no replacement unless told",
+      refused(lambda: setattr(_one, "price", "1")) and _one.refund is False and _one.replacement is False)
 
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
@@ -1590,7 +1593,7 @@ if failures:
     print(f"{len(failures)} FAILED: {failures}")
     sys.exit(1)
 WITHOUT = ran - real_ran
-if WITHOUT != 95 + 22 + 17 + 8 + 2 + 3 + 5 + 3 + 5 + 14 + 9 + 4 + 2 + 1 + 1 + 2 + 1 + 1 + 1 + 1 + 11 + 20:  # one 1 is N018 (AU3 #6), the other AP11 proving, the 14 are A90d proving, the 9 A90e (D581), the 6 A90f (D582)
-    print(f"FAIL  checks went missing -- {WITHOUT} ran without his files, 228 expected")
+if WITHOUT != 95 + 22 + 17 + 8 + 2 + 3 + 5 + 3 + 5 + 14 + 9 + 4 + 2 + 1 + 1 + 2 + 1 + 1 + 1 + 1 + 11 + 21:  # one 1 is N018 (AU3 #6), the other AP11 proving, the 14 are A90d proving, the 9 A90e (D581), the 6 A90f (D582)
+    print(f"FAIL  checks went missing -- {WITHOUT} ran without his files, 229 expected")
     sys.exit(1)
 print(f"all {ran} checks passed" + ("" if real_ran == HIS_FILES_GROUP else f" ({HIS_FILES_GROUP - real_ran} of his real-file checks not run -- the files are elsewhere)"))
