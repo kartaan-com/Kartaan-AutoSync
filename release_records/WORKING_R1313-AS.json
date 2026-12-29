@@ -1,34 +1,28 @@
 {
   "code": "R1313-AS",
-  "commit": "5890856",
-  "code_commit": "5890856",
+  "commit": "9f8f35b",
+  "code_commit": "9f8f35b",
   "result": "PASS",
   "run_at": "29 Dec 2026",
   "tries": [
     {
-      "try": "1 (before review)",
-      "commit": "423316b",
+      "try": "1 (D2212, before review of the last mends)",
+      "commit": "77315b1",
       "result": "PASS",
-      "seen": "Real files replayed in memory; it showed 7 replacements without a row and 11 blank Shopsy rows, both mended."
+      "seen": "throw-away Chrome for Testing 1223 profile on this computer, no website reachable, extension loaded as an ordinary unpacked extension: 0.1.60 loads (manifest and bridge say it, 4 bridge tools), the panel opens with no error, asked to reload itself it starts a new worker and the AI switch is still on."
     },
     {
-      "try": "2 (after the review and security fixes)",
-      "commit": "c1b68cd",
+      "try": "2 (D2212, after the mends, before proving)",
+      "commit": "9f8f35b",
       "result": "PASS",
-      "seen": "Real files replayed in memory: price, tax %, Shopsy and all 9 replacements as in asks.json."
-    },
-    {
-      "try": "3 (the released code)",
-      "commit": "5890856",
-      "result": "PASS",
-      "seen": "Real files replayed in memory: the same 2115 rows and figures as try 2; a second night and a full re-read changed nothing."
+      "seen": "throw-away Chrome for Testing 1223 profile on this computer, no website reachable, extension loaded as an ordinary unpacked extension: 0.1.60 loads (manifest and bridge say it, 4 bridge tools), the panel opens with no error, asked to reload itself it starts a new worker and the AI switch is still on. Real files replayed on this commit."
     }
   ],
   "tried": [
-    "29 Dec, his real Flipkart files replayed in memory on this computer (replay.py, confirm.py), and checks that fail on 0.1.59 and pass now.",
-    "Extension checks pass; the only extension change is the version number."
+    "29 Dec, his real Flipkart files replayed in memory on this computer (replay.py), and checks that fail on 0.1.59 and pass now.",
+    "throw-away Chrome for Testing 1223 profile on this computer, no website reachable, extension loaded as an ordinary unpacked extension: 0.1.60 loads (manifest and bridge say it, 4 bridge tools), the panel opens with no error, asked to reload itself it starts a new worker and the AI switch is still on."
   ],
   "not_tried": [
-    "The extension was not loaded in Chrome and the live sheet was not written: the sheet is written by the nightly job from the released tag."
+    "The live sheet was not written: the nightly job writes it from the released tag. Not tried on the HP."
   ]
 }

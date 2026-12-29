@@ -1,6 +1,6 @@
 {
   "round": "R1313-AS",
-  "commit": "5890856",
+  "commit": "9f8f35b",
   "run_at": "29 Dec 2026",
   "ran_by": "R1313-AS builder 2",
   "asks": [
@@ -13,7 +13,7 @@
         ]
       },
       "status": "works",
-      "seen_how": "29 Dec, his real Flipkart files replayed in memory on this computer (replay.py, confirm.py), and checks that fail on 0.1.59 and pass now. Every row with a quantity that is the first of its order and SKU carries a price; further items carry none (Control)."
+      "seen_how": "29 Dec, his real Flipkart files replayed in memory on this computer (replay.py), and checks that fail on 0.1.59 and pass now. 2030 of 2108 Flipkart rows carry a price; 29 second items carry none, 49 have neither price nor quantity."
     },
     {
       "ask": "Tax % and Shopsy mark",
@@ -24,18 +24,18 @@
         ]
       },
       "status": "works",
-      "seen_how": "29 Dec, his real Flipkart files replayed in memory on this computer (replay.py, confirm.py), and checks that fail on 0.1.59 and pass now. Tax % on every Flipkart row; Shopsy blank only where the sale has no payments line. The mark comes from the payments file (D2229), not the orders file, which has no such column."
+      "seen_how": "29 Dec, his real Flipkart files replayed in memory on this computer (replay.py), and checks that fail on 0.1.59 and pass now. Tax % on all 2108 rows; Shopsy yes 100, no 1557, blank where no payments line says. The mark comes from the payments file (D2229)."
     },
     {
-      "ask": "Replacements reach the sheet, each piece once",
+      "ask": "Replacements only the payments file names reach the sheet",
       "covers": {
         "BRIEF_R1313-AS-B1-B4-D3.md": [
           "YES 3",
           "BUILD 4"
         ]
       },
-      "status": "works",
-      "seen_how": "29 Dec, his real Flipkart files replayed in memory on this computer (replay.py, confirm.py), and checks that fail on 0.1.59 and pass now. All 9 labelled replacements have one row each; a second night and a full re-read add none; the unsent one has no day. Exchanges Flipkart does not label are left out (Control)."
+      "status": "other release",
+      "row": "R1341"
     },
     {
       "ask": "Finished by 30 Dec",
@@ -48,14 +48,14 @@
       "seen_how": "Ready for release on 29 Dec."
     },
     {
-      "ask": "Base 0b33495, branch r1313-b1-b4-d3, version 0.1.60",
+      "ask": "Base 0b33495, version 0.1.60",
       "covers": {
         "BRIEF_R1313-AS-B1-B4-D3.md": [
           "BUILD 1"
         ]
       },
       "status": "works",
-      "seen_how": "git log of the branch; manifest and bridge say 0.1.60."
+      "seen_how": "git log of branch r1313-b1-b4; manifest and bridge say 0.1.60."
     },
     {
       "ask": "Tests per piece",
@@ -65,7 +65,7 @@
         ]
       },
       "status": "works",
-      "seen_how": "The new checks run on 0.1.59's code: 16 fail; on the fix all pass. They use made-up files: real seller files cannot go into a repository every seller copies; the real files are replayed outside it."
+      "seen_how": "The new checks fail on 0.1.59's code and pass on this. They use made-up files: real seller files cannot go into a repository every seller copies; the real files are replayed outside it."
     }
   ]
 }

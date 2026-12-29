@@ -1,25 +1,24 @@
 {
   "record": "review",
-  "commit": "5890856",
+  "commit": "9f8f35b",
   "run_at": "29 Dec 2026.",
   "tool": "A separate fresh Opus code reader.",
-  "invoked_as": "Agent (model opus), read-only: git diff 0b33495, then git diff 423316b after the mends.",
+  "invoked_as": "Agent (model opus), read-only: git diff 0b33495, then each mend, then the split (git diff f28b030).",
   "ran_by": "A sub-agent that wrote none of the code.",
   "found": [
-    "HIGH: a replacement's price beside the order's payout counted money twice. Mended: a further item takes no price (Control).",
-    "HIGH: old sheet rows with no item number blocked their replacement row. Mended.",
-    "MEDIUM-HIGH: exchanges Flipkart does not label get no row. Left on Control's decision: only labelled ones were approved; 9 order ids recorded.",
-    "MEDIUM: a refund line overwrote the paid price; an unsent replacement came off the shelf; a row with no item number kept the listing price where its items agreed on a paid one. All mended.",
-    "LOW: a doubled replacement row could get a third. Mended.",
+    "HIGH: a replacement's price beside the order's payout counted money twice. Mended: a further item takes no price.",
+    "MEDIUM: a refund line overwrote the paid price; a row with no item number kept the listing price where its items agreed on a paid one. Mended.",
     "MEDIUM-LOW: the agreed price could be that of a piece with its own row. Mended.",
-    "LOW, left: two replacement rows keep a blank status after the one-time re-read; an unreadable listing file names only the error type.",
-    "Second read, of the checks added after proving: one guard pair, the quantity step, the dated-file, other-platform and two-lines checks were weaker than their names. Mended; the quantity step did nothing and is removed, on the reader's suggestion. LOW, left: a row with no item number whose only known line is a refund takes that figure."
+    "Checks: several were weaker than their names; mended, and a quantity step that did nothing removed.",
+    "Split (D3 moved to R1341): MEDIUM-LOW, a row with no item number could take a replacement's price once the replacement had no row. Mended: the replacement mark is read for that only.",
+    "LOW, left: a row with no item number whose only known line is a refund takes that figure; an unreadable listing file names only the error type.",
+    "Last read, the two checks added after proving the split: PASS."
   ],
   "builder": "R1313-AS builders 1 and 2 (claude-sonnet-5-6)",
   "reader": "fresh Opus sub-agent (code), and a second fresh Opus sub-agent (security); neither wrote any of it",
   "changes": [
     {
-      "what": "A Flipkart sale carries the newest listing file's price, and the payments file's paid price replaces it; a refund line never replaces the paid price; a row with no item number takes the price its lines agree on",
+      "what": "A Flipkart sale carries the newest listing file's price, and the payments file's paid price replaces it; a refund line never replaces the paid price; a row with no item number takes the price its lines agree on, never a replacement's",
       "files": [
         "autosync/ledger.py",
         "autosync/payments.py",
@@ -63,40 +62,26 @@
       }
     },
     {
-      "what": "A replacement only the payments file names gets its own row, dated once it was sent",
-      "files": [
-        "autosync/ledger.py",
-        "autosync/payments.py",
-        "autosync/sales.py"
-      ],
-      "belongs_to": {
-        "BRIEF_R1313-AS-B1-B4-D3.md": [
-          "YES 3",
-          "BUILD 4"
-        ]
-      }
-    },
-    {
-      "what": "A further item of one order and SKU takes no price, so the order's money counts once",
+      "what": "A second item of one order and SKU takes no price, so the order's money counts once",
       "files": [
         "autosync/ledger.py"
       ],
       "needed_by": {
         "BRIEF_R1313-AS-B1-B4-D3.md": [
-          "YES 3"
+          "YES 1"
         ]
       },
-      "reason": "without it a replacement's money is counted twice (Control's decision)"
+      "reason": "without it that money is counted twice"
     },
     {
-      "what": "Files already read are read once more, so sales already in the sheet get their price, Shopsy mark and replacement rows",
+      "what": "Files already read are read once more, so sales already in the sheet get their price and Shopsy mark",
       "files": [
         "autosync/reading.py"
       ],
       "needed_by": {
         "BRIEF_R1313-AS-B1-B4-D3.md": [
           "YES 1",
-          "YES 3"
+          "YES 2"
         ]
       },
       "reason": "a file once read is never opened again otherwise"
@@ -116,7 +101,9 @@
     {
       "what": "Checks for each of the above",
       "files": [
-        "autosync/payments_checks.py"
+        "autosync/payments_checks.py",
+        "autosync/listings_checks.py",
+        "tools/proven_survivors.json"
       ],
       "needed_by": {
         "BRIEF_R1313-AS-B1-B4-D3.md": [

@@ -1,6 +1,6 @@
 {
   "record": "security",
-  "commit": "5890856",
+  "commit": "9f8f35b",
   "run_at": "29 Dec 2026.",
   "tool": "cso skill, scoped to this round's change.",
   "invoked_as": "Agent (model opus), read-only, cso on git diff 0b33495.",
@@ -8,8 +8,7 @@
   "found": [
     "No critical, high or medium finding. Sheet writes are RAW, so file text cannot run as a formula; no new network call, secret or dependency; figures go only to the seller's own sheet.",
     "LOW: a listing row's content could reach the run log through the new pass. Mended.",
-    "Read before the later mends in ledger.py and payments.py, which add no write, log or network path.",
-    "The last program change only removes a quantity step in payments.py; no write, log or network path."
+    "The later mends and the split add no write, log or network path (read by the code reader)."
   ],
   "survivors": []
 }

@@ -1,14 +1,14 @@
 {
   "record": "proving",
-  "commit": "5890856",
-  "run_at": "29 Dec 2026, on this computer, about 22 minutes.",
+  "commit": "9f8f35b",
+  "run_at": "29 Dec 2026, on this computer, about 8 minutes.",
   "tool": "D:/Control/tools/proving_gate.py here: python tools/proving.py --against v0.1.59, each changed program line changed on purpose and the covering checks must go red.",
-  "invoked_as": "proving_gate.py here R1313-AS D:/Kartaan/work/R1313-AS/prove 5890856 -- python tools/proving.py --against v0.1.59 (Python 3.12 first in PATH)",
+  "invoked_as": "proving_gate.py here R1313-AS D:/Kartaan/work/R1313-AS/prove 9f8f35b -- python tools/proving.py --against v0.1.59 (Python 3.12 first in PATH)",
   "ran_by": "R1313-AS builder 2 (claude-sonnet-5-6).",
-  "scope": "Every changed program line between v0.1.59 and 5890856 in 7 files.",
+  "scope": "Every changed program line between v0.1.59 and 9f8f35b in 7 files.",
   "found": [
-    "Run on c1b68cd: 32 changed lines noticed by no check. Checks added.",
-    "Run on 5890856: 235 changes, 184 run (51 would not parse), 176 caught by a check, 7 ended in a crash, 0 hung, 1 survived and is accepted with its reason, exit 0."
+    "Run on 77315b1: 2 changed lines noticed by no check. Checks added.",
+    "Run on 9f8f35b: 200 changes, 157 run (43 would not parse), 149 caught by a check, 7 ended in a crash, 0 hung, 1 survived and is accepted with its reason, exit 0."
   ],
   "survivors": [
     {
