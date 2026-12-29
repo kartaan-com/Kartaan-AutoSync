@@ -9,6 +9,13 @@
   ],
   "accepted": [
     {
+      "file": "autosync/reading.py",
+      "operator": "logic",
+      "line": "rates=listings.flipkart_tax_rates(body, one.name or one.which))",
+      "occurrence": 0,
+      "why": "The name handed over is only the words of a refusal, and a file that cannot be read has already been refused by a_listings_reading above with the same name. For a file that reads, the rates are the same whatever it is called (R1313)."
+    },
+    {
       "file": "extension/background.js",
       "operator": "line",
       "line": "return;",

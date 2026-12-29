@@ -456,8 +456,7 @@ def read_flipkart(rows: Table, data_date: str, extras: Optional[Dict[str, object
             # A piece that never left takes nothing off the shelf: its row has no day until a line states a dispatch day, and no day is not counted.
             if on_at is not None and sent_at is not None and the_day_in(_cell(row, sent_at).strip()):
                 on = the_day_in(_cell(row, on_at).strip())
-            many = _above_nought(row, qty_at)
-            qty = None if many is None else many.partition(".")[0]
+            qty = _above_nought(row, qty_at)
         if item and (price or shopsy or replacement):
             paid_items.append(Paid(order_id, _unwrap_flipkart_sku(_cell(row, sku_at)), f"OI:{item}", price, shopsy, paid is not None and paid < 0, replacement, on, qty))
         payout = "_".join(_cell(row, payout_at[0]).split()) if len(payout_at) == 1 else ""
