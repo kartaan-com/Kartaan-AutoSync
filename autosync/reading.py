@@ -129,7 +129,7 @@ WHAT_ORDERS_KNOWS = ("platform", "orderId", "on", "sku", "qty", "gmv", "status",
 # already in his ledger would go on looking like sales for ever. Change this name whenever the orders reader
 # learns to write a column it did not, and every file is read once more -- which is safe, because reading a
 # file again writes the same figures and an older file never undoes a newer one (D150 rule 2).
-# **NOT CHANGED FOR `orderItemId` (D1616):** reading every old file again would split rows already in his sheet without him seeing which.
+# Changed for R1313, so sales already in the sheet get their paid price, Shopsy mark and payments-only replacement rows.
 READING_RULES = "orders-with-the-platforms-status-word-and-what-happened-india-day-a81-returns-in-the-ledger-a87-flipkart-payouts-added-pr1-flipkart-price-r1313"
 # Payments reports whose lines wait for their order (A81). Named in `ledger.py`, where the history date that ends the wait is asked.
 PAYMENTS_THAT_WAIT_FOR_THEIR_ORDERS = ledger.PAYMENTS_THAT_WAIT_FOR_THEIR_ORDERS
@@ -1448,7 +1448,7 @@ def read_what_is_new(
     except LedgerRefused as wrong:
         the_ledger_refused.append(f"the listing prices and tax codes: {wrong}")
     except Exception as wrong:  # noqa: BLE001 - named, never swallowed
-        could_not_read.append(f"the listing prices and tax codes: {wrong}")
+        could_not_read.append(f"the listing prices and tax codes could not be read ({type(wrong).__name__})")
 
     keep, let_go_of, refused_to_forget = _what_is_still_worth_remembering(
         remembered, listed, can_be_read, could_not_list,
