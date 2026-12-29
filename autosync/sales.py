@@ -302,10 +302,8 @@ class Paid:
     is_shopsy: Optional[str] = None
     # The line takes money back, so its price may be the refunded figure.
     refund: bool = False
-    # Set only for a line Flipkart marks as a replacement item (D3). The day is its order day, given only once a dispatch day is stated.
+    # Flipkart marks the line as a replacement piece's.
     replacement: bool = False
-    on: Optional[str] = None
-    qty: Optional[str] = None
 
 
 @dataclass(frozen=True)

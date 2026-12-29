@@ -114,7 +114,7 @@ def a_line(columns, **said):
 
 FLIPKART_COLUMNS = list(tool.the_columns_a_file_of("flipkart"))
 # The real file's columns have more in them than this reads; extra ones in the middle must not move anything.
-FLIPKART_HEADER = FLIPKART_COLUMNS[:2] + ["Some Other Column"] + FLIPKART_COLUMNS[2:] + ["Additional Information", "Order Date", "Dispatch Date", "Quantity"]
+FLIPKART_HEADER = FLIPKART_COLUMNS[:2] + ["Some Other Column"] + FLIPKART_COLUMNS[2:] + ["Additional Information"]
 
 
 def a_flipkart_file(*rows, rename=None):
@@ -1373,7 +1373,7 @@ _unkeyed = answered(lambda: read_as("fk_payments", "flipkart_fk_payments_2026-08
 check("A10: a file with no NEFT id column is read as before, without a key, not refused",
       _unkeyed is not None and _unkeyed[0].sales[0].notes is None)
 
-# ------------------------------------------------------------ R1313 B1, B4, D3: a Flipkart sale's price, its GST rate, and a replacement
+# ------------------------------------------------------------ R1313 B1, B4: a Flipkart sale's price, its GST rate, and a second item of one order
 def a_flipkart_payment_line(item, price, shopsy="No", order="OD1", sku="DJ 14", settlement="10", payout=""):
     said = {"Order ID": order, "Seller SKU": sku, "Bank Settlement Value (Rs.)": settlement, "Order item ID": item,
             "Sale Amount (Rs.)": price, "Shopsy Order": shopsy}
@@ -1450,7 +1450,7 @@ answered(lambda: a_flipkart_night(_old, payments={"2026-10-05": a_flipkart_file(
 check("B1: a row with no item id takes the price of its order's one item, and neither of two",
       [(a_row(_old.values, sales.name_for("flipkart", order, "DJ 14")) or {}).get("gmv") for order in ("OD5", "OD6")] == ["170", "199"])
 
-# D3: an exchange of an exchange is three items of one order and SKU: three rows, each with its own price, each to leave the shelf once.
+# D3: an exchange of an exchange is three items of one order and SKU: three rows, the first priced, each to leave the shelf once.
 _swap = TheSheet([list(sales.COLUMNS)])
 _three = {"2026-10-02": an_fk_orders_file(("71", "OD7", "DJ 14", "1"), ("72", "OD7", "DJ 14", "1"), ("73", "OD7", "DJ 14", "1"))}
 _three_paid = {"2026-10-12": a_flipkart_file(a_flipkart_payment_line("72", "150", order="OD7"), a_flipkart_payment_line("73", "140", order="OD7"))}
@@ -1460,50 +1460,11 @@ _rows = [dict(zip(_swap.values[0], cells)) for cells in _swap.values[1:]]
 check("D3: an exchange of an exchange is three rows, one per item, however often the files are read, and only the first is priced, so the money counts once",
       sorted((r["orderItemId"], r["gmv"]) for r in _rows) == [("OI:71", "199"), ("OI:72", ""), ("OI:73", "")])
 
-# D3: a replacement piece only the payments file knows gets its own row, once; and a payment-only row takes the Shopsy answer its lines agree on.
-def a_replacement_line(item, order="OD8", price="150", shopsy="No", sent="2026-10-05"):
-    said = {"Order ID": order, "Seller SKU": "DJ 14", "Bank Settlement Value (Rs.)": "10", "Order item ID": item, "Sale Amount (Rs.)": price,
-            "Shopsy Order": shopsy, "Additional Information": "REPLACEMENT_ITEM", "Order Date": "2026-10-01", "Dispatch Date": sent, "Quantity": "1.0"}
-    return a_line(FLIPKART_HEADER, **said)
-
-
-_repl = TheSheet([list(sales.COLUMNS)])
-_repl_paid = {"2026-10-12": a_flipkart_file(a_flipkart_payment_line("81", "160", order="OD8"), a_replacement_line("82"))}
-answered(lambda: a_flipkart_night(_repl, orders={"2026-10-02": an_fk_orders_file(("81", "OD8", "DJ 14", "1"))}, payments=_repl_paid))
-answered(lambda: a_flipkart_night(_repl, orders={"2026-10-02": an_fk_orders_file(("81", "OD8", "DJ 14", "1"))}, payments=_repl_paid))
-_rows = [dict(zip(_repl.values[0], cells)) for cells in _repl.values[1:]]
-check("D3: a replacement only the payments file names gets one row of its own, however often it is read, dated, counted one piece and not priced again",
-      sorted((r["orderItemId"], r["on"], r["qty"], r["gmv"], r["state"]) for r in _rows if r["orderItemId"] == "OI:82")
-      == [("OI:82", "2026-10-01", "1", "", "")] and len(_rows) == 2)
-answered(lambda: a_flipkart_night(_repl, orders={"2026-10-13": an_fk_orders_file(("82", "OD8", "DJ 14", "1"))}, payments=_repl_paid))
-_filled = [dict(zip(_repl.values[0], cells)) for cells in _repl.values[1:]]
-check("D3: and an orders file that lists it later fills that same row",
-      len(_filled) == 2 and [r["ordersOn"] for r in _filled if r["orderItemId"] == "OI:82"] == ["2026-10-13"])
-_before = TheSheet(sheet_with(an_order("flipkart", "OD8", "DJ 14")))
-answered(lambda: a_flipkart_night(_before, payments={"2026-10-12": a_flipkart_file(a_replacement_line("82"))}))
-check("D3: a sheet row written before items had their own number does not stop the replacement getting its row",
-      sorted(dict(zip(_before.values[0], cells))["orderItemId"] for cells in _before.values[1:]) == ["", "OI:82"])
 _agree = TheSheet(sheet_with(an_order("flipkart", "OD8", "DJ 14")))
 answered(lambda: a_flipkart_night(_agree, payments={"2026-10-12": a_flipkart_file(
     a_flipkart_payment_line("81", "160", order="OD8"), a_flipkart_payment_line("82", "160", order="OD8"))}))
 check("B1: a row with no item number takes the paid price its two items agree on",
       [dict(zip(_agree.values[0], cells))["gmv"] for cells in _agree.values[1:]] == ["160"])
-_own = TheSheet(sheet_with(an_order("flipkart", "OD8", "DJ 14")))
-answered(lambda: a_flipkart_night(_own, payments={"2026-10-12": a_flipkart_file(a_replacement_line("82", price="215"))}))
-check("B1: a row with no item number never takes the price of a piece that has its own row",
-      [dict(zip(_own.values[0], cells))["gmv"] for cells in _own.values[1:] if not dict(zip(_own.values[0], cells))["orderItemId"]] != ["215"])
-_unsent = TheSheet([list(sales.COLUMNS)])
-
-
-def the_unsent(column):
-    rows = [dict(zip(_unsent.values[0], cells)) for cells in _unsent.values[1:]]
-    return [row[column] for row in rows if row["orderItemId"] == "OI:83"]
-
-
-answered(lambda: a_flipkart_night(_unsent, payments={"2026-10-12": a_flipkart_file(a_replacement_line("83", sent=""))}))
-check("D3: a replacement with no dispatch day has its row with no day, so it takes nothing off the shelf", the_unsent("on") == [""])
-answered(lambda: a_flipkart_night(_unsent, payments={"2026-10-19": a_flipkart_file(a_replacement_line("83"))}))
-check("D3: and gets its day, on that same row, when a later file states the dispatch day", the_unsent("on") == ["2026-10-01"])
 _refund = TheSheet([list(sales.COLUMNS)])
 answered(lambda: a_flipkart_night(_refund, orders={"2026-10-02": an_fk_orders_file(("95", "ODC", "DJ 14", "1"))},
                                   payments={"2026-10-12": a_flipkart_file(a_flipkart_payment_line("95", "158", order="ODC")),
@@ -1524,7 +1485,7 @@ check("B1: a payments file whose price column has moved says so, and still reads
       _no_columns is not None and _gone is not None and _gone[0].sales[0].settlement == "1"
       and any("Sale Amount (Rs.)" in line for line in _gone[0].set_aside))
 
-# ---------------------------------------------------------- R1313: the rules of price, tax %, Shopsy and replacement rows, one at a time
+# ---------------------------------------------------------- R1313: the rules of price, tax % and Shopsy, one at a time
 import dataclasses
 
 import ledger
@@ -1544,31 +1505,14 @@ def planned(rows, paid=(), prices=None, rates=None):
     return what, [dict(zip(sales.COLUMNS, cells)) for cells in after(values, what)[1:]]
 
 
-def a_paid(item="OI:7", price="158", shopsy=None, refund=False, replacement=False, on=None, qty=None):
-    return sales.Paid("O1", "S1", item, price, shopsy, refund, replacement, on, qty)
+def a_paid(item="OI:7", price="158", shopsy=None, refund=False, replacement=False):
+    return sales.Paid("O1", "S1", item, price, shopsy, refund, replacement)
 
 
 def told(column, rows, **reading):
     return [row[column] for row in planned(rows, **reading)[1]]
 
 
-check("D3: a replacement line never re-dates a row an orders file wrote, dated or not",
-      told("on", [held_row("OI:7", on="2026-10-02", ordersOn="2026-10-03")], paid=[a_paid(replacement=True, on="2026-10-01")]) == ["2026-10-02"]
-      and told("on", [held_row("OI:7", ordersOn="2026-10-03")], paid=[a_paid(replacement=True, on="2026-10-01")]) == [""])
-check("D3: and a later line with no dispatch day leaves the day the row has",
-      told("on", [held_row("OI:7", on="2026-10-01")], paid=[a_paid(replacement=True)]) == ["2026-10-01"])
-check("D3: a day the row already has is not changed by another line's day",
-      told("on", [held_row("OI:7", on="2026-10-01")], paid=[a_paid(replacement=True, on="2026-10-05")]) == ["2026-10-01"])
-_undated, _ = planned([held_row("OI:7")], paid=[a_paid(replacement=True)])
-check("D3: a line with no dispatch day writes no day",
-      _undated is not None and not any(column == "on" for _, cells in _undated.cells for column, _ in cells))
-_dated, _ = planned([held_row("OI:7")], paid=[a_paid(replacement=True, on="2026-10-01")])
-check("D3: the day given to a row made before its dispatch is one of the cells written",
-      _dated is not None and any(("on", "2026-10-01") in cells for _, cells in _dated.cells))
-check("D3: a replacement row the sheet holds twice gets no third row",
-      len(planned([held_row("OI:7", further=True), held_row("OI:7", further=True)], paid=[a_paid(replacement=True)])[1]) == 2)
-_twice = planned([], paid=[a_paid(replacement=True, on="2026-10-01", qty="2"), a_paid(replacement=True, on="2026-10-01", qty="2")])[1]
-check("D3: a replacement named on two lines of one file is one row, with its quantity", [r["qty"] for r in _twice] == ["2"])
 check("B1: a listing with prices and no tax code still prices, and one with tax codes and no price still writes the tax %",
       told("gmv", [held_row()], prices={"S1": "199"}) == ["199"] and told("taxPct", [held_row()], rates={"S1": "3"}) == ["3"])
 
@@ -1590,6 +1534,19 @@ check("B1/B4: a row of another platform is given no price or tax %",
       [told(column, [dict(held_row(), platform="amazon")], prices={"S1": "199"}, rates={"S1": "3"}) for column in ("gmv", "taxPct")] == [[""], [""]])
 check("B1: a row with no item number and one item to take takes it, a refund's figure when that is all there is",
       told("gmv", [held_row()], paid=[a_paid(price="29", refund=True)]) == ["29"])
+check("B1: a row with no item number never takes the price of a piece that has its own row",
+      told("gmv", [held_row(), held_row("OI:7", further=True)], paid=[a_paid(price="215")])[0] == "")
+check("B1: a row with no item number never takes a replacement's price, whether it is the only item named or one of two",
+      (told("gmv", [held_row(gmv="317")], paid=[a_paid(price="215", replacement=True)]),
+       told("gmv", [held_row()], paid=[a_paid(price="215", replacement=True)]),
+       told("gmv", [held_row()], paid=[a_paid(price="215", replacement=True), a_paid(price="30", replacement=True, refund=True)]),
+       told("gmv", [held_row()], paid=[a_paid(), a_paid(item="OI:8", price="215", replacement=True)])) == (["317"], [""], [""], ["158"]))
+_marked = a_flipkart_payment_line("5", "150")
+_marked[FLIPKART_HEADER.index("Additional Information")] = "REPLACEMENT_ITEM"
+_read = answered(lambda: read_as("fk_payments", "flipkart_fk_payments_2026-10-05.xlsx", a_flipkart_file(_marked, a_flipkart_payment_line("6", "150"))))
+check("B1: the file's replacement mark is read, on that line only", _read is not None and [p.replacement for p in _read[0].paid] == [True, False])
+check("B1: a replacement's own row still takes its price",
+      told("gmv", [held_row("OI:7")], paid=[a_paid(price="215", replacement=True)]) == ["215"])
 check("B4: a further item is given the tax % too",
       told("taxPct", [held_row("OI:7", further=True)], rates={"S1": "3"}) == ["3"])
 _same, _ = planned([held_row("OI:7", gmv="158", taxPct="3")], paid=[a_paid()], rates={"S1": "3"})
@@ -1600,14 +1557,8 @@ check("B1: the price is one of the cells written", _said is not None and any(("g
 _lines = answered(lambda: read_as("fk_payments", "flipkart_fk_payments_2026-10-05.xlsx", a_flipkart_file(
     a_flipkart_payment_line("1", "150", "maybe"), a_flipkart_payment_line("", "150", "Yes"), a_flipkart_payment_line("2", "150", ""),
     a_flipkart_payment_line("3", "150", "No"))))
-_two_pieces = a_line(FLIPKART_HEADER, **{"Order ID": "OD1", "Seller SKU": "S1", "Order item ID": "4", "Additional Information": "REPLACEMENT_ITEM",
-                                         "Order Date": "2026-10-01", "Dispatch Date": "2026-10-02", "Quantity": "2.0",
-                                         "Bank Settlement Value (Rs.)": "1"})
-_pieces = answered(lambda: read_as("fk_payments", "flipkart_fk_payments_2026-10-05.xlsx", a_flipkart_file(_two_pieces)))
 check("D2229: a Shopsy cell that says neither yes nor no gives no answer, and a line with no item number states nothing of an item",
       _lines is not None and [(p.item, p.is_shopsy) for p in _lines[0].paid] == [("OI:1", None), ("OI:2", None), ("OI:3", "no")])
-check("D3: a replacement's quantity is a whole number of pieces", _pieces is not None and [p.qty for p in _pieces[0].paid] == ["2"])
-
 _listed = {"fk_listings": [a_folder_file("dated", "flipkart_fk_listings_2026-10-02.xlsx"), a_folder_file("undated", "listings.xlsx")]}
 _unpriced = an_fk_listings_file(("S1", "SERIAL1", "", "sample"), ("S2", "SERIAL2", "150", "sample"), codes={"SERIAL1": "GST_3"})
 _other = an_fk_listings_file(("S9", "SERIAL9", "999", "sample"))
@@ -1628,8 +1579,8 @@ def refused(change):
 
 
 _one = sales.Paid("O1", "S1", "OI:1")
-check("B1: what a payments line states cannot be changed, and says no refund and no replacement unless told",
-      refused(lambda: setattr(_one, "price", "1")) and _one.refund is False and _one.replacement is False)
+check("B1: what a payments line states cannot be changed, and says no refund unless told",
+      refused(lambda: setattr(_one, "price", "1")) and _one.refund is False)
 
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
@@ -1639,7 +1590,7 @@ if failures:
     print(f"{len(failures)} FAILED: {failures}")
     sys.exit(1)
 WITHOUT = ran - real_ran
-if WITHOUT != 95 + 22 + 17 + 8 + 2 + 3 + 5 + 3 + 5 + 14 + 9 + 4 + 2 + 1 + 1 + 2 + 1 + 1 + 1 + 1 + 11 + 30:  # one 1 is N018 (AU3 #6), the other AP11 proving, the 14 are A90d proving, the 9 A90e (D581), the 6 A90f (D582)
-    print(f"FAIL  checks went missing -- {WITHOUT} ran without his files, 238 expected")
+if WITHOUT != 95 + 22 + 17 + 8 + 2 + 3 + 5 + 3 + 5 + 14 + 9 + 4 + 2 + 1 + 1 + 2 + 1 + 1 + 1 + 1 + 11 + 20:  # one 1 is N018 (AU3 #6), the other AP11 proving, the 14 are A90d proving, the 9 A90e (D581), the 6 A90f (D582)
+    print(f"FAIL  checks went missing -- {WITHOUT} ran without his files, 228 expected")
     sys.exit(1)
 print(f"all {ran} checks passed" + ("" if real_ran == HIS_FILES_GROUP else f" ({HIS_FILES_GROUP - real_ran} of his real-file checks not run -- the files are elsewhere)"))

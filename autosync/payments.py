@@ -322,9 +322,8 @@ FLIPKART_SKU = "Seller SKU"
 FLIPKART_ITEM_ID = "Order item ID"
 FLIPKART_PRICE = "Sale Amount (Rs.)"
 FLIPKART_SHOPSY = "Shopsy Order"
-# **A REPLACEMENT PIECE CAN BE IN THE PAYMENTS FILE AND IN NO ORDERS FILE (D3).** Flipkart marks its line; its order day, dispatch day and quantity are on it.
+# Flipkart marks a replacement piece's line. Its price is that piece's, never the price of a row that names no item (R1313 B1).
 FLIPKART_NOTE, FLIPKART_REPLACEMENT = "Additional Information", "REPLACEMENT_ITEM"
-FLIPKART_ORDERED, FLIPKART_SENT, FLIPKART_PIECES = "Order Date", "Dispatch Date", "Quantity"
 # The settlement's heading carries its own formula after a line break, which the platform may reword; the start is the name.
 FLIPKART_SETTLEMENT_STARTS = "Bank Settlement Value"
 # **EACH FLIPKART PAYMENTS FILE IS ONE PAYOUT (PR1, A10), AND THE PAYOUT'S ID IS ITS NEFT ID.** An order's sale and its later return are paid in
@@ -431,7 +430,7 @@ def read_flipkart(rows: Table, data_date: str, extras: Optional[Dict[str, object
     payout_at = [at for at, one in enumerate(columns) if one.strip() == FLIPKART_PAYOUT_ID]
 
     item_at, price_at, shopsy_at = (_only_column(columns, one) for one in (FLIPKART_ITEM_ID, FLIPKART_PRICE, FLIPKART_SHOPSY))
-    note_at, on_at, sent_at, qty_at = (_only_column(columns, one) for one in (FLIPKART_NOTE, FLIPKART_ORDERED, FLIPKART_SENT, FLIPKART_PIECES))
+    note_at = _only_column(columns, FLIPKART_NOTE)
     paid_items: List[Paid] = []
     lines = _PayoutGroups()
     not_read = _the_refused(rows)
@@ -451,14 +450,8 @@ def read_flipkart(rows: Table, data_date: str, extras: Optional[Dict[str, object
         shopsy = "" if shopsy_at is None else _cell(row, shopsy_at).strip().lower()
         shopsy = shopsy if shopsy in ("yes", "no") else None
         replacement = note_at is not None and _cell(row, note_at).strip() == FLIPKART_REPLACEMENT
-        on = qty = None
-        if replacement:
-            # A piece that never left takes nothing off the shelf: its row has no day until a line states a dispatch day, and no day is not counted.
-            if on_at is not None and sent_at is not None and the_day_in(_cell(row, sent_at).strip()):
-                on = the_day_in(_cell(row, on_at).strip())
-            qty = _above_nought(row, qty_at)
-        if item and (price or shopsy or replacement):
-            paid_items.append(Paid(order_id, _unwrap_flipkart_sku(_cell(row, sku_at)), f"OI:{item}", price, shopsy, paid is not None and paid < 0, replacement, on, qty))
+        if item and (price or shopsy):
+            paid_items.append(Paid(order_id, _unwrap_flipkart_sku(_cell(row, sku_at)), f"OI:{item}", price, shopsy, paid is not None and paid < 0, replacement))
         payout = "_".join(_cell(row, payout_at[0]).split()) if len(payout_at) == 1 else ""
         lines.put((order_id, _unwrap_flipkart_sku(_cell(row, sku_at))), paid, charges, PAYOUT_KEY + payout if payout and _PAYOUT_ID.match(payout) else "")
 

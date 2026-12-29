@@ -1072,34 +1072,6 @@ _FEE_KEY = re.compile(r"^fee:\S+:\d+$")
 _FEE_BASE = "fee-base:"
 
 
-def _the_replacements(reading: "Reading", now: Dict[str, Dict[str, str]], poisoned, fresh: List[str], changed, columns_changed) -> None:
-    """**A REPLACEMENT ITEM NO ORDERS FILE LISTED GETS ITS OWN ROW (D3, D1599)**, so it leaves the shelf once it was sent. Its money stays on the order's row, where the
-    payout adds it. A row already holding the item is the row; a later orders file that lists it fills that same row.
-    """
-    held = {row.get("orderItemId"): name for name, row in now.items() if row.get("orderItemId")}
-    for one in reading.paid:
-        if not one.replacement:
-            continue
-        if one.item in held:
-            # A row made here before the piece was sent gets its day now; an orders file's row keeps its own.
-            row = now[held[one.item]]
-            if one.on and not row.get("on") and not row.get("ordersOn"):
-                row["on"] = one.on
-                changed[held[one.item]] = True
-                columns_changed.setdefault(held[one.item], set()).add("on")
-            continue
-        plain = name_for("flipkart", one.order_id, one.sku)
-        name = f"{plain}::{one.item}"
-        # A dated row with no item number (most of his sheet, written before D1616) is one piece: the replacement is a second one beside it.
-        if plain in poisoned or name in poisoned:
-            continue  # reported already, as an unreadable row
-        now[name] = {c: "" for c in COLUMNS}
-        now[name].update(id=name, platform="flipkart", orderId=one.order_id, sku=one.sku, on=one.on or "", qty=one.qty or "1", orderItemId=one.item,
-                         paymentsOn=reading.on)
-        fresh.append(name)
-        held[one.item] = name
-
-
 def _the_prices_and_rates(reading: "Reading", now: Dict[str, Dict[str, str]], poisoned, changed, columns_changed) -> None:
     """**A FLIPKART SALE'S PRICE, GST RATE AND SHOPSY MARK (R1313 B1, B4).** The orders file carries no money, so the newest listing file's price stands in
     on a sale that has none, and the payments file's price for that very item replaces it; the payments file also says whether it was Shopsy. The rate is
@@ -1114,7 +1086,8 @@ def _the_prices_and_rates(reading: "Reading", now: Dict[str, Dict[str, str]], po
         if stood is not None:
             # A line that takes money back may state the refunded figure as the price: a line that pays stands over it.
             better = stood if not one.price or (one.refund and stood.price and not stood.refund) else one
-            one = replace(one, price=better.price, refund=better.refund, is_shopsy=one.is_shopsy or stood.is_shopsy)
+            one = replace(one, price=better.price, refund=better.refund, is_shopsy=one.is_shopsy or stood.is_shopsy,
+                          replacement=one.replacement or stood.replacement)
         by_item[one.item] = one
         by_sale.setdefault((one.order_id, one.sku), set()).add(one.item)
     held = {row.get("orderItemId") for row in now.values()}
@@ -1127,11 +1100,13 @@ def _the_prices_and_rates(reading: "Reading", now: Dict[str, Dict[str, str]], po
             there = by_sale.get((row.get("orderId"), row.get("sku")), set()) - held
             item = next(iter(there)) if len(there) == 1 else None
         said: Dict[str, str] = {}
-        # A further item of one order and SKU (a replacement, a second piece) takes no price: the order's money sits once, on its first row.
+        # A further item of one order and SKU (a second piece, an exchange) takes no price: the order's money sits once, on its first row.
         further = name != name_for("flipkart", row.get("orderId"), row.get("sku"))
         one = by_item.get(item)
         if one is not None:
-            if one.price and not further and not (one.refund and row.get("gmv")):
+            # A row that names no item is the first piece sent: a replacement's price is not its own.
+            borrowed = one.replacement and not row.get("orderItemId")
+            if one.price and not further and not borrowed and not (one.refund and row.get("gmv")):
                 said["gmv"] = one.price
             if one.is_shopsy:
                 said["isShopsy"] = one.is_shopsy
@@ -1141,7 +1116,7 @@ def _the_prices_and_rates(reading: "Reading", now: Dict[str, Dict[str, str]], po
             answers = {line.is_shopsy for line in lines} - {None}
             if len(answers) == 1:
                 said["isShopsy"] = answers.pop()
-            paid = {line.price for line in lines if line.price and not line.refund and line.item not in held}
+            paid = {line.price for line in lines if line.price and not line.refund and not line.replacement and line.item not in held}
             if len(paid) == 1 and not further:
                 said["gmv"] = paid.pop()
         each, many = a_decimal(reading.prices.get(row.get("sku"), "")), a_decimal(str(row.get("qty", "")))
@@ -1476,7 +1451,6 @@ def plan(
                 now[name]["notes"] = " ".join(filter(None, [now[name].get("notes", "") or "", *sorted(fee_keys), *remembered]))
                 changed[name] = True
                 columns_changed.setdefault(name, set()).add("notes")
-        _the_replacements(reading, now, poisoned, fresh, changed, columns_changed)
         _the_prices_and_rates(reading, now, poisoned, changed, columns_changed)
 
     append: List[Tuple[str, ...]] = []
