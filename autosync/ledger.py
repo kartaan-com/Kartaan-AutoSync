@@ -1141,7 +1141,7 @@ def _the_prices_and_rates(reading: "Reading", now: Dict[str, Dict[str, str]], po
             answers = {line.is_shopsy for line in lines} - {None}
             if len(answers) == 1:
                 said["isShopsy"] = answers.pop()
-            paid = {line.price for line in lines if line.price and not line.refund}
+            paid = {line.price for line in lines if line.price and not line.refund and line.item not in held}
             if len(paid) == 1 and not further:
                 said["gmv"] = paid.pop()
         each, many = a_decimal(reading.prices.get(row.get("sku"), "")), a_decimal(str(row.get("qty", "")))
