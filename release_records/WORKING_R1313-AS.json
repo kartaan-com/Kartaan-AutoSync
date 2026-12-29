@@ -1,0 +1,34 @@
+{
+  "code": "R1313-AS",
+  "commit": "5890856",
+  "code_commit": "5890856",
+  "result": "PASS",
+  "run_at": "29 Dec 2026",
+  "tries": [
+    {
+      "try": "1 (before review)",
+      "commit": "423316b",
+      "result": "PASS",
+      "seen": "Real files replayed in memory; it showed 7 replacements without a row and 11 blank Shopsy rows, both mended."
+    },
+    {
+      "try": "2 (after the review and security fixes)",
+      "commit": "c1b68cd",
+      "result": "PASS",
+      "seen": "Real files replayed in memory: price, tax %, Shopsy and all 9 replacements as in asks.json."
+    },
+    {
+      "try": "3 (the released code)",
+      "commit": "5890856",
+      "result": "PASS",
+      "seen": "Real files replayed in memory: the same 2115 rows and figures as try 2; a second night and a full re-read changed nothing."
+    }
+  ],
+  "tried": [
+    "29 Dec, his real Flipkart files replayed in memory on this computer (replay.py, confirm.py), and checks that fail on 0.1.59 and pass now.",
+    "Extension checks pass; the only extension change is the version number."
+  ],
+  "not_tried": [
+    "The extension was not loaded in Chrome and the live sheet was not written: the sheet is written by the nightly job from the released tag."
+  ]
+}

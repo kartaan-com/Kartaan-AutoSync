@@ -1,39 +1,57 @@
 {
   "record": "review",
-  "commit": "21b77dd",
-  "commit_note": "21b77dd is 0938b42 plus the asks and working records only. 0938b42 is afbf861 (the last code and checks change) plus the asks and working records and main's version.json announce. Read on bc2b832 and the fix on 1145121; afbf861 adds only a checks file.",
-  "run_at": "28 Dec 2026.",
+  "commit": "5890856",
+  "run_at": "29 Dec 2026.",
   "tool": "A separate fresh Opus code reader.",
-  "invoked_as": "Agent (model opus), read-only: git diff v0.1.58 in D:\\Kartaan\\work\\R1313-A\\autosync, then the same reader on the fix.",
+  "invoked_as": "Agent (model opus), read-only: git diff 0b33495, then git diff 423316b after the mends.",
   "ran_by": "A sub-agent that wrote none of the code.",
   "found": [
-    "HIGH: a Flipkart request still building was collected under a different first day than asked, so its row could never match. Fixed: the first day is kept at ask time, and an ask that does not cover what is wanted is made again.",
-    "MEDIUM (second read): a replacement request that failed before pressing Request left the old held ask. Fixed: the old ask is let go first, with a check.",
-    "LOW, left: in the unpadded day-first spelling a first day 3 also sits inside 13; Flipkart's list writes month-first.",
-    "LOW, left: an ask held by 0.1.58 or earlier carries no first day, so it is collected under tonight's range as before."
+    "HIGH: a replacement's price beside the order's payout counted money twice. Mended: a further item takes no price (Control).",
+    "HIGH: old sheet rows with no item number blocked their replacement row. Mended.",
+    "MEDIUM-HIGH: exchanges Flipkart does not label get no row. Left on Control's decision: only labelled ones were approved; 9 order ids recorded.",
+    "MEDIUM: a refund line overwrote the paid price; an unsent replacement came off the shelf; a row with no item number kept the listing price where its items agreed on a paid one. All mended.",
+    "LOW: a doubled replacement row could get a third. Mended.",
+    "MEDIUM-LOW: the agreed price could be that of a piece with its own row. Mended.",
+    "LOW, left: two replacement rows keep a blank status after the one-time re-read; an unreadable listing file names only the error type.",
+    "Second read, of the checks added after proving: one guard pair, the quantity step, the dated-file, other-platform and two-lines checks were weaker than their names. Mended; the quantity step did nothing and is removed, on the reader's suggestion. LOW, left: a row with no item number whose only known line is a refund takes that figure."
   ],
-  "builder": "R1313-A AutoSync builder (claude-sonnet-5-6)",
+  "builder": "R1313-AS builders 1 and 2 (claude-sonnet-5-6)",
   "reader": "fresh Opus sub-agent (code), and a second fresh Opus sub-agent (security); neither wrote any of it",
   "changes": [
     {
-      "what": "main's own announce of the released 0.1.58, merged in before the tag (added by the builder at pretag, after the reads)",
+      "what": "A Flipkart sale carries the newest listing file's price, and the payments file's paid price replaces it; a refund line never replaces the paid price; a row with no item number takes the price its lines agree on",
       "files": [
-        "version.json"
+        "autosync/ledger.py",
+        "autosync/payments.py",
+        "autosync/sales.py",
+        "autosync/reading.py"
       ],
-      "needed_by": {
-        "BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": [
-          "YES 1"
+      "belongs_to": {
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "YES 1",
+          "BUILD 2"
         ]
-      },
-      "reason": "the tag has to sit on main, which already holds this announce"
+      }
     },
     {
-      "what": "the tax % of a Flipkart sale is its listing's tax code (his D2228), written once; the Shopsy mark is the payments file's Shopsy Order column (his D2229)",
+      "what": "The tax % of a Flipkart sale is its listing's tax code (D2228), written once",
       "files": [
         "autosync/ledger.py",
         "autosync/listings.py",
+        "autosync/reading.py"
+      ],
+      "belongs_to": {
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "YES 2",
+          "BUILD 3"
+        ]
+      }
+    },
+    {
+      "what": "The Shopsy mark is the payments file's Shopsy Order column (D2229), also on a row with no item number when its lines agree",
+      "files": [
+        "autosync/ledger.py",
         "autosync/payments.py",
-        "autosync/reading.py",
         "autosync/sales.py",
         "autosync/ledger_sheet.py"
       ],
@@ -45,46 +63,80 @@
       }
     },
     {
-      "what": "the payments files already read are read once more, so sales already paid get their paid price and Shopsy mark",
+      "what": "A replacement only the payments file names gets its own row, dated once it was sent",
       "files": [
-        "extension/nightly.js"
+        "autosync/ledger.py",
+        "autosync/payments.py",
+        "autosync/sales.py"
       ],
-      "needed_by": {
-        "BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": [
-          "YES 1"
+      "belongs_to": {
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "YES 3",
+          "BUILD 4"
         ]
-      },
-      "reason": "with both days matched, a held request could otherwise never be found"
+      }
     },
     {
-      "what": "checks for the price, the tax %, the Shopsy mark and an exchange of an exchange (one row per item, already live since 0.1.49)",
+      "what": "A further item of one order and SKU takes no price, so the order's money counts once",
       "files": [
-        "extension/walk.test.js",
-        "extension/recipes.test.js",
-        "extension/nightly.test.js",
-        "autosync/browser_door_checks.py",
-        "autosync/recipes_checks.py",
-        "tools/export_recipes_checks.py"
+        "autosync/ledger.py"
       ],
       "needed_by": {
-        "BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": [
-          "YES 1"
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "YES 3"
         ]
       },
-      "reason": "they hold the fix"
+      "reason": "without it a replacement's money is counted twice (Control's decision)"
     },
     {
-      "what": "version 0.1.59",
+      "what": "Files already read are read once more, so sales already in the sheet get their price, Shopsy mark and replacement rows",
+      "files": [
+        "autosync/reading.py"
+      ],
+      "needed_by": {
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "YES 1",
+          "YES 3"
+        ]
+      },
+      "reason": "a file once read is never opened again otherwise"
+    },
+    {
+      "what": "A listing file that cannot be read names only the kind of error in the run log",
+      "files": [
+        "autosync/reading.py"
+      ],
+      "needed_by": {
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "BUILD 2"
+        ]
+      },
+      "reason": "security read: no file content in the log"
+    },
+    {
+      "what": "Checks for each of the above",
+      "files": [
+        "autosync/payments_checks.py"
+      ],
+      "needed_by": {
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "BUILD 5"
+        ]
+      },
+      "reason": "they hold the pieces"
+    },
+    {
+      "what": "Version 0.1.60",
       "files": [
         "extension/manifest.json",
         "extension/bridge.js"
       ],
       "needed_by": {
-        "BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": [
-          "YES 1"
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "BUILD 1"
         ]
       },
-      "reason": "the release carrying the fix needs its own version"
+      "reason": "the brief gives this round the version"
     }
   ]
 }
