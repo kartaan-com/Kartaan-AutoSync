@@ -124,6 +124,18 @@
         ]
       },
       "reason": "the brief gives this round the version"
+    },
+    {
+      "what": "The announce of 0.1.59, already on main when this round was cut",
+      "files": [
+        "version.json"
+      ],
+      "needed_by": {
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "BUILD 1"
+        ]
+      },
+      "reason": "the brief's base is main, which carries it"
     }
   ],
   "commit_note": "bb1f060 is 9f8f35b, the last code and checks commit, plus release records only (asks, working, review, security, proving)."
