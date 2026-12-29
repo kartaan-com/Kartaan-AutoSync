@@ -1483,6 +1483,11 @@ _before = TheSheet(sheet_with(an_order("flipkart", "OD8", "DJ 14")))
 answered(lambda: a_flipkart_night(_before, payments={"2026-10-12": a_flipkart_file(a_replacement_line("82"))}))
 check("D3: a sheet row written before items had their own number does not stop the replacement getting its row",
       sorted(dict(zip(_before.values[0], cells))["orderItemId"] for cells in _before.values[1:]) == ["", "OI:82"])
+_agree = TheSheet(sheet_with(an_order("flipkart", "OD8", "DJ 14")))
+answered(lambda: a_flipkart_night(_agree, payments={"2026-10-12": a_flipkart_file(
+    a_flipkart_payment_line("81", "160", order="OD8"), a_flipkart_payment_line("82", "160", order="OD8"))}))
+check("B1: a row with no item number takes the paid price its two items agree on",
+      [dict(zip(_agree.values[0], cells))["gmv"] for cells in _agree.values[1:]] == ["160"])
 _unsent = TheSheet([list(sales.COLUMNS)])
 
 
@@ -1523,7 +1528,7 @@ if failures:
     print(f"{len(failures)} FAILED: {failures}")
     sys.exit(1)
 WITHOUT = ran - real_ran
-if WITHOUT != 95 + 22 + 17 + 8 + 2 + 3 + 5 + 3 + 5 + 14 + 9 + 4 + 2 + 1 + 1 + 2 + 1 + 1 + 1 + 1 + 11 + 7:  # one 1 is N018 (AU3 #6), the other AP11 proving, the 14 are A90d proving, the 9 A90e (D581), the 6 A90f (D582)
-    print(f"FAIL  checks went missing -- {WITHOUT} ran without his files, 215 expected")
+if WITHOUT != 95 + 22 + 17 + 8 + 2 + 3 + 5 + 3 + 5 + 14 + 9 + 4 + 2 + 1 + 1 + 2 + 1 + 1 + 1 + 1 + 11 + 8:  # one 1 is N018 (AU3 #6), the other AP11 proving, the 14 are A90d proving, the 9 A90e (D581), the 6 A90f (D582)
+    print(f"FAIL  checks went missing -- {WITHOUT} ran without his files, 216 expected")
     sys.exit(1)
 print(f"all {ran} checks passed" + ("" if real_ran == HIS_FILES_GROUP else f" ({HIS_FILES_GROUP - real_ran} of his real-file checks not run -- the files are elsewhere)"))

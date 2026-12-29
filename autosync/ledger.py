@@ -1136,10 +1136,14 @@ def _the_prices_and_rates(reading: "Reading", now: Dict[str, Dict[str, str]], po
             if one.is_shopsy:
                 said["isShopsy"] = one.is_shopsy
         elif not row.get("orderItemId"):
-            # A payment-only row names no item: when every line of its order and SKU says the same Shopsy answer, that is its answer (D2229).
-            answers = {by_item[each].is_shopsy for each in by_sale.get((row.get("orderId"), row.get("sku")), ())} - {None}
+            # A row that names no item takes the paid price and the Shopsy answer (D2229) when every line of its order and SKU says the same one.
+            lines = [by_item[each] for each in by_sale.get((row.get("orderId"), row.get("sku")), ())]
+            answers = {line.is_shopsy for line in lines} - {None}
             if len(answers) == 1:
                 said["isShopsy"] = answers.pop()
+            paid = {line.price for line in lines if line.price and not line.refund}
+            if len(paid) == 1 and not further:
+                said["gmv"] = paid.pop()
         each, many = a_decimal(reading.prices.get(row.get("sku"), "")), a_decimal(str(row.get("qty", "")))
         if not further and not row.get("gmv") and each is not None and many is not None:
             said["gmv"] = as_text(each * many)
