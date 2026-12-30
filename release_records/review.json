@@ -1,156 +1,49 @@
 {
-  "record": "review",
-  "commit": "e2503a7",
-  "run_at": "29 Dec 2026.",
-  "tool": "A separate fresh Opus code reader.",
-  "invoked_as": "Agent (model opus), read-only: git diff 0b33495, then each mend, then the split (git diff f28b030).",
-  "ran_by": "A sub-agent that wrote none of the code.",
-  "found": [
-    "HIGH: a replacement's price beside the order's payout counted money twice. Mended: a further item takes no price.",
-    "MEDIUM: a refund line overwrote the paid price; a row with no item number kept the listing price where its items agreed on a paid one. Mended.",
-    "MEDIUM-LOW: the agreed price could be that of a piece with its own row. Mended.",
-    "Checks: several were weaker than their names; mended, and a quantity step that did nothing removed.",
-    "Split (D3 moved to R1341): MEDIUM-LOW, a row with no item number could take a replacement's price once the replacement had no row. Mended: the replacement mark is read for that only.",
-    "LOW, left: a row with no item number whose only known line is a refund takes that figure; an unreadable listing file names only the error type.",
-    "Last read, the two checks added after proving the split: PASS.",
-    "b13c95d, the refreshed copy of the ERP's prover: a third fresh Opus reader, CLEAN and no security finding."
-  ],
-  "builder": "R1313-AS builders 1 and 2 (claude-sonnet-5-6)",
-  "reader": "fresh Opus sub-agent (code), and a second fresh Opus sub-agent (security); neither wrote any of it",
-  "changes": [
-    {
-      "what": "A Flipkart sale carries the newest listing file's price, and the payments file's paid price replaces it; a refund line never replaces the paid price; a row with no item number takes the price its lines agree on, never a replacement's",
-      "files": [
-        "autosync/ledger.py",
-        "autosync/payments.py",
-        "autosync/sales.py",
-        "autosync/reading.py"
-      ],
-      "belongs_to": {
-        "BRIEF_R1313-AS-B1-B4-D3.md": [
-          "YES 1",
-          "BUILD 2"
-        ]
-      }
-    },
-    {
-      "what": "The tax % of a Flipkart sale is its listing's tax code (D2228), written once",
-      "files": [
-        "autosync/ledger.py",
-        "autosync/listings.py",
-        "autosync/reading.py"
-      ],
-      "belongs_to": {
-        "BRIEF_R1313-AS-B1-B4-D3.md": [
-          "YES 2",
-          "BUILD 3"
-        ]
-      }
-    },
-    {
-      "what": "The Shopsy mark is the payments file's Shopsy Order column (D2229), also on a row with no item number when its lines agree",
-      "files": [
-        "autosync/ledger.py",
-        "autosync/payments.py",
-        "autosync/sales.py",
-        "autosync/ledger_sheet.py"
-      ],
-      "belongs_to": {
-        "BRIEF_R1313-AS-B1-B4-D3.md": [
-          "YES 2",
-          "BUILD 3"
-        ]
-      }
-    },
-    {
-      "what": "A second item of one order and SKU takes no price, so the order's money counts once",
-      "files": [
-        "autosync/ledger.py"
-      ],
-      "needed_by": {
-        "BRIEF_R1313-AS-B1-B4-D3.md": [
-          "YES 1"
-        ]
-      },
-      "reason": "without it that money is counted twice"
-    },
-    {
-      "what": "Files already read are read once more, so sales already in the sheet get their price and Shopsy mark",
-      "files": [
-        "autosync/reading.py"
-      ],
-      "needed_by": {
-        "BRIEF_R1313-AS-B1-B4-D3.md": [
-          "YES 1",
-          "YES 2"
-        ]
-      },
-      "reason": "a file once read is never opened again otherwise"
-    },
-    {
-      "what": "A listing file that cannot be read names only the kind of error in the run log",
-      "files": [
-        "autosync/reading.py"
-      ],
-      "needed_by": {
-        "BRIEF_R1313-AS-B1-B4-D3.md": [
-          "BUILD 2"
-        ]
-      },
-      "reason": "security read: no file content in the log"
-    },
-    {
-      "what": "Checks for each of the above",
-      "files": [
-        "autosync/payments_checks.py",
-        "autosync/listings_checks.py",
-        "tools/proven_survivors.json"
-      ],
-      "needed_by": {
-        "BRIEF_R1313-AS-B1-B4-D3.md": [
-          "BUILD 5"
-        ]
-      },
-      "reason": "they hold the pieces"
-    },
-    {
-      "what": "Version 0.1.60",
-      "files": [
-        "extension/manifest.json",
-        "extension/bridge.js"
-      ],
-      "needed_by": {
-        "BRIEF_R1313-AS-B1-B4-D3.md": [
-          "BUILD 1"
-        ]
-      },
-      "reason": "the brief gives this round the version"
-    },
-    {
-      "what": "The announce of 0.1.59, already on main when this round was cut",
-      "files": [
-        "version.json"
-      ],
-      "needed_by": {
-        "BRIEF_R1313-AS-B1-B4-D3.md": [
-          "BUILD 1"
-        ]
-      },
-      "reason": "the brief's base is main, which carries it"
-    },
-    {
-      "what": "the copy of the ERP's prover and its hash follow the ERP's file again (ERP 82b3881)",
-      "files": [
-        "vendor/kartaan-erp/tools/prove_checks.py",
-        "vendor/kartaan-erp/PROVER-SHA256.txt"
-      ],
-      "needed_by": {
-        "BRIEF_R1313-AS-B1-B4-D3.md": [
-          "BUILD 5"
-        ]
-      },
-      "reason": "AutoSync's GitHub check refuses a copy that differs from the ERP's own file"
-    }
-  ],
-  "commit_note": "bb1f060 is 9f8f35b, the last code and checks commit, plus release records only (asks, working, review, security, proving)."
+ "record": "review",
+ "what_this_is": "R1313-B5 (D2211): the columns a platform never has say 'not for this platform' in the sales sheet, on top of AutoSync 0.1.60. Read by a fresh Opus sub-agent on the older base and again after the move: CLEAN. The check lines in ac23de8 were read after that.",
+ "builder": "R1313-B5 builders 1, 2, 4 and 6 (Sonnet 5.6)",
+ "changes": [
+  {
+   "what": "one list per platform of the columns it never has; the run writes 'not for this platform' into them on new rows and fills blank ones on existing rows, and reads the words as blank",
+   "files": [
+    "autosync/sales.py",
+    "autosync/ledger.py",
+    "autosync/sales_checks.py",
+    "autosync/ledger_checks.py",
+    "autosync/payments_checks.py",
+    "autosync/claims_checks.py",
+    "autosync/ledger_door.py",
+    "autosync/ledger_door_checks.py",
+    "autosync/ledger_sheet.py",
+    "autosync/ledger_sheet_checks.py"
+   ],
+   "belongs_to": {
+    "BRIEF_R1313-B5-NOT-FOR-PLATFORM.md": [
+     "YES 1",
+     "BUILD 2",
+     "BUILD 5"
+    ]
+   }
+  },
+  {
+   "what": "version number 0.1.62, in the manifest and the build mark the AI status shows",
+   "files": [
+    "extension/manifest.json",
+    "extension/bridge.js"
+   ],
+   "needed_by": {
+    "BRIEF_R1313-B5-NOT-FOR-PLATFORM.md": [
+     "BUILD 6"
+    ]
+   },
+   "reason": "a release needs its own version"
+  }
+ ],
+ "reader": "fresh Claude Opus sub-agent, wrote none of the code",
+ "run_at": "2026-12-30",
+ "tool": "read-only sub-agent review",
+ "invoked_as": "Agent tool, model opus",
+ "ran_by": "fresh Claude Opus sub-agent",
+ "found": "CLEAN; two LOW left (the last fill guard does not re-check the column list; a failed fill part skips that night's record lines). ac23de8 (check lines only) read by a second fresh Opus sub-agent: CLEAN, security PASS. ecceabf (merge of main as released) read by another: CLEAN, no program line added or lost.",
+ "commit": "ecceabf"
 }

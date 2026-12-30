@@ -87,8 +87,16 @@ def a_reading(report, on, sale_list, knows=ORDERS_KNOWS):
     return tool.Reading(report=report, on=on, knows=knows, sales=tuple(sale_list))
 
 
+def filled(row):
+    """A row as a sheet the run has written holds it: every blank cell its platform never has says so (B5)."""
+    out = list(row)
+    for column in sales.never_for(out[AT["platform"]]):
+        out[AT[column]] = out[AT[column]] or sales.NOT_FOR_PLATFORM_WORDS
+    return out
+
+
 def as_sheet(plan_rows):
-    return HEADER + [list(r) for r in plan_rows]
+    return HEADER + [filled(r) for r in plan_rows]
 
 
 # ------------------------------------------------------- what a reading must say
@@ -1000,7 +1008,7 @@ def _items(on, *each, existing=()):
     """One orders file of `on`, holding (item, qty, status, what happened) lines of one order + SKU, planned over the rows given."""
     lines = [sales.Sale(platform="flipkart", order_id="OD9", sku="S", on="2026-11-01", qty=qty, status=status,
                         what_happened=happened, orders_on=on, order_item_id=item) for item, qty, status, happened in each]
-    return tool.plan(HEADER + [list(r) for r in existing],
+    return tool.plan(as_sheet(existing),
                      [a_reading("flipkart orders", on, lines, knows=reading.WHAT_ORDERS_KNOWS)])
 
 
@@ -1214,9 +1222,39 @@ _flip = tool.plan(HEADER, [tool.Reading(report="fk_payments", on="2026-02-05", k
                   sales=(sales.Sale(platform="flipkart", order_id="OD1", sku="S", settlement="5", payments_on="2026-02-05"),))])
 check("a Flipkart payment is untouched by the Meesho rule: it still makes its own row", len(_flip.append) == 1 and not _flip.moves)
 
+# ------------------------------------------------------ "not for this platform" (B5)
+_new = tool.plan([], [a_reading("meesho orders", "2026-09-08", [a_sale("N1", qty=1, status="DELIVERED")], knows=ORDERS_KNOWS)]).append
+_words = sales.NOT_FOR_PLATFORM_WORDS
+check("B5: a new Meesho row says so in exactly the columns Meesho never has, and nowhere else",
+      len(_new) == 1 and {c for c, v in zip(sales.COLUMNS, _new[0]) if v == _words} == set(sales.never_for("meesho")))
+_old_blank = list(sales.the_row_for(a_sale("N2", qty=1)))
+_filled = tool.plan(HEADER + [_old_blank], [])
+check("B5: a row already in the sheet is filled on a run that reads nothing new about it, and only those cells are sent",
+      _filled.changes_anything and _filled.update == () and _filled.append == () and _filled.touched == ()
+      and [row for row, _ in _filled.fills] == [2] and dict(_filled.fills[0][1]) == {c: _words for c in sales.never_for("meesho")})
+check("B5: and a second run writes nothing", not tool.plan(as_sheet([_old_blank]), []).changes_anything)
+_both = tool.plan(HEADER + [_old_blank], [a_reading("meesho orders", "2026-09-09", [a_sale("N2", qty=2)], knows=ORDERS_KNOWS)])
+check("B5: a row the file also changes keeps the file's cells apart from the old-row fill",
+      len(_both.update) == 1 and _words not in dict(_both.cells[0][1]).values() and len(_both.fills) == 1)
+_typed = filled(sales.the_row_for(a_sale("N3", qty=1)))
+_typed[AT["charge_penalty"]] = "5"
+check("B5: a cell that already says something is left as it is", not tool.plan(HEADER + [_typed], []).changes_anything)
+_held = tool.what_the_sheet_holds(HEADER + [_typed])
+check("B5: the run reads the words as blank, and keeps a figure typed in such a column",
+      "'5'" in repr(_held) and _words not in repr(_held))
+_short = list(_old_blank)
+while _short and not _short[-1]:  # Google sends no trailing blank cells
+    _short.pop()
+_cut = answered(lambda: tool.plan(HEADER + [_short], []))
+check("B5: a row Google sends short is filled all the same", _cut is not None and len(_cut.fills) == 1
+      and dict(_cut.fills[0][1]) == {c: _words for c in sales.never_for("meesho")})
+check("B5: a new row, a changed row or an old-row fill alone is each a change",
+      all(tool.Plan(**{part: ((2, ()),)}).changes_anything for part in ("append", "update", "fills"))
+      and not tool.Plan().changes_anything)
+
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
-WITH_HIS_FILES = 115 + 19 + 2 + 2 + 3 + 1 + 7 + 2 + 8 + 4 + 2 + 2 + 8 + 3 + 24 + 2
+WITH_HIS_FILES = 115 + 19 + 2 + 2 + 3 + 1 + 7 + 2 + 8 + 4 + 2 + 2 + 8 + 3 + 24 + 2 + 8
 EXPECTED = WITH_HIS_FILES - (9 if not_run else 0)
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")

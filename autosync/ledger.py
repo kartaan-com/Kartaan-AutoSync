@@ -95,7 +95,8 @@ from typing import Dict, List, Optional, Sequence, Tuple
 # decides is whether an older file may put its figure over a newer one.
 from orders import CAME_BACK, CANCELLED, DELIVERED, NOT_UNDERSTOOD_YET, the_day_in
 from payments import PAYOUT_KEY, a_decimal, as_text, is_payout_key, shared_by_value, two_sales_of_one_row
-from sales import CHARGE_COLUMNS, COLUMNS, ERP_OWNED_COLUMNS, FROM_FIELD, Paid, Sale, a_cell, name_for, the_row_for
+from sales import (CHARGE_COLUMNS, COLUMNS, ERP_OWNED_COLUMNS, FROM_FIELD, NOT_FOR_PLATFORM_WORDS, Paid, Sale, a_cell, name_for,
+                   never_for, the_row_for)
 from table import CannotRead
 
 # The first row of the sheet is the column names, so a sale is on row 2 or later.
@@ -523,6 +524,8 @@ class Plan:
     update: Tuple[Tuple[int, Tuple[str, ...]], ...] = ()
     # **WHAT IS WRITTEN OF AN UPDATED ROW: ONLY THE CELLS THE RUN CHANGED (D462).** `(row, ((column, cell), ...))`, in the sheet's column order, never `rev`. `update` is what the row will look like; this is what is sent. A row the ERP wrote to since the run read it keeps the ERP's cells.
     cells: Tuple[Tuple[int, Tuple[Tuple[str, str], ...]], ...] = ()
+    # **ROWS ALREADY IN THE SHEET THAT LACK "not for this platform" (B5): the cells alone**, written by the door after the file's own changes, in parts.
+    fills: Tuple[Tuple[int, Tuple[Tuple[str, str], ...]], ...] = ()
     disagreements: Tuple[Disagreement, ...] = ()
     unreadable: Tuple[Unreadable, ...] = ()
     touched: Tuple[str, ...] = ()
@@ -555,7 +558,7 @@ class Plan:
 
     @property
     def changes_anything(self) -> bool:
-        return bool(self.append or self.update)
+        return bool(self.append or self.update or self.fills)
 
     @property
     def somebody_has_to_put_a_cell_back(self) -> bool:
@@ -612,6 +615,10 @@ def what_the_sheet_holds(values: Sequence[Sequence[str]]):
             name: (str(cells[i]) if i < len(cells) else "")
             for name, i in at.items()
         }
+        # "not for this platform", in a column that platform never has, is a blank to everything below (B5).
+        for column in never_for(said.get("platform", "")):
+            if said.get(column) == NOT_FOR_PLATFORM_WORDS:
+                said[column] = ""
         name = said.get("id", "").strip()
         if not name:
             unreadable.append(Unreadable(
@@ -1457,25 +1464,39 @@ def plan(
     update: List[Tuple[int, Tuple[str, ...]]] = []
     cells: List[Tuple[int, Tuple[Tuple[str, str], ...]]] = []
     touched: List[str] = []
+    fills: List[Tuple[int, Tuple[Tuple[str, str], ...]]] = []
+
+    # **A CELL A PLATFORM NEVER HAS IS WRITTEN AS SUCH (D2211, B5)**: every blank one of a new row, and of a row already in the sheet.
+    def as_written(row):
+        never = never_for(row.get("platform", ""))
+        return {c: NOT_FOR_PLATFORM_WORDS if c in never and not str(row.get(c, "")).strip() else row.get(c, "") for c in COLUMNS}
 
     for name in fresh:
-        append.append(tuple(now[name].get(c, "") for c in COLUMNS))
+        append.append(tuple(as_written(now[name])[c] for c in COLUMNS))
         touched.append(name)
 
     for name, row in sorted(row_of.items(), key=lambda kv: kv[1]):
+        sheet_cells = [str(c) for c in values[row - 1]]
+        sheet_cells += [""] * (len(COLUMNS) - len(sheet_cells))
+        unfilled = {c for c in never_for(now[name].get("platform", "")) if not sheet_cells[COLUMNS.index(c)].strip()}
+        written = as_written(now[name])
+        sent = columns_changed.get(name, set()) if changed.get(name) else set()
+        owed = tuple((c, written[c]) for c in COLUMNS if c in unfilled - sent)
+        if owed:
+            fills.append((row, owed))
         if not changed.get(name):
             continue
         # **THE VERSION IS THE ERP'S ALONE (D472).** The run never writes or bumps `rev`: a version the run moved could collide with the ERP's own and
         # hide a change from its guarded writes. The run is guarded by the four date markers instead (D157).
-        update.append((row, tuple(now[name].get(c, "") for c in COLUMNS)))
-        sent = columns_changed.get(name, set())
-        cells.append((row, tuple((c, now[name].get(c, "")) for c in COLUMNS if c in sent)))
+        update.append((row, tuple(written[c] for c in COLUMNS)))
+        cells.append((row, tuple((c, written[c]) for c in COLUMNS if c in sent)))
         touched.append(name)
 
     return Plan(
         append=tuple(append),
         update=tuple(update),
         cells=tuple(cells),
+        fills=tuple(fills),
         disagreements=tuple(disagreements),
         unreadable=unreadable,
         touched=tuple(touched),

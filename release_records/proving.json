@@ -1,20 +1,17 @@
 {
-  "record": "proving",
-  "commit": "e2503a7",
-  "run_at": "29 Dec 2026, on this computer, about 8 minutes.",
-  "tool": "D:/Control/tools/proving_gate.py here: python tools/proving.py --against v0.1.59, each changed program line changed on purpose and the covering checks must go red.",
-  "invoked_as": "proving_gate.py here R1313-AS D:/Kartaan/work/R1313-AS/prove 9f8f35b -- python tools/proving.py --against v0.1.59 (Python 3.12 first in PATH)",
-  "ran_by": "R1313-AS builder 2 (claude-sonnet-5-6).",
-  "scope": "Every changed program line between v0.1.59 and 9f8f35b in 7 files.",
-  "found": [
-    "Run on 77315b1: 2 changed lines noticed by no check. Checks added.",
-    "Run on 9f8f35b: 200 changes, 157 run (43 would not parse), 149 caught by a check, 7 ended in a crash, 0 hung, 1 survived and is accepted with its reason, exit 0."
-  ],
-  "survivors": [
-    {
-      "fault": "autosync/reading.py: rates=listings.flipkart_tax_rates(body, one.name or one.which))",
-      "why": "The name handed over is only the words of a refusal, and a file that cannot be read has already been refused by a_listings_reading above with the same name. For a file that reads, the rates are the same whatever it is called (R1313)."
-    }
-  ],
-  "commit_note": "Run on 9f8f35b; the product code has not changed since."
+ "record": "proving",
+ "commit": "ecceabf",
+ "code_commit": "ecceabf",
+ "run_at": "2026-12-30",
+ "product": "Kartaan-AutoSync",
+ "what_this_is": "R1313-B5 (D2211).",
+ "tool": "D:/Control/tools/proving_gate.py here: python tools/proving.py --against v0.1.60 --fresh (Python 3.12, KARTAAN = a read-only ERP copy at 4a0cc46)",
+ "invoked_as": "proving_gate.py here R1313-B5 D:/Kartaan/work/R1313-B5/autosync ecceabf -- python tools/proving.py --against v0.1.60 --fresh",
+ "ran_by": "R1313-B5 proving builder (claude-sonnet-5-6)",
+ "scope": "Every changed program line between v0.1.60 and ecceabf in 7 files.",
+ "found": [
+  "Earlier run on 20c818e: 5 changed lines noticed by no check, and one noticed only by the checks file failing to load. Checks added in ac23de8 (no program line changed).",
+  "Run on ecceabf: 61 changes, 41 run (20 would not parse), 39 caught by a check, 2 ended in a crash, 0 survived, exit 0."
+ ],
+ "survivors": []
 }

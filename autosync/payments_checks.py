@@ -466,7 +466,11 @@ check("and every charge the ledger has is one a payments report may write",
 
 def sheet_with(*rows):
     """A ledger as the sheet would hold it: the header and one row for each sale given."""
-    return [list(sales.COLUMNS)] + [list(sales.the_row_for(r)) for r in rows]
+    out = [list(sales.COLUMNS)] + [list(sales.the_row_for(r)) for r in rows]
+    for cells in out[1:]:
+        for column in sales.never_for(cells[sales.COLUMNS.index("platform")]):
+            cells[sales.COLUMNS.index(column)] = cells[sales.COLUMNS.index(column)] or sales.NOT_FOR_PLATFORM_WORDS
+    return out
 
 
 def after(values, what):
@@ -527,8 +531,8 @@ check("and the day of the file is in the payments marker, and in no other", _r.g
 check("AND NOTHING THE ORDERS FILE SAID WAS TOUCHED: quantity, price, status and the orders marker stand",
       _r.get("qty") == "2" and _r.get("gmv") == "199" and _r.get("status") == "Delivered" and _r.get("ordersOn") == "2026-08-02")
 check("and the row's version is left to the ERP", _r.get("rev") == "")
-check("and a charge the file did not state is still blank, never nought", _r.get("charge_penalty") == ""
-      and _r.get("charge_tds") == "")
+check("and a charge the file did not state is still blank, never nought -- and one Amazon never has says so",
+      _r.get("charge_penalty") == sales.NOT_FOR_PLATFORM_WORDS and _r.get("charge_tds") == "")
 _p2 = answered(lambda: ledger.plan(_after1, [pays("az_settlements", "2026-09-05",
                                                   a_payment("amazon", "404-1", "SKU-A", "90", commission="10", tcs="1.5"))]))
 check("THE SAME FILE READ AGAIN WRITES NOTHING", _p2 is not None and not _p2.changes_anything and _p2.unmatched == ())
