@@ -37,6 +37,18 @@
     ]
    },
    "reason": "a release needs its own version"
+  },
+  {
+   "what": "version.json on main announces the released 0.1.60 to installed copies",
+   "files": [
+    "version.json"
+   ],
+   "needed_by": {
+    "BRIEF_R1313-B5-NOT-FOR-PLATFORM.md": [
+     "BUILD 6"
+    ]
+   },
+   "reason": "the release is built on main, which carries the announcement made after 0.1.60 was tagged"
   }
  ],
  "reader": "fresh Claude Opus sub-agent, wrote none of the code",
