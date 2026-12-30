@@ -1239,10 +1239,22 @@ check("B5: a row the file also changes keeps the file's cells apart from the old
 _typed = filled(sales.the_row_for(a_sale("N3", qty=1)))
 _typed[AT["charge_penalty"]] = "5"
 check("B5: a cell that already says something is left as it is", not tool.plan(HEADER + [_typed], []).changes_anything)
+_held = tool.what_the_sheet_holds(HEADER + [_typed])
+check("B5: the run reads the words as blank, and keeps a figure typed in such a column",
+      "'5'" in repr(_held) and _words not in repr(_held))
+_short = list(_old_blank)
+while _short and not _short[-1]:  # Google sends no trailing blank cells
+    _short.pop()
+_cut = answered(lambda: tool.plan(HEADER + [_short], []))
+check("B5: a row Google sends short is filled all the same", _cut is not None and len(_cut.fills) == 1
+      and dict(_cut.fills[0][1]) == {c: _words for c in sales.never_for("meesho")})
+check("B5: a new row, a changed row or an old-row fill alone is each a change",
+      all(tool.Plan(**{part: ((2, ()),)}).changes_anything for part in ("append", "update", "fills"))
+      and not tool.Plan().changes_anything)
 
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
-WITH_HIS_FILES = 115 + 19 + 2 + 2 + 3 + 1 + 7 + 2 + 8 + 4 + 2 + 2 + 8 + 3 + 24 + 2 + 5
+WITH_HIS_FILES = 115 + 19 + 2 + 2 + 3 + 1 + 7 + 2 + 8 + 4 + 2 + 2 + 8 + 3 + 24 + 2 + 8
 EXPECTED = WITH_HIS_FILES - (9 if not_run else 0)
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")

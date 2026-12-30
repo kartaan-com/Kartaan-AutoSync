@@ -222,7 +222,9 @@ for row in g.rows[1:]:  # as a sheet written before B5 holds them
 del g.calls[:]
 what = ledger.plan(door.everything(), [a_reading("2026-08-09", [a_sale("O1", gmv=1)])])
 did = answered(lambda: door.carry_out(what))
-writes = [c["body"]["data"] for c in g.calls if c["path"].endswith("values:batchUpdate")]
+writes = [c["body"].get("data", []) for c in g.calls if c["path"].endswith("values:batchUpdate")]
+check("B5: and every one of those writes is sent RAW",
+      all(c["body"].get("valueInputOption") == "RAW" for c in g.calls if c["path"].endswith("values:batchUpdate")))
 rows_in = [len({one["range"].split("!")[1].lstrip("ABCDEFGHIJKLMNOPQRSTUVWXYZ") for one in data}) for data in writes]
 check("B5: the file's own change goes first and alone, then the old rows in parts of 500",
       rows_in == [1, 500, 500, 201] and all(one["values"] != [[_words]] for one in writes[0]) and did == {"added": 0, "changed": 1})
@@ -231,6 +233,11 @@ check("B5: and afterwards every old row holds the words and nothing is owed",
       and not ledger.plan(door.everything(), []).changes_anything)
 check("B5: a fill carrying anything but the words is refused, and nothing is written",
       refused_by(lambda: tool.LedgerDoor(Pretend(rows=HEADER), "S1").carry_out(ledger.Plan(fills=((2, (("gmv", "9"),)),)))))
+for _bad, _why in (((1, (("gmv", _words),)), "the heading row"), ((2, (("nope", _words),)), "a column the sheet does not have"),
+                   ((2, ((sales.ERP_OWNED_COLUMNS[0] if isinstance(sales.ERP_OWNED_COLUMNS, tuple) else sorted(sales.ERP_OWNED_COLUMNS)[0], _words),)),
+                    "a column only the ERP writes")):
+    check(f"B5: a fill of {_why} is refused",
+          refused_by(lambda: tool.LedgerDoor(Pretend(rows=HEADER), "S1").carry_out(ledger.Plan(fills=(_bad,)))))
 
 # ---------------------------------------------------------- a quiet night
 
@@ -359,7 +366,7 @@ check("nothing here invents a second address for Google",
 print()
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
-EXPECTED = 54 + 4 + 3
+EXPECTED = 54 + 4 + 3 + 4
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")
