@@ -136,6 +136,19 @@
         ]
       },
       "reason": "the brief's base is main, which carries it"
+    },
+    {
+      "what": "the copy of the ERP's prover and its hash follow the ERP's file again (ERP 82b3881)",
+      "files": [
+        "vendor/kartaan-erp/tools/prove_checks.py",
+        "vendor/kartaan-erp/PROVER-SHA256.txt"
+      ],
+      "needed_by": {
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "BUILD 5"
+        ]
+      },
+      "reason": "AutoSync's GitHub check refuses a copy that differs from the ERP's own file"
     }
   ],
   "commit_note": "bb1f060 is 9f8f35b, the last code and checks commit, plus release records only (asks, working, review, security, proving)."
