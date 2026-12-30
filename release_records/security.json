@@ -1,14 +1,14 @@
 {
  "record": "security",
- "commit": "ac23de8",
- "code_commit": "ac23de8",
+ "commit": "ecceabf",
+ "code_commit": "ecceabf",
  "run_at": "2026-12-30",
  "product": "Kartaan-AutoSync",
  "what_this_is": "R1313-B5 (D2211): columns a platform never has say 'not for this platform'.",
- "tool": "cso skill, --diff, by a fresh Claude Opus sub-agent; the check lines added afterwards by a short security read of their diff by a second fresh Opus sub-agent",
- "invoked_as": "Agent tool, model opus: cso --diff over f574a93..20c818e (as builder 6's handover records); Agent tool, model opus over the check-only diff that became ac23de8",
+ "tool": "cso skill, --diff, by a fresh Claude Opus sub-agent on the program change; the later check lines and the merge of main by security reads of fresh Opus sub-agents",
+ "invoked_as": "Agent tool, model opus: cso --diff over f574a93..20c818e (as builder 6's handover records); Agent, model opus over the check-only diff of ac23de8; Agent, model opus over the merge (ecceabf against ac23de8 and main)",
  "ran_by": "fresh Claude Opus sub-agents that wrote none of the code",
- "found": "PASS, 0 findings. Changed parts only, not a whole-repo audit. ac23de8 adds check lines only: made-up data, no secrets, no network.",
+ "found": "PASS, 0 findings. Changed parts only, not a whole-repo audit. The merge adds no program line; no secrets, personal or business data added; no new address, permission or workflow.",
  "findings": [],
  "survivors": []
 }

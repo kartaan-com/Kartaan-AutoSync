@@ -26,19 +26,6 @@
    }
   },
   {
-   "what": "the copy of the ERP's prover and its hash follow the ERP's file again (it gained this round's entry and R1317's)",
-   "files": [
-    "vendor/kartaan-erp/tools/prove_checks.py",
-    "vendor/kartaan-erp/PROVER-SHA256.txt"
-   ],
-   "needed_by": {
-    "BRIEF_R1313-B5-NOT-FOR-PLATFORM.md": [
-     "BUILD 3"
-    ]
-   },
-   "reason": "AutoSync's gate refuses a copy that differs from the ERP's own file"
-  },
-  {
    "what": "version number 0.1.62, in the manifest and the build mark the AI status shows",
    "files": [
     "extension/manifest.json",
@@ -57,6 +44,6 @@
  "tool": "read-only sub-agent review",
  "invoked_as": "Agent tool, model opus",
  "ran_by": "fresh Claude Opus sub-agent",
- "found": "CLEAN; two LOW left (the last fill guard does not re-check the column list; a failed fill part skips that night's record lines). ac23de8 (check lines only) read by a second fresh Opus sub-agent: CLEAN, security PASS.",
- "commit": "ac23de8"
+ "found": "CLEAN; two LOW left (the last fill guard does not re-check the column list; a failed fill part skips that night's record lines). ac23de8 (check lines only) read by a second fresh Opus sub-agent: CLEAN, security PASS. ecceabf (merge of main as released) read by another: CLEAN, no program line added or lost.",
+ "commit": "ecceabf"
 }

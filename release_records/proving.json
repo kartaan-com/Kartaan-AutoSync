@@ -1,17 +1,17 @@
 {
  "record": "proving",
- "commit": "ac23de8",
- "code_commit": "ac23de8",
+ "commit": "ecceabf",
+ "code_commit": "ecceabf",
  "run_at": "2026-12-30",
  "product": "Kartaan-AutoSync",
  "what_this_is": "R1313-B5 (D2211).",
- "tool": "D:/Control/tools/proving_gate.py here: python tools/proving.py --against f574a93 --fresh (Python 3.12, KARTAAN = a read-only ERP copy at 4a0cc46)",
- "invoked_as": "proving_gate.py here R1313-B5 D:/Kartaan/work/R1313-B5/autosync ac23de8 -- python tools/proving.py --against f574a93 --fresh",
+ "tool": "D:/Control/tools/proving_gate.py here: python tools/proving.py --against v0.1.60 --fresh (Python 3.12, KARTAAN = a read-only ERP copy at 4a0cc46)",
+ "invoked_as": "proving_gate.py here R1313-B5 D:/Kartaan/work/R1313-B5/autosync ecceabf -- python tools/proving.py --against v0.1.60 --fresh",
  "ran_by": "R1313-B5 proving builder (claude-sonnet-5-6)",
- "scope": "Every changed program line between f574a93 (0.1.60) and ac23de8 in 7 files.",
+ "scope": "Every changed program line between v0.1.60 and ecceabf in 7 files.",
  "found": [
-  "Run on 20c818e: 5 changed lines noticed by no check, and one noticed only by the checks file failing to load. Checks added in ac23de8 (no program line changed).",
-  "Run on ac23de8: 61 changes, 41 run (20 would not parse), 39 caught by a check, 2 ended in a crash, 0 survived, exit 0."
+  "Earlier run on 20c818e: 5 changed lines noticed by no check, and one noticed only by the checks file failing to load. Checks added in ac23de8 (no program line changed).",
+  "Run on ecceabf: 61 changes, 41 run (20 would not parse), 39 caught by a check, 2 ended in a crash, 0 survived, exit 0."
  ],
  "survivors": []
 }
