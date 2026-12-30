@@ -572,6 +572,8 @@ def recording_into(
         what = ledger.plan(rows, list(readings or ()), so_far)
         did = door.carry_out(what)
         speak(f"Sales ledger: {did['added']} added, {did['changed']} changed.")
+        if what.fills:
+            speak(f"Sales ledger: {len(what.fills)} row(s) already in the sheet marked 'not for this platform'.")
         # **COUNTED ONLY NOW, BECAUSE `carry_out` RETURNED:** a write that threw above never reaches this line.
         if tally is not None:
             tally.wrote(did["added"], did["changed"])

@@ -870,7 +870,7 @@ assert ledger.plan is _the_real_plan
 def _a_plan_that_says_nothing(values, readings, so_far=None):
     what = _the_real_plan(values, readings, so_far)
     return ledger.Plan(
-        append=what.append, update=what.update, cells=what.cells, disagreements=what.disagreements,
+        append=what.append, update=what.update, cells=what.cells, fills=what.fills, disagreements=what.disagreements,
         unreadable=what.unreadable, touched=what.touched, left_alone=(),
     )
 

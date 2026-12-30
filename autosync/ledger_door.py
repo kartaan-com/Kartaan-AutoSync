@@ -44,7 +44,7 @@ is refused in words rather than retried.
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 from ledger import LedgerRefused, Plan
-from sales import COLUMNS, ERP_OWNED_COLUMNS, THE_TAB, column_letter, the_whole_tab
+from sales import COLUMNS, ERP_OWNED_COLUMNS, NOT_FOR_PLATFORM_WORDS, THE_TAB, column_letter, the_whole_tab
 
 # Where the Sheets API is. Written once so nothing can invent a near-miss.
 API = "https://sheets.googleapis.com"
@@ -93,6 +93,11 @@ def why_that_sheet_will_not_do(about) -> Optional[str]:
             "this business's sales ledger and nothing has been written to it."
         )
     return None
+
+
+# **THE OLD ROWS' "not for this platform" CELLS GO THIS MANY ROWS TO A WRITE (B5).** The first run after the change owes them to every row the
+# seller has: one write that size could be refused or time out. Each part that lands stays, and the next run owes only the rest.
+ROWS_A_FILL_WRITE = 500
 
 
 class LedgerDoor:
@@ -272,6 +277,10 @@ class LedgerDoor:
                     "wrong columns."
                 )
 
+        for row, those in plan.fills:
+            if row <= 1 or any(c not in COLUMNS or c in ERP_OWNED_COLUMNS or cell != NOT_FOR_PLATFORM_WORDS for c, cell in those):
+                raise LedgerRefused(f"Row {row} was to be marked as not for its platform with something else, so nothing was written.")
+
         changed = 0
         if plan.update:
             # **ONE CALL FOR EVERY CHANGED ROW, not one call each.** A settlement
@@ -296,6 +305,17 @@ class LedgerDoor:
                 body={"values": [list(cells) for cells in plan.append]},
             )
             added = len(plan.append)
+
+        # **AFTER THE FILE'S OWN CHANGES, NEVER IN THE SAME WRITE (B5).** Appending moved no row, so these numbers still hold.
+        for start in range(0, len(plan.fills), ROWS_A_FILL_WRITE):
+            self._ask(
+                "POST",
+                f"/v4/spreadsheets/{self._sheet_id}/values:batchUpdate",
+                body={
+                    "valueInputOption": "RAW",
+                    "data": [one for row, those in plan.fills[start:start + ROWS_A_FILL_WRITE] for one in _ranges_of(row, those)],
+                },
+            )
 
         return {"added": added, "changed": changed}
 

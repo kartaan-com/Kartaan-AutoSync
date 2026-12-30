@@ -526,9 +526,16 @@ check("and True is not a column count, whatever Python thinks",
       refused_by(lambda: tool.column_letter(True)))
 
 print()
+# **THE LIST OF WHAT A PLATFORM NEVER HAS IS THE ERP's (B5).**
+_never = re.search(r"export const NOT_FOR_PLATFORM\s*=\s*\{(.*?)\n\};", _without_comments(SHEET_STORE), re.S)
+_theirs = {name: tuple(re.findall(r"'([A-Za-z_]+)'", body))
+           for name, body in re.findall(r"(\w+):\s*\[(.*?)\]", _never.group(1) if _never else "", re.S)}
+check("the columns each platform never has are the ERP's list, and so are the words",
+      _theirs == tool.NOT_FOR_PLATFORM and f"NOT_FOR_PLATFORM_WORDS = '{tool.NOT_FOR_PLATFORM_WORDS}'" in SHEET_STORE)
+
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
-EXPECTED = 81
+EXPECTED = 82
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")
