@@ -2,7 +2,7 @@
  "record": "asks",
  "product": "Kartaan AutoSync",
  "round": "R1313-B5, v0.1.62",
- "commit": "ac23de8",
+ "commit": "6b56fa4",
  "run_at": "2026-12-30",
  "ran_by": "R1313-B5 proving builder (claude-sonnet-5-6)",
  "asks": [
@@ -15,7 +15,7 @@
     ]
    },
    "status": "works",
-   "seen_how": "30 Dec, this Dell, ac23de8: his real Flipkart, Meesho and Amazon files replayed into an in-memory sheet (replay_b5.py): every listed cell of every row holds the words, none elsewhere, the second night writes nothing; the ERP reads every record, none unreadable, the same as with those cells blank. NOT yet seen on the live sales sheet."
+   "seen_how": "30 Dec, this Dell, ac23de8 and again on main 6b56fa4: his real Flipkart, Meesho and Amazon files replayed into an in-memory sheet (replay_b5.py): every listed cell of every row holds the words, none elsewhere, the second night writes nothing; the ERP reads every record, none unreadable, the same as with those cells blank. NOT yet seen on the live sales sheet."
   },
   {
    "ask": "Tests: a row with the words in every listed column leaves sums unchanged; anything else in a fill is refused",
