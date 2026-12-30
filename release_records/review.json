@@ -1,6 +1,6 @@
 {
  "record": "review",
- "what_this_is": "R1313-B5 (D2211): the columns a platform never has say 'not for this platform' in the sales sheet, on top of AutoSync 0.1.60. Read by a fresh Opus sub-agent on the older base and again after the move: CLEAN.",
+ "what_this_is": "R1313-B5 (D2211): the columns a platform never has say 'not for this platform' in the sales sheet, on top of AutoSync 0.1.60. Read by a fresh Opus sub-agent on the older base and again after the move: CLEAN. The check lines in ac23de8 were read after that.",
  "builder": "R1313-B5 builders 1, 2, 4 and 6 (Sonnet 5.6)",
  "changes": [
   {
@@ -57,5 +57,6 @@
  "tool": "read-only sub-agent review",
  "invoked_as": "Agent tool, model opus",
  "ran_by": "fresh Claude Opus sub-agent",
- "found": "CLEAN; two LOW left (the last fill guard does not re-check the column list; a failed fill part skips that night's record lines)."
+ "found": "CLEAN; two LOW left (the last fill guard does not re-check the column list; a failed fill part skips that night's record lines). ac23de8 (check lines only) read by a second fresh Opus sub-agent: CLEAN, security PASS.",
+ "commit": "ac23de8"
 }

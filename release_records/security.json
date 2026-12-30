@@ -1,15 +1,14 @@
 {
-  "record": "security",
-  "commit": "bb1f060",
-  "run_at": "29 Dec 2026.",
-  "tool": "cso skill, scoped to this round's change.",
-  "invoked_as": "Agent (model opus), read-only, cso on git diff 0b33495.",
-  "ran_by": "A second sub-agent that wrote none of the code.",
-  "found": [
-    "No critical, high or medium finding. Sheet writes are RAW, so file text cannot run as a formula; no new network call, secret or dependency; figures go only to the seller's own sheet.",
-    "LOW: a listing row's content could reach the run log through the new pass. Mended.",
-    "The later mends and the split add no write, log or network path (read by the code reader)."
-  ],
-  "survivors": [],
-  "commit_note": "bb1f060 is 9f8f35b, the last code and checks commit, plus release records only (asks, working, review, security, proving)."
+ "record": "security",
+ "commit": "ac23de8",
+ "code_commit": "ac23de8",
+ "run_at": "2026-12-30",
+ "product": "Kartaan-AutoSync",
+ "what_this_is": "R1313-B5 (D2211): columns a platform never has say 'not for this platform'.",
+ "tool": "cso skill, --diff, by a fresh Claude Opus sub-agent; the check lines added afterwards by a short security read of their diff by a second fresh Opus sub-agent",
+ "invoked_as": "Agent tool, model opus: cso --diff over f574a93..20c818e (as builder 6's handover records); Agent tool, model opus over the check-only diff that became ac23de8",
+ "ran_by": "fresh Claude Opus sub-agents that wrote none of the code",
+ "found": "PASS, 0 findings. Changed parts only, not a whole-repo audit. ac23de8 adds check lines only: made-up data, no secrets, no network.",
+ "findings": [],
+ "survivors": []
 }

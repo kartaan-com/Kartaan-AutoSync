@@ -1,71 +1,66 @@
 {
-  "round": "R1313-AS",
-  "commit": "9f8f35b",
-  "run_at": "29 Dec 2026",
-  "ran_by": "R1313-AS builder 2",
-  "asks": [
-    {
-      "ask": "Flipkart sale price: newest listing file's price, then the paid price",
-      "covers": {
-        "BRIEF_R1313-AS-B1-B4-D3.md": [
-          "YES 1",
-          "BUILD 2"
-        ]
-      },
-      "status": "works",
-      "seen_how": "29 Dec, his real Flipkart files replayed in memory on this computer (replay.py), and checks that fail on 0.1.59 and pass now. 2030 of 2108 Flipkart rows carry a price; 29 second items carry none, 49 have neither price nor quantity."
-    },
-    {
-      "ask": "Tax % and Shopsy mark",
-      "covers": {
-        "BRIEF_R1313-AS-B1-B4-D3.md": [
-          "YES 2",
-          "BUILD 3"
-        ]
-      },
-      "status": "works",
-      "seen_how": "29 Dec, his real Flipkart files replayed in memory on this computer (replay.py), and checks that fail on 0.1.59 and pass now. Tax % on all 2108 rows; Shopsy yes 100, no 1557, blank where no payments line says. The mark comes from the payments file (D2229)."
-    },
-    {
-      "ask": "Replacements only the payments file names reach the sheet",
-      "covers": {
-        "BRIEF_R1313-AS-B1-B4-D3.md": [
-          "YES 3",
-          "BUILD 4"
-        ]
-      },
-      "status": "other release",
-      "row": "R1341"
-    },
-    {
-      "ask": "Finished by 30 Dec",
-      "covers": {
-        "BRIEF_R1313-AS-B1-B4-D3.md": [
-          "YES 4"
-        ]
-      },
-      "status": "works",
-      "seen_how": "Ready for release on 29 Dec."
-    },
-    {
-      "ask": "Base 0b33495, version 0.1.60",
-      "covers": {
-        "BRIEF_R1313-AS-B1-B4-D3.md": [
-          "BUILD 1"
-        ]
-      },
-      "status": "works",
-      "seen_how": "git log of branch r1313-b1-b4; manifest and bridge say 0.1.60."
-    },
-    {
-      "ask": "Tests per piece",
-      "covers": {
-        "BRIEF_R1313-AS-B1-B4-D3.md": [
-          "BUILD 5"
-        ]
-      },
-      "status": "works",
-      "seen_how": "The new checks fail on 0.1.59's code and pass on this. They use made-up files: real seller files cannot go into a repository every seller copies; the real files are replayed outside it."
-    }
-  ]
+ "record": "asks",
+ "product": "Kartaan AutoSync",
+ "round": "R1313-B5, v0.1.62",
+ "commit": "ac23de8",
+ "run_at": "2026-12-30",
+ "ran_by": "R1313-B5 proving builder (claude-sonnet-5-6)",
+ "asks": [
+  {
+   "ask": "AutoSync writes exactly 'not for this platform' into each column a platform never has, nowhere else; other figures unchanged",
+   "covers": {
+    "BRIEF_R1313-B5-NOT-FOR-PLATFORM.md": [
+     "YES 1",
+     "BUILD 2"
+    ]
+   },
+   "status": "works",
+   "seen_how": "30 Dec, this Dell, ac23de8: his real Flipkart, Meesho and Amazon files replayed into an in-memory sheet (replay_b5.py): every listed cell of 2108, 2485 and 319 rows holds the words, none elsewhere, the second night writes nothing; the ERP reads 4912 records, 0 unreadable, the same as with those cells blank. NOT yet seen on the live sales sheet."
+  },
+  {
+   "ask": "Tests: a row with the words in every listed column leaves sums unchanged; anything else in a fill is refused",
+   "covers": {
+    "BRIEF_R1313-B5-NOT-FOR-PLATFORM.md": [
+     "BUILD 5"
+    ]
+   },
+   "status": "works",
+   "seen_how": "30 Dec, ac23de8: gate 59 Python and 18 JavaScript checks files pass; proving 0 survivors."
+  },
+  {
+   "ask": "Step 0: the column list per platform, checked by Control before code",
+   "covers": {
+    "BRIEF_R1313-B5-NOT-FOR-PLATFORM.md": [
+     "BUILD 1"
+    ]
+   },
+   "status": "works",
+   "seen_how": "29 Dec, D:\\Kartaan\\work\\R1313-B5\\found.md, list approved by Control."
+  },
+  {
+   "ask": "Order of work ERP, MCP, then AutoSync; finished by 30 Dec",
+   "covers": {
+    "BRIEF_R1313-B5-NOT-FOR-PLATFORM.md": [
+     "YES 3",
+     "BUILD 6"
+    ]
+   },
+   "status": "works",
+   "seen_how": "Built in that order; AutoSync is ready for release on 30 Dec. Releasing in that order is Control's."
+  },
+  {
+   "ask": "ERP and MCP read the words as nothing; newest payment date per platform; ERP shows the Amazon fetch time as 18:00",
+   "covers": {
+    "BRIEF_R1313-B5-NOT-FOR-PLATFORM.md": [
+     "YES 1",
+     "YES 2",
+     "YES 4",
+     "BUILD 3",
+     "BUILD 4"
+    ]
+   },
+   "status": "other release",
+   "row": "R1313-B5"
+  }
+ ]
 }
