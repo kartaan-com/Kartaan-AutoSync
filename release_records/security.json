@@ -1,6 +1,6 @@
 {
   "record": "security",
-  "commit": "bb1f060",
+  "commit": "b13c95d",
   "run_at": "29 Dec 2026.",
   "tool": "cso skill, scoped to this round's change.",
   "invoked_as": "Agent (model opus), read-only, cso on git diff 0b33495.",
@@ -8,8 +8,9 @@
   "found": [
     "No critical, high or medium finding. Sheet writes are RAW, so file text cannot run as a formula; no new network call, secret or dependency; figures go only to the seller's own sheet.",
     "LOW: a listing row's content could reach the run log through the new pass. Mended.",
-    "The later mends and the split add no write, log or network path (read by the code reader)."
+    "The later mends and the split add no write, log or network path (read by the code reader).",
+    "b13c95d adds only the ERP's prover copy (test-file names, no secret, seller data, network or process call): read by a fresh Opus reader, not with the cso skill."
   ],
   "survivors": [],
-  "commit_note": "bb1f060 is 9f8f35b, the last code and checks commit, plus release records only (asks, working, review, security, proving)."
+  "commit_note": "b13c95d is 9f8f35b, the last product code, plus records and the refreshed copy of the ERP's prover."
 }

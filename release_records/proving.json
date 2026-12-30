@@ -1,6 +1,6 @@
 {
   "record": "proving",
-  "commit": "bb1f060",
+  "commit": "b13c95d",
   "run_at": "29 Dec 2026, on this computer, about 8 minutes.",
   "tool": "D:/Control/tools/proving_gate.py here: python tools/proving.py --against v0.1.59, each changed program line changed on purpose and the covering checks must go red.",
   "invoked_as": "proving_gate.py here R1313-AS D:/Kartaan/work/R1313-AS/prove 9f8f35b -- python tools/proving.py --against v0.1.59 (Python 3.12 first in PATH)",
@@ -16,5 +16,5 @@
       "why": "The name handed over is only the words of a refusal, and a file that cannot be read has already been refused by a_listings_reading above with the same name. For a file that reads, the rates are the same whatever it is called (R1313)."
     }
   ],
-  "commit_note": "bb1f060 is 9f8f35b, the last code and checks commit, plus release records only (asks, working, review, security, proving)."
+  "commit_note": "Run on 9f8f35b; the product code has not changed since."
 }

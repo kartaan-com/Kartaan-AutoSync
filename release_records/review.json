@@ -1,6 +1,6 @@
 {
   "record": "review",
-  "commit": "bb1f060",
+  "commit": "b13c95d",
   "run_at": "29 Dec 2026.",
   "tool": "A separate fresh Opus code reader.",
   "invoked_as": "Agent (model opus), read-only: git diff 0b33495, then each mend, then the split (git diff f28b030).",
@@ -12,7 +12,8 @@
     "Checks: several were weaker than their names; mended, and a quantity step that did nothing removed.",
     "Split (D3 moved to R1341): MEDIUM-LOW, a row with no item number could take a replacement's price once the replacement had no row. Mended: the replacement mark is read for that only.",
     "LOW, left: a row with no item number whose only known line is a refund takes that figure; an unreadable listing file names only the error type.",
-    "Last read, the two checks added after proving the split: PASS."
+    "Last read, the two checks added after proving the split: PASS.",
+    "b13c95d, the refreshed copy of the ERP's prover: a third fresh Opus reader, CLEAN and no security finding."
   ],
   "builder": "R1313-AS builders 1 and 2 (claude-sonnet-5-6)",
   "reader": "fresh Opus sub-agent (code), and a second fresh Opus sub-agent (security); neither wrote any of it",
