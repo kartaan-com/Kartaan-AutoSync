@@ -1,0 +1,24 @@
+{
+ "code": "R1313-B5",
+ "commit": "b66fa35",
+ "code_commit": "ac23de8",
+ "result": "PASS",
+ "run_at": "30 Dec 2026",
+ "ran_by": "Kartaan Control, on the HP laptop over SSH; written down by the R1313-B5 proving builder from Control's report",
+ "tries": [
+  {
+   "try": "1",
+   "commit": "b66fa35",
+   "result": "PASS",
+   "seen": "30 Dec 12:5x, HP, his real Chrome: installer saw the computer idle 23708 s and put version 0.1.62 in the folder; autosync_reload, then autosync_status: build running v0.1.62, version 0.1.62, ready_to_run true, drive_connected true (the status answers only with the AI switch on, so it stayed on through the reload)."
+  }
+ ],
+ "tried": [
+  "30 Dec, HP: 0.1.62 installed, reloaded by the MCP tool, status read."
+ ],
+ "not_tried": [
+  "No autosync_run: the extension's only change is the version number.",
+  "The live sheet was not written: the nightly job writes the words from the released tag. His real files were replayed in memory on the Dell on ac23de8.",
+  "This try came after review, security and proving, not before them."
+ ]
+}
