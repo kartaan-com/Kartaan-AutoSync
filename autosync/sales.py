@@ -291,6 +291,22 @@ def a_cell(value) -> str:
 
 
 @dataclass(frozen=True)
+class Paid:
+    """What a Flipkart payments line states about one item of an order, beside its money (R1313 B1, B4): the price it was sold at and whether it was a
+    Shopsy order ("yes" / "no")."""
+
+    order_id: str
+    sku: str
+    item: str
+    price: Optional[str] = None
+    is_shopsy: Optional[str] = None
+    # The line takes money back, so its price may be the refunded figure.
+    refund: bool = False
+    # Flipkart marks the line as a replacement piece's.
+    replacement: bool = False
+
+
+@dataclass(frozen=True)
 class Sale:
     """One sale, as one row of the seller's ledger.
 

@@ -1,19 +1,16 @@
 {
   "record": "security",
-  "commit": "21b77dd",
-  "commit_note": "21b77dd is 0938b42 plus the asks and working records only. 0938b42 is afbf861 (the last code and checks change) plus the asks and working records and main's version.json announce. Read on 1145121 (every program line); afbf861 adds only a checks file.",
-  "run_at": "28 Dec 2026",
-  "tool": "A separate fresh Opus security read (no new permission, host, secret or data; nothing private in a log line; typed dates only dates; no business name or trade word; no test code in the live extension).",
-  "invoked_as": "Agent (model opus), read-only: git diff v0.1.58 (to bc2b832), then the same reader on git diff bc2b832 1145121 in D:\\Kartaan\\work\\R1313-A\\autosync.",
-  "ran_by": "A sub-agent that wrote none of the code.",
-  "scope": "v0.1.58 to 1145121, the whole change.",
+  "commit": "e2503a7",
+  "run_at": "29 Dec 2026.",
+  "tool": "cso skill, scoped to this round's change.",
+  "invoked_as": "Agent (model opus), read-only, cso on git diff 0b33495.",
+  "ran_by": "A second sub-agent that wrote none of the code.",
   "found": [
-    "LOW, left: the row is matched by 'contains', so in the unpadded day-first spelling a first day 3 also sits inside 13 or 23; Flipkart's list writes month-first, which cannot collide.",
-    "Permissions and hosts: the manifest changes only its version. No new address, token or outgoing data.",
-    "Newly stored: only the first day of each Flipkart request, keyed by report and day, in the extension's existing local record; removed when the report lands or has nothing to fetch. Nothing newly logged or sent; no amount, order id or seller id reaches a log line.",
-    "Typed dates reach the row lookup only after the existing strict date and range checks, and are matched as plain text.",
-    "The 20 a day: a re-ask counts as one request and is checked against the limit before the older ask is let go.",
-    "No business name or trade word in the added lines; test code stays in test files, which the zip leaves out."
+    "No critical, high or medium finding. Sheet writes are RAW, so file text cannot run as a formula; no new network call, secret or dependency; figures go only to the seller's own sheet.",
+    "LOW: a listing row's content could reach the run log through the new pass. Mended.",
+    "The later mends and the split add no write, log or network path (read by the code reader).",
+    "b13c95d adds only the ERP's prover copy (test-file names, no secret, seller data, network or process call): read by a fresh Opus reader, not with the cso skill."
   ],
-  "verdict": "PASS"
+  "survivors": [],
+  "commit_note": "b13c95d is 9f8f35b, the last product code, plus records and the refreshed copy of the ERP's prover."
 }

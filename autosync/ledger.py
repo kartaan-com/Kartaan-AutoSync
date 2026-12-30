@@ -85,7 +85,7 @@ sheet moves every row under it, so every remembered row number becomes wrong.
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from decimal import Decimal
 from typing import Dict, List, Optional, Sequence, Tuple
@@ -95,7 +95,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 # decides is whether an older file may put its figure over a newer one.
 from orders import CAME_BACK, CANCELLED, DELIVERED, NOT_UNDERSTOOD_YET, the_day_in
 from payments import PAYOUT_KEY, a_decimal, as_text, is_payout_key, shared_by_value, two_sales_of_one_row
-from sales import CHARGE_COLUMNS, COLUMNS, ERP_OWNED_COLUMNS, FROM_FIELD, Sale, a_cell, name_for, the_row_for
+from sales import CHARGE_COLUMNS, COLUMNS, ERP_OWNED_COLUMNS, FROM_FIELD, Paid, Sale, a_cell, name_for, the_row_for
 from table import CannotRead
 
 # The first row of the sheet is the column names, so a sale is on row 2 or later.
@@ -296,6 +296,11 @@ class Reading:
     # **WHAT THE FILE CARRIED THAT IS NOT ABOUT AN ORDER**, one sentence per kind, for the run to say (a payout, a service fee, a
     # line the platform has not released). Carried here because only the reader knows what it set aside.
     set_aside: Tuple[str, ...] = ()
+    # **WHAT A FLIPKART FILE STATES BESIDE THE MONEY (R1313 B1, B4).** `paid` is from a payments file, one per item of an order; `prices` and `rates` are
+    # the listing file's selling price (for a sale no payment has priced yet) and tax code (D2228) of each SKU.
+    paid: Tuple[Paid, ...] = ()
+    prices: Dict[str, str] = field(default_factory=dict)
+    rates: Dict[str, str] = field(default_factory=dict)
 
     @property
     def one_statement(self) -> str:
@@ -1067,6 +1072,65 @@ _FEE_KEY = re.compile(r"^fee:\S+:\d+$")
 _FEE_BASE = "fee-base:"
 
 
+def _the_prices_and_rates(reading: "Reading", now: Dict[str, Dict[str, str]], poisoned, changed, columns_changed) -> None:
+    """**A FLIPKART SALE'S PRICE, GST RATE AND SHOPSY MARK (R1313 B1, B4).** The orders file carries no money, so the newest listing file's price stands in
+    on a sale that has none, and the payments file's price for that very item replaces it; the payments file also says whether it was Shopsy. The rate is
+    the listing's tax code (D2228), written once: a later change of the listing does not restate a sale already made. Nothing is written that no file states.
+    """
+    if not reading.paid and not reading.prices and not reading.rates:
+        return
+    by_item: Dict[str, Paid] = {}
+    by_sale: Dict[Tuple[str, str], set] = {}
+    for one in reading.paid:
+        stood = by_item.get(one.item)
+        if stood is not None:
+            # A line that takes money back may state the refunded figure as the price: a line that pays stands over it.
+            better = stood if not one.price or (one.refund and stood.price and not stood.refund) else one
+            one = replace(one, price=better.price, refund=better.refund, is_shopsy=one.is_shopsy or stood.is_shopsy,
+                          replacement=one.replacement or stood.replacement)
+        by_item[one.item] = one
+        by_sale.setdefault((one.order_id, one.sku), set()).add(one.item)
+    held = {row.get("orderItemId") for row in now.values()}
+    for name, row in now.items():
+        if row.get("platform") != "flipkart" or name in poisoned:
+            continue
+        item = row.get("orderItemId")
+        if not item:
+            # A row written before each item had its own (or by a payment) takes its order + SKU's item only when there is one and no row holds it.
+            there = by_sale.get((row.get("orderId"), row.get("sku")), set()) - held
+            item = next(iter(there)) if len(there) == 1 else None
+        said: Dict[str, str] = {}
+        # A further item of one order and SKU (a second piece, an exchange) takes no price: the order's money sits once, on its first row.
+        further = name != name_for("flipkart", row.get("orderId"), row.get("sku"))
+        one = by_item.get(item)
+        if one is not None:
+            # A row that names no item is the first piece sent: a replacement's price is not its own.
+            borrowed = one.replacement and not row.get("orderItemId")
+            if one.price and not further and not borrowed and not (one.refund and row.get("gmv")):
+                said["gmv"] = one.price
+            if one.is_shopsy:
+                said["isShopsy"] = one.is_shopsy
+        elif not row.get("orderItemId"):
+            # A row that names no item takes the paid price and the Shopsy answer (D2229) when every line of its order and SKU says the same one.
+            lines = [by_item[each] for each in by_sale.get((row.get("orderId"), row.get("sku")), ())]
+            answers = {line.is_shopsy for line in lines} - {None}
+            if len(answers) == 1:
+                said["isShopsy"] = answers.pop()
+            paid = {line.price for line in lines if line.price and not line.refund and not line.replacement and line.item not in held}
+            if len(paid) == 1 and not further:
+                said["gmv"] = paid.pop()
+        each, many = a_decimal(reading.prices.get(row.get("sku"), "")), a_decimal(str(row.get("qty", "")))
+        if not further and not row.get("gmv") and each is not None and many is not None:
+            said["gmv"] = as_text(each * many)
+        if not row.get("taxPct") and row.get("sku") in reading.rates:
+            said["taxPct"] = reading.rates[row["sku"]]
+        for column, value in said.items():
+            if str(row.get(column, "")) != value:
+                row[column] = value
+                changed[name] = True
+                columns_changed.setdefault(name, set()).add(column)
+
+
 def plan(
     values: Sequence[Sequence[str]],
     readings: Sequence[Reading],
@@ -1387,6 +1451,7 @@ def plan(
                 now[name]["notes"] = " ".join(filter(None, [now[name].get("notes", "") or "", *sorted(fee_keys), *remembered]))
                 changed[name] = True
                 columns_changed.setdefault(name, set()).add("notes")
+        _the_prices_and_rates(reading, now, poisoned, changed, columns_changed)
 
     append: List[Tuple[str, ...]] = []
     update: List[Tuple[int, Tuple[str, ...]]] = []

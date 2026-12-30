@@ -1,74 +1,71 @@
 {
-  "round": "R1313-A",
-  "commit": "0938b42",
-  "commit_note": "Seen working on 1145121 (HP and test Chrome); afbf861 adds only a checks file and 0938b42 only main's version.json announce.",
-  "run_at": "28 Dec 2026: the extension checks and Python checks on made-up pages (the commit gate, 59 Python and 18 JavaScript files), the built extension in a throw-away Chrome for Testing profile on this Dell, and Kartaan Control's run on the HP through the Bridge.",
-  "ran_by": "The R1313-A AutoSync builder session (Sonnet 5.6) and Kartaan Control (the HP run)",
+  "round": "R1313-AS",
+  "commit": "e2503a7",
+  "run_at": "29 Dec 2026",
+  "ran_by": "R1313-AS builder 2",
   "asks": [
     {
-      "ask": "A1: Flipkart payments: why none were read since 3 Dec, fixed, and 3 Dec to today fetched",
+      "ask": "Flipkart sale price: newest listing file's price, then the paid price",
       "covers": {
-        "BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": [
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
           "YES 1",
-          "BUILD 1"
-        ]
-      },
-      "status": "works",
-      "seen_how": "HP, 28 Dec about 18:50 IST, build 1145121: fk_payments 3-26 Dec through the Bridge, 'Finished: 1 landed', flipkart_fk_payments_2026-12-03_to_2026-12-26.xlsx in Drive. Its content: 0 sale orders, 0 returns, Net Bank Settlement 0.00, so Flipkart itself reports nothing settled in that stretch. The fault found and fixed: a typed range took last night's ready row ending the same day; checks red before the fix, and the built extension in test Chrome takes the right row."
-    },
-    {
-      "ask": "A2: Amazon orders and returns 1 Jan-25 Aug (and 1, 3-18 Sep): checked that round 1 (0.1.58) lands them; no code unless AutoSync code causes the gap",
-      "covers": {
-        "BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": [
-          "YES 2",
-          "BUILD 4"
-        ]
-      },
-      "status": "works",
-      "seen_how": "Checked from the file names in his Drive: az_orders none before 19 Sep except 2 Sep; az_returns January only 11, 16, 17, 24-31, none Feb-Aug; 1 and 3-18 Sep missing. No January az_orders run is logged after 0.1.58, so it was never run; no AutoSync code fault found, so no code. The fetch of the gaps is Control's on the HP (plan row A4)."
-    },
-    {
-      "ask": "A3 move: the Amazon ads fetch uses 'Measurement and reporting > Reporting' before the old page closes 31 Dec",
-      "covers": {
-        "BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": [
-          "YES 3",
           "BUILD 2"
         ]
       },
       "status": "works",
-      "seen_how": "Already so, no change needed: az_ads walks https://advertising.amazon.in/reporting (not the old /reports page) and files have landed daily to 26 Dec 2026 with the new page's columns, which autosync/ads.py reads."
+      "seen_how": "29 Dec, his real Flipkart files replayed in memory on this computer (replay.py), and checks that fail on 0.1.59 and pass now. 2030 of 2108 Flipkart rows carry a price; 29 second items carry none, 49 have neither price nor quantity."
     },
     {
-      "ask": "A3 new report: the Advertised product report",
+      "ask": "Tax % and Shopsy mark",
       "covers": {
-        "BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": [
-          "YES 3",
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "YES 2",
           "BUILD 3"
         ]
       },
-      "status": "dropped",
-      "ruling": "D2214",
-      "his_words": "Yes, stop for now"
+      "status": "works",
+      "seen_how": "29 Dec, his real Flipkart files replayed in memory on this computer (replay.py), and checks that fail on 0.1.59 and pass now. Tax % on all 2108 rows; Shopsy yes 100, no 1557, blank where no payments line says. The mark comes from the payments file (D2229)."
     },
     {
-      "ask": "Stable: each report reaches the ERP correctly with no click (this round's part: the Flipkart payments file)",
+      "ask": "Replacements only the payments file names reach the sheet",
       "covers": {
-        "BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": [
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "YES 3",
+          "BUILD 4"
+        ]
+      },
+      "status": "other release",
+      "row": "R1341"
+    },
+    {
+      "ask": "Finished by 30 Dec",
+      "covers": {
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
           "YES 4"
         ]
       },
       "status": "works",
-      "seen_how": "The nightly payments file lands by itself as before and a held request is now collected under its own days (checks, and the built extension's own storage in test Chrome). What the ERP reads is unchanged."
+      "seen_how": "Ready for release on 29 Dec."
     },
     {
-      "ask": "Rounds of up to 200 lines",
+      "ask": "Base 0b33495, version 0.1.60",
       "covers": {
-        "BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": [
-          "YES 5"
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "BUILD 1"
         ]
       },
       "status": "works",
-      "seen_how": "release.py size for this round is within 200 program lines since v0.1.58."
+      "seen_how": "git log of branch r1313-b1-b4; manifest and bridge say 0.1.60."
+    },
+    {
+      "ask": "Tests per piece",
+      "covers": {
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "BUILD 5"
+        ]
+      },
+      "status": "works",
+      "seen_how": "The new checks fail on 0.1.59's code and pass on this. They use made-up files: real seller files cannot go into a repository every seller copies; the real files are replayed outside it."
     }
   ]
 }

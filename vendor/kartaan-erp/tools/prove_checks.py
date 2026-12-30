@@ -209,6 +209,16 @@ COVERED_BY[_source] = [*checks_list(COVERED_BY.get(_source, _source[:-3] + '.tes
 # R1215 L6: a file return whose sale could not be marked is failed and offered again.
 _source = 'src/modules/returns/file-returns.js'
 COVERED_BY[_source] = [*checks_list(COVERED_BY.get(_source, _source[:-3] + '.test.js')), 'src/modules/returns/file-return-unmarked.test.js']
+# R1317: a seller SKU placed on one platform joins the same product on the others.
+for _source, _more in (
+    ('src/modules/listings/bring-in.js', ['src/modules/listings/bring-in-same-sku.test.js']),
+    ('src/modules/products/catalogue.js', ['src/modules/listings/bring-in-same-sku.test.js',
+                                          'src/modules/listings/bring-in-screen.test.js']),
+):
+    COVERED_BY[_source] = [*checks_list(COVERED_BY.get(_source, _source[:-3] + '.test.js')), *_more]
+# R1313-B5: the words a platform never has are read as nothing.
+_source = 'src/shared/data/sheet-store.js'
+COVERED_BY[_source] = [*checks_list(COVERED_BY.get(_source, _source[:-3] + '.test.js')), 'src/shared/data/sheet-store-not-for-platform.test.js']
 
 
 # Source files nothing can prove yet. Each one is a written admission, not an

@@ -1,16 +1,20 @@
 {
   "record": "proving",
-  "commit": "21b77dd",
-  "commit_note": "21b77dd is 0938b42 plus the asks and working records only. 0938b42 is afbf861 (the last code and checks change) plus the asks and working records and main's version.json announce. afbf861 is the last code commit; after 1145121 (the commit the review and security records name for program lines) it adds only a checks file.",
-  "run_at": "28 Dec 2026, on this computer, slot 1, about 3 minutes each run.",
-  "tool": "D:/Control/tools/proving_gate.py here: python tools/proving.py --against v0.1.58, each changed program line changed on purpose and the covering checks must go red.",
-  "invoked_as": "proving_gate.py here R1313-A D:/Kartaan/work/R1313-A/prove afbf861 -- python tools/proving.py --against v0.1.58 (Python 3.12 first in PATH, KARTAAN = an ERP clone)",
-  "ran_by": "The R1313-A AutoSync builder session (Sonnet 5.6).",
-  "scope": "Every changed program line between v0.1.58 and afbf861 in 7 files.",
+  "commit": "e2503a7",
+  "run_at": "29 Dec 2026, on this computer, about 8 minutes.",
+  "tool": "D:/Control/tools/proving_gate.py here: python tools/proving.py --against v0.1.59, each changed program line changed on purpose and the covering checks must go red.",
+  "invoked_as": "proving_gate.py here R1313-AS D:/Kartaan/work/R1313-AS/prove 9f8f35b -- python tools/proving.py --against v0.1.59 (Python 3.12 first in PATH)",
+  "ran_by": "R1313-AS builder 2 (claude-sonnet-5-6).",
+  "scope": "Every changed program line between v0.1.59 and 9f8f35b in 7 files.",
   "found": [
-    "First run, on 1145121: 37 deliberate changes, 29 run, 3 survived in extension/nightly.js (lines 1688, 1818, 1895): no check noticed them.",
-    "Second run, on afbf861, after 3 checks were added: 37 changes, 29 run (8 would not parse), 29 caught, 0 survived, exit 0.",
-    "A first run started from the wrong folder stopped at once and proved nothing."
+    "Run on 77315b1: 2 changed lines noticed by no check. Checks added.",
+    "Run on 9f8f35b: 200 changes, 157 run (43 would not parse), 149 caught by a check, 7 ended in a crash, 0 hung, 1 survived and is accepted with its reason, exit 0."
   ],
-  "survivors": []
+  "survivors": [
+    {
+      "fault": "autosync/reading.py: rates=listings.flipkart_tax_rates(body, one.name or one.which))",
+      "why": "The name handed over is only the words of a refusal, and a file that cannot be read has already been refused by a_listings_reading above with the same name. For a file that reads, the rates are the same whatever it is called (R1313)."
+    }
+  ],
+  "commit_note": "Run on 9f8f35b; the product code has not changed since."
 }

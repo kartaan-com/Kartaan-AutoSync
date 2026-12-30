@@ -238,6 +238,23 @@ def _required(shape: Shape) -> List[str]:
     return list(dict.fromkeys(named))
 
 
+# Flipkart writes a listing's GST rate as its tax code, `GST_3` for 3%. Not one of the ERP's columns, so it is read here and not into a listing.
+FLIPKART_TAX_CODE = re.compile(r"^GST_(\d+(?:\.\d+)?)$")
+
+
+def flipkart_tax_rates(content: bytes, report_name: str = "this file") -> Dict[str, str]:
+    """The GST rate of each SKU in a Flipkart listing file (D2228). A SKU with no tax code is not in the answer."""
+    rows = _the_sheet(content, FLIPKART, report_name)
+    rates: Dict[str, str] = {}
+    # A SKU sold on Flipkart and on Shopsy has two rows: the Flipkart one (whose sub-category does not start `shopsy_`) is taken first.
+    for row in sorted(rows, key=lambda one: one.get(FLIPKART.columns["channel"], "").strip().lower().startswith(SHOPSY_PREFIX)):
+        code = FLIPKART_TAX_CODE.match(row.get("Tax Code", "").strip().upper())
+        sku = row.get(FLIPKART.columns["sku"], "").strip()
+        if code and sku:
+            rates.setdefault(sku, code.group(1))
+    return rates
+
+
 def _the_sheet(content: bytes, shape: Shape, report_name: str) -> table.Table:
     """The one sheet of the workbook that has this platform's columns, or a refusal saying what to do."""
     kind = "xls" if content[:4] == bytes.fromhex("d0cf11e0") else "xlsx"

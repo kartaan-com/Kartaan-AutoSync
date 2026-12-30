@@ -571,8 +571,12 @@ check("every report is still read or says why it is not", reading.why_a_report_h
       and {o.report_id for o in reading.WHAT_LISTINGS_CAN_BE_READ} == {"fk_listings", "me_catalog", "az_listings"}
       and not ({"fk_listings", "me_catalog", "az_listings"} & set(reading.WHAT_IS_FETCHED_AND_NOT_READ_YET)))
 
+_coded = an_xlsx({"x": [FK_HEAD + ["Tax Code"], FK_HELP + [""], fk_row(" A-1 ", "SERIALAAAA0001") + ["GST_3"], fk_row("B", "SERIALBBBB0002") + [""]]})
+check("the tax % of each Flipkart SKU is its tax code's, and a SKU with no code has none",
+      answered(lambda: tool.flipkart_tax_rates(_coded)) == {"A-1": "3"})
+
 check("nothing above ended by throwing rather than by answering -- " + str(THREW), not THREW)
-EXPECTED = 107
+EXPECTED = 108
 check(f"checks went missing -- {ran + 1} ran, {EXPECTED} expected", ran + 1 == EXPECTED)
 
 if failures:

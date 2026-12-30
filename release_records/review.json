@@ -1,82 +1,156 @@
 {
   "record": "review",
-  "commit": "21b77dd",
-  "commit_note": "21b77dd is 0938b42 plus the asks and working records only. 0938b42 is afbf861 (the last code and checks change) plus the asks and working records and main's version.json announce. Read on bc2b832 and the fix on 1145121; afbf861 adds only a checks file.",
-  "run_at": "28 Dec 2026.",
+  "commit": "e2503a7",
+  "run_at": "29 Dec 2026.",
   "tool": "A separate fresh Opus code reader.",
-  "invoked_as": "Agent (model opus), read-only: git diff v0.1.58 in D:\\Kartaan\\work\\R1313-A\\autosync, then the same reader on the fix.",
+  "invoked_as": "Agent (model opus), read-only: git diff 0b33495, then each mend, then the split (git diff f28b030).",
   "ran_by": "A sub-agent that wrote none of the code.",
   "found": [
-    "HIGH: a Flipkart request still building was collected under a different first day than asked, so its row could never match. Fixed: the first day is kept at ask time, and an ask that does not cover what is wanted is made again.",
-    "MEDIUM (second read): a replacement request that failed before pressing Request left the old held ask. Fixed: the old ask is let go first, with a check.",
-    "LOW, left: in the unpadded day-first spelling a first day 3 also sits inside 13; Flipkart's list writes month-first.",
-    "LOW, left: an ask held by 0.1.58 or earlier carries no first day, so it is collected under tonight's range as before."
+    "HIGH: a replacement's price beside the order's payout counted money twice. Mended: a further item takes no price.",
+    "MEDIUM: a refund line overwrote the paid price; a row with no item number kept the listing price where its items agreed on a paid one. Mended.",
+    "MEDIUM-LOW: the agreed price could be that of a piece with its own row. Mended.",
+    "Checks: several were weaker than their names; mended, and a quantity step that did nothing removed.",
+    "Split (D3 moved to R1341): MEDIUM-LOW, a row with no item number could take a replacement's price once the replacement had no row. Mended: the replacement mark is read for that only.",
+    "LOW, left: a row with no item number whose only known line is a refund takes that figure; an unreadable listing file names only the error type.",
+    "Last read, the two checks added after proving the split: PASS.",
+    "b13c95d, the refreshed copy of the ERP's prover: a third fresh Opus reader, CLEAN and no security finding."
   ],
-  "builder": "R1313-A AutoSync builder (claude-sonnet-5-6)",
+  "builder": "R1313-AS builders 1 and 2 (claude-sonnet-5-6)",
   "reader": "fresh Opus sub-agent (code), and a second fresh Opus sub-agent (security); neither wrote any of it",
   "changes": [
     {
-      "what": "main's own announce of the released 0.1.58, merged in before the tag (added by the builder at pretag, after the reads)",
-      "files": ["version.json"],
-      "needed_by": {"BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": ["YES 1"]},
-      "reason": "the tag has to sit on main, which already holds this announce"
-    },
-    {
-      "what": "a Flipkart Reports Centre row is taken only when both its first and last day match (payments and orders)",
+      "what": "A Flipkart sale carries the newest listing file's price, and the payments file's paid price replaces it; a refund line never replaces the paid price; a row with no item number takes the price its lines agree on, never a replacement's",
       "files": [
-        "extension/walk.js",
-        "extension/recipes.json",
-        "autosync/recipes.py",
-        "autosync/browser_door.py",
-        "autosync/browser.py"
+        "autosync/ledger.py",
+        "autosync/payments.py",
+        "autosync/sales.py",
+        "autosync/reading.py"
       ],
       "belongs_to": {
-        "BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": [
-          "YES 1"
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "YES 1",
+          "BUILD 2"
         ]
       }
     },
     {
-      "what": "a Flipkart request still building is collected under the first day it was asked with, and asked again when it does not cover what is wanted now",
+      "what": "The tax % of a Flipkart sale is its listing's tax code (D2228), written once",
       "files": [
-        "extension/nightly.js"
+        "autosync/ledger.py",
+        "autosync/listings.py",
+        "autosync/reading.py"
+      ],
+      "belongs_to": {
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "YES 2",
+          "BUILD 3"
+        ]
+      }
+    },
+    {
+      "what": "The Shopsy mark is the payments file's Shopsy Order column (D2229), also on a row with no item number when its lines agree",
+      "files": [
+        "autosync/ledger.py",
+        "autosync/payments.py",
+        "autosync/sales.py",
+        "autosync/ledger_sheet.py"
+      ],
+      "belongs_to": {
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "YES 2",
+          "BUILD 3"
+        ]
+      }
+    },
+    {
+      "what": "A second item of one order and SKU takes no price, so the order's money counts once",
+      "files": [
+        "autosync/ledger.py"
       ],
       "needed_by": {
-        "BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": [
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
           "YES 1"
         ]
       },
-      "reason": "with both days matched, a held request could otherwise never be found"
+      "reason": "without it that money is counted twice"
     },
     {
-      "what": "checks for both of the above",
+      "what": "Files already read are read once more, so sales already in the sheet get their price and Shopsy mark",
       "files": [
-        "extension/walk.test.js",
-        "extension/recipes.test.js",
-        "extension/nightly.test.js",
-        "autosync/browser_door_checks.py",
-        "autosync/recipes_checks.py",
-        "tools/export_recipes_checks.py"
+        "autosync/reading.py"
       ],
       "needed_by": {
-        "BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": [
-          "YES 1"
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "YES 1",
+          "YES 2"
         ]
       },
-      "reason": "they hold the fix"
+      "reason": "a file once read is never opened again otherwise"
     },
     {
-      "what": "version 0.1.59",
+      "what": "A listing file that cannot be read names only the kind of error in the run log",
+      "files": [
+        "autosync/reading.py"
+      ],
+      "needed_by": {
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "BUILD 2"
+        ]
+      },
+      "reason": "security read: no file content in the log"
+    },
+    {
+      "what": "Checks for each of the above",
+      "files": [
+        "autosync/payments_checks.py",
+        "autosync/listings_checks.py",
+        "tools/proven_survivors.json"
+      ],
+      "needed_by": {
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "BUILD 5"
+        ]
+      },
+      "reason": "they hold the pieces"
+    },
+    {
+      "what": "Version 0.1.60",
       "files": [
         "extension/manifest.json",
         "extension/bridge.js"
       ],
       "needed_by": {
-        "BRIEF_R1313-A-AUTOSYNC-PAY-ADS.md": [
-          "YES 1"
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "BUILD 1"
         ]
       },
-      "reason": "the release carrying the fix needs its own version"
+      "reason": "the brief gives this round the version"
+    },
+    {
+      "what": "The announce of 0.1.59, already on main when this round was cut",
+      "files": [
+        "version.json"
+      ],
+      "needed_by": {
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "BUILD 1"
+        ]
+      },
+      "reason": "the brief's base is main, which carries it"
+    },
+    {
+      "what": "the copy of the ERP's prover and its hash follow the ERP's file again (ERP 82b3881)",
+      "files": [
+        "vendor/kartaan-erp/tools/prove_checks.py",
+        "vendor/kartaan-erp/PROVER-SHA256.txt"
+      ],
+      "needed_by": {
+        "BRIEF_R1313-AS-B1-B4-D3.md": [
+          "BUILD 5"
+        ]
+      },
+      "reason": "AutoSync's GitHub check refuses a copy that differs from the ERP's own file"
     }
-  ]
+  ],
+  "commit_note": "bb1f060 is 9f8f35b, the last code and checks commit, plus release records only (asks, working, review, security, proving)."
 }
