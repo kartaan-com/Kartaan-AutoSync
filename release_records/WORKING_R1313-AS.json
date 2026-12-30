@@ -1,7 +1,7 @@
 {
   "code": "R1313-AS",
-  "commit": "9f8f35b",
-  "code_commit": "9f8f35b",
+  "commit": "b13c95d",
+  "code_commit": "b13c95d",
   "result": "PASS",
   "run_at": "29 Dec 2026",
   "tries": [
@@ -20,9 +20,11 @@
   ],
   "tried": [
     "29 Dec, his real Flipkart files replayed in memory on this computer (replay.py), and checks that fail on 0.1.59 and pass now.",
-    "throw-away Chrome for Testing 1223 profile on this computer, no website reachable, extension loaded as an ordinary unpacked extension: 0.1.60 loads (manifest and bridge say it, 4 bridge tools), the panel opens with no error, asked to reload itself it starts a new worker and the AI switch is still on."
+    "throw-away Chrome for Testing 1223 profile on this computer, no website reachable, extension loaded as an ordinary unpacked extension: 0.1.60 loads (manifest and bridge say it, 4 bridge tools), the panel opens with no error, asked to reload itself it starts a new worker and the AI switch is still on.",
+    "30 Dec 09:5x, his HP's Chrome over the Bridge (seen by Kartaan Control): autosync_reload PASS, running v0.1.60, version 0.1.60, ready_to_run true, Drive connected.",
+    "b13c95d holds the same extension files as the tries above (git diff f574a93 b13c95d -- extension is empty); it differs from 9f8f35b only in the copy of the ERP's prover, outside the extension."
   ],
   "not_tried": [
-    "The live sheet was not written: the nightly job writes it from the released tag. Not tried on the HP."
+    "The live sheet was not written: the nightly job writes it from the released tag."
   ]
 }

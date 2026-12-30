@@ -1,5 +1,5 @@
 {
-  "version": "0.1.59",
+  "version": "0.1.60",
   "url": "https://github.com/kartaan-com/Kartaan-AutoSync/releases/latest/download/kartaan-autosync-extension.zip",
-  "notes": "Flipkart payments for the days you type are fetched for exactly those days, and Amazon ads come from Amazon's new reports page"
+  "notes": "A Flipkart sale in your sales sheet now gets a price, its tax % and a Shopsy mark."
 }

@@ -15,7 +15,7 @@
     ]
    },
    "status": "works",
-   "seen_how": "30 Dec, this Dell, ac23de8: his real Flipkart, Meesho and Amazon files replayed into an in-memory sheet (replay_b5.py): every listed cell of 2108, 2485 and 319 rows holds the words, none elsewhere, the second night writes nothing; the ERP reads 4912 records, 0 unreadable, the same as with those cells blank. NOT yet seen on the live sales sheet."
+   "seen_how": "30 Dec, this Dell, ac23de8: his real Flipkart, Meesho and Amazon files replayed into an in-memory sheet (replay_b5.py): every listed cell of every row holds the words, none elsewhere, the second night writes nothing; the ERP reads every record, none unreadable, the same as with those cells blank. NOT yet seen on the live sales sheet."
   },
   {
    "ask": "Tests: a row with the words in every listed column leaves sums unchanged; anything else in a fill is refused",
