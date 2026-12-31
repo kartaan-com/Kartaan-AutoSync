@@ -109,7 +109,7 @@ COVERED_BY = {
     'src/modules/ads/ads-screen.js': ['src/modules/ads/ads-screen.test.js', 'src/modules/ads/ads-screen-views.test.js'],
     'src/modules/ads/ads-detail.js': ['src/modules/ads/ads-detail.test.js', 'src/modules/ads/ads-figures.test.js'],
     # R1144: placing on opening is reached through Needs Review's Assign and the Products screen, whose checks drive it.
-    'src/modules/listings/bring-in-screen.js': ['src/modules/listings/bring-in-screen.test.js', 'src/modules/products/needs-review.test.js', 'src/modules/products/products.test.js'],
+    'src/modules/listings/bring-in-screen.js': ['src/modules/listings/bring-in-screen.test.js', 'src/modules/listings/bring-in-opening.test.js', 'src/modules/products/needs-review.test.js', 'src/modules/products/products.test.js'],
     # The Data tab's map (DT1b, R203): the list-versus-board mismatches have a checks file of their own beside the old one,
     # and the screen's checks draw every row the map builds.
     'src/modules/autosync/data-map.js': ['src/modules/autosync/data-map.test.js', 'src/modules/autosync/data-map-list.test.js', 'src/modules/autosync/autosync-screens.test.js'],
