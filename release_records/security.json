@@ -1,6 +1,6 @@
 {
  "record": "security",
- "commit": "97bb0a7",
+ "commit": "9e6c466",
  "code_commit": "97bb0a7",
  "run_at": "2027-01-01",
  "product": "Kartaan-AutoSync",
@@ -8,7 +8,7 @@
  "tool": "cso skill, --diff, by a fresh Claude Opus sub-agent on the staged change (40 files); phase 14 report-writing left out (read-only)",
  "invoked_as": "Agent tool, model opus: Skill cso, args --diff, over git diff --cached in D:/Kartaan/work/R1404/build",
  "ran_by": "a fresh Claude Opus sub-agent that wrote none of the code, started by the R1404 second reader (claude-opus-5-5)",
- "found": "PASS, 0 findings at 8/10 or above. Changed lines only. No Amazon key is read, passed to a step, kept or logged (the three names stay declared required:false for old callers, read by nothing); the new amazon_history warning step uses the input only in if: and echoes fixed text, so no injection; the leftover start.py fetch refuses (LookupError), recorded as a failure by runner.py; manifest.json changes only the version, no new permission or address; no secret or seller data newly logged. Informational: sellers set up the old way still hold Amazon secrets in GitHub (told to Control for him); an old local-storage entry kartaan-autosync-pipeline-verified is left unread.",
+ "found": "PASS, 0 findings at 8/10 or above. Changed lines only. No Amazon key is read, passed to a step, kept or logged (the three names stay declared required:false for old callers, read by nothing); the new amazon_history warning step uses the input only in if: and echoes fixed text, so no injection; the leftover start.py fetch refuses (LookupError), recorded as a failure by runner.py; manifest.json changes only the version, no new permission or address; no secret or seller data newly logged. Informational: sellers set up the old way still hold Amazon secrets in GitHub (told to Control for him); an old local-storage entry kartaan-autosync-pipeline-verified is left unread. The later prover-copy sync 2eac34e (an ERP test-file name list, vendor/ only) was read by the R1404 second reader: nothing held, sent or logged changes.",
  "findings": [],
  "survivors": []
 }
