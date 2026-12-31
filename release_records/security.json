@@ -1,7 +1,7 @@
 {
  "record": "security",
- "commit": "staged on 6dd9008 (hash filled at the records commit)",
- "code_commit": "staged on 6dd9008",
+ "commit": "97bb0a7",
+ "code_commit": "97bb0a7",
  "run_at": "2027-01-01",
  "product": "Kartaan-AutoSync",
  "what_this_is": "R1404 (D2372), v0.1.63: Amazon by the browser walk only; the Amazon API door, its keys and the AS7b day-skip removed.",

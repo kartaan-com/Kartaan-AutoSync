@@ -1,0 +1,31 @@
+{
+ "code": "R1404",
+ "commit": "97bb0a7",
+ "commit_note": "Try 1 was made on the staged work before review; 97bb0a7 is the first commit of exactly that staged work plus the review records (no program line changed by the review).",
+ "code_commit": "97bb0a7",
+ "result": "PASS",
+ "run_at": "1 Jan 2027 ~02:4x-03:1x IST, on the HP (the seller's own Chrome), by Kartaan Control; recorded by the R1404 second reader from Control's report",
+ "tries": [
+  {
+   "try": 1,
+   "when": "before review",
+   "commit": "97bb0a7",
+   "result": "PASS",
+   "by": "Kartaan Control, on the HP through the Kartaan Bridge",
+   "what": "build\\extension zipped and mirrored over the HP's unpacked AutoSync folder (backup C:\\Users\\suruc\\Downloads\\AutoSync-0.1.62-back), then autosync_reload; autosync_status answered running v0.1.63, ready_to_run true, Drive connected. autosync_run az_orders + az_returns for 2026-12-31 (ask deb4cba8c7c0d64e): az_orders 2026-12-31 LANDED by the walk, 483 bytes, amazon_az_orders_2026-12-31.csv; az_returns 2026-12-31 'already fetched' (landed earlier by the walk); az_returns 2026-01-02 'needs-you' (old day, tried on 3 days)."
+  }
+ ],
+ "musts": {
+  "1 self-reload": "PASS: autosync_reload on the HP brought 0.1.63 up with nobody pressing anything; autosync_status then said v0.1.63.",
+  "2 AI driving through the Bridge": "PASS: every step of try 1 was driven by Control through the Kartaan Bridge (autosync_reload, autosync_status, autosync_run, autosync_result).",
+  "3 seen working": "PASS for items 1 and 2 on the extension side: the walk landed Amazon orders for 31 Dec with no API and no day skipped by a pipeline record; returns answered from its own landed day.",
+  "4 AI switch survives updates": "PASS as far as try 1 shows: autosync_run was accepted after the self-reload, which the extension refuses while the switch is off. Not seen across a Chrome restart in this try."
+ },
+ "tried": [
+  "HP: load 0.1.63 over 0.1.62, self-reload, status, walk az_orders and az_returns for 31 Dec 2026, and az_returns for an old day."
+ ],
+ "not_tried": [
+  "The pipeline reading a walk-made orders or returns file into the same records on a live night: held by the two a81 checks on the real header rows (brief BUILD 5); first live night is Control's.",
+  "Suppressed listings: not in this version (0.1.64, Control's split)."
+ ]
+}
