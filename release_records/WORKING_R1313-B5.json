@@ -11,6 +11,12 @@
    "commit": "b66fa35",
    "result": "PASS",
    "seen": "30 Dec 12:5x, HP, his real Chrome: installer saw the computer idle and put version 0.1.62 in the folder; autosync_reload, then autosync_status: build running v0.1.62, version 0.1.62, ready_to_run true, drive_connected true (the status answers only with the AI switch on, so it stayed on through the reload)."
+  },
+  {
+   "try": "2",
+   "commit": "53112cd",
+   "result": "FAIL",
+   "seen": "31 Dec 14:0x, after pipeline run 52931695671 (reported SUCCESS by Kartaan Control): the live sales sheet holds 'not for this platform' in no listed column of any Meesho, Flipkart or Amazon row, and Drive shows the sheet unchanged since 30 Dec 16:53 IST. The run log was not read (another GitHub account), so why nothing was written is not known."
   }
  ],
  "tried": [
