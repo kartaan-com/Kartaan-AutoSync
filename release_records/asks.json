@@ -2,39 +2,63 @@
  "record": "asks",
  "product": "Kartaan AutoSync",
  "round": "R1404, v0.1.63",
- "commit": "97bb0a7",
+ "commit": "f3c36ad",
  "run_at": "2027-01-01",
  "ran_by": "R1404 second reader (claude-opus-5-5)",
  "asks": [
   {
    "ask": "The nightly pipeline fetches nothing from Amazon's API (orders, returns, suppressed listings); a repository with no Amazon keys counts as set up; the API door is removed with its checks",
-   "covers": {"BRIEF_R1404-AUTOSYNC-AMAZON-WALK.md": ["YES 1", "BUILD 2"]},
+   "covers": {
+    "BRIEF_R1404-AUTOSYNC-AMAZON-WALK.md": [
+     "YES 1",
+     "BUILD 2"
+    ]
+   },
    "status": "works",
    "seen_how": "1 Jan 2027, 97bb0a7: amazon.py, amazon_door.py, history.py and their checks are gone; reports.on_the_api_door() is empty (reports_checks); the set-up gate is ready with the seven non-Amazon secrets and names no Amazon one (nightly_checks, the gate script run with each secret removed in turn); no AMAZON_ key read by start.py or handed to a step (nightly_checks); cso read PASS. On the HP, 1 Jan, try 1: the extension reported Drive connected and ready to run on 0.1.63. Not yet seen: a live night of the pipeline after release."
   },
   {
    "ask": "Amazon orders and returns come by the extension's walk every owed day, with no day skipped because the pipeline brought it",
-   "covers": {"BRIEF_R1404-AUTOSYNC-AMAZON-WALK.md": ["YES 2", "BUILD 3"]},
+   "covers": {
+    "BRIEF_R1404-AUTOSYNC-AMAZON-WALK.md": [
+     "YES 2",
+     "BUILD 3"
+    ]
+   },
    "status": "works",
    "seen_how": "1 Jan 2027 ~02:4x-03:1x IST, HP, by Kartaan Control through the Bridge on the staged 0.1.63 (= 97bb0a7): az_orders 2026-12-31 landed by the walk (amazon_az_orders_2026-12-31.csv, 483 bytes); az_returns 2026-12-31 answered already fetched from its own landed day. nightly.test.js: an old pipeline record listing a day no longer stops the orders walk (red on 0.1.62)."
   },
   {
    "ask": "Amazon suppressed listings by the browser walk (R120)",
-   "covers": {"BRIEF_R1404-AUTOSYNC-AMAZON-WALK.md": ["YES 3", "BUILD 4"]},
+   "covers": {
+    "BRIEF_R1404-AUTOSYNC-AMAZON-WALK.md": [
+     "YES 3",
+     "BUILD 4"
+    ]
+   },
    "status": "other release",
    "row": "R120"
   },
   {
    "ask": "Base 6dd9008, branch r1404-amazon-walk, version 0.1.63",
-   "covers": {"BRIEF_R1404-AUTOSYNC-AMAZON-WALK.md": ["BUILD 1"]},
+   "covers": {
+    "BRIEF_R1404-AUTOSYNC-AMAZON-WALK.md": [
+     "BUILD 1"
+    ]
+   },
    "status": "works",
    "seen_how": "97bb0a7's parent is 6dd9008, branch r1404-amazon-walk; manifest.json and bridge BUILD say 0.1.63; the HP's autosync_status answered v0.1.63."
   },
   {
    "ask": "Tests: the reader reads a walk-made orders and returns file into the same records",
-   "covers": {"BRIEF_R1404-AUTOSYNC-AMAZON-WALK.md": ["BUILD 5"]},
+   "covers": {
+    "BRIEF_R1404-AUTOSYNC-AMAZON-WALK.md": [
+     "BUILD 5"
+    ]
+   },
    "status": "works",
    "seen_how": "a81_checks.py, two checks on the real header rows of the walk's orders (36 columns) and returns files from his Drive: read into an Amazon sale and an Amazon return with nothing unread. The suppressed-file test goes with R120 (0.1.64)."
   }
- ]
+ ],
+ "commit_note": "Each ask was seen on 97bb0a7; since then only vendor/ (the ERP prover copy, 2eac34e) and records changed, no product line, so the asks stand for f3c36ad."
 }
