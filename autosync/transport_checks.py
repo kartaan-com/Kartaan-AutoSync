@@ -8,12 +8,6 @@ ask whether the right request was actually built. **A stand-in kinder than the
 real thing has been the second most expensive repeat fault in this project**, so
 this one hands back 429s, empty bodies and bad JSON, and never guesses.
 
-**THE ADDRESS SECTION ALSO READS `amazon.py`, and that is the one thing here
-that is not the transport.** The fault it exists for was in the address the
-package actually builds for the settlements lookup, so the real `find_query` is
-driven through the real `_address`. A list written out by hand here would have
-stayed green the day `find_query` stopped being what feeds it.
-
 **THE ONE THAT MATTERS MOST: A CREDENTIAL NEVER COMES BACK OUT.** Not in an
 answer, not in a refusal, not in the address of a request. Golden Rule 8, and it
 is asked here rather than trusted.
@@ -29,7 +23,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import amazon  # noqa: E402
 import transport as tool  # noqa: E402
 
 ran = 0
@@ -137,20 +130,6 @@ check("and a moment is still written the way Amazon is given it",
 # something does, it is behaviour somebody wrote down.
 check("a question with no answers at all is left out entirely",
       answered(lambda: tool._address("https://x", {"a": [], "b": "1"})) == "https://x?b=1")
-
-# **DRIVEN THROUGH THE REAL QUERY, not through one written here.** The fault was
-# in the address the package actually builds for the one report Kartaan LOOKS UP
-# rather than ASKS FOR -- settlements, which Amazon publishes on its own cycle.
-# A check on a hand-written list would have stayed green if `find_query` ever
-# stopped being the thing that feeds it.
-settlements = answered(lambda: tool._address(
-    "https://x/reports",
-    amazon.find_query("az_settlements", date(2026, 9, 1), date(2026, 9, 9)),
-))
-check("the real settlements lookup carries the bare report type",
-      "reportTypes=GET_V2_SETTLEMENT_REPORT_DATA_FLAT_FILE_V2" in (settlements or ""))
-check("and carries no printed list anywhere in it",
-      "%5B" not in (settlements or "%5B"))
 
 # --------------------------------------------------- reading what came back
 
@@ -279,49 +258,6 @@ def sent(which, name):
             return value
     return None
 
-
-# --------------------------------------------------- Amazon's shape
-
-talk = tool.for_amazon()
-
-afresh((200, [("x", "1")], b'{"reportId": "77"}'))
-got = answered(lambda: talk("POST", "https://sp/reports", headers={"h": "v"}, json_body={"a": 1}))
-check("what Amazon sent back is handed on as its status", got.status == 200)
-check("and its headers", got.headers.get("x") == "1")
-check("and read, for the calls that read it", got.json == {"reportId": "77"})
-# **THE BYTES ARE KEPT AS WELL AS THE READING.** A report document is a file, not
-# a record, and `download` reads the bytes.
-check("and kept as bytes, for the calls that download a file", got.body == b'{"reportId": "77"}')
-check("a request with a record in it is sent as JSON",
-      sent(CALLS[0], "Content-Type") == "application/json")
-check("and the record is actually in the body", b'"a": 1' in (CALLS[0]["body"] or b""))
-check("and whatever headers it was given are still there", sent(CALLS[0], "h") == "v")
-
-# **`form` AND `json_body` ARE NOT THE SAME THING.** The sign-in expects one and
-# the reports service expects the other; sending either as the other gets a
-# refusal that names neither.
-afresh((200, [], b'{"access_token": "x"}'))
-answered(lambda: talk("POST", "https://api.amazon.com/auth/o2/token", form={"grant_type": "refresh_token"}))
-check("a sign-in is sent as a form, not as JSON",
-      sent(CALLS[0], "Content-Type") == "application/x-www-form-urlencoded")
-check("and the form is encoded, not written out as a record",
-      CALLS[0]["body"] == b"grant_type=refresh_token")
-
-afresh((200, [], b"{}"))
-answered(lambda: talk("GET", "https://sp/reports", params={"p": "1"}))
-check("a call with nothing to send sends nothing", CALLS[0]["body"] is None)
-check("and its questions are put on the address", CALLS[0]["url"].endswith("?p=1"))
-check("the method is used as it was given", CALLS[0]["method"] == "GET")
-
-# **BEING TOLD TO SLOW DOWN IS AN ANSWER, NOT AN ACCIDENT.** The door reads 429
-# itself and waits; thrown, it would arrive as a broken run instead of a busy
-# one, and a day of being busy would read as a day of being broken.
-afresh((429, [], b'{"errors": []}'))
-check("a refusal comes back as an answer with its status on it",
-      answered(lambda: talk("GET", "https://sp/reports")).status == 429)
-afresh((404, [], b""))
-check("and so does not-found, with nothing to read",
-      answered(lambda: talk("GET", "https://sp/x")).json is None)
 
 check("every call is given a limit on how long it may take",
       answered(lambda: tool.HOW_LONG_TO_WAIT) > 0)
@@ -557,7 +493,7 @@ for method, use in (("PUT", lambda: drive.put("https://up/1", data=b"x")),
 
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
-EXPECTED = 115
+EXPECTED = 99
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")

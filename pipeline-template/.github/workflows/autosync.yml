@@ -9,7 +9,7 @@ name: Auto-sync
 # `.github/workflows/` at the ROOT of a repository. This one is four levels down,
 # so it is text in this repository and a workflow only in the seller's.
 #
-# **IT IS KEPT HERE BECAUSE THE THING IT CALLS IS HERE.** The ten secret names
+# **IT IS KEPT HERE BECAUSE THE THING IT CALLS IS HERE.** The seven secret names
 # and the tag are written in two files; when they were written in two
 # repositories with nothing joining them, that is the exact shape this project
 # has paid for again and again. `autosync/nightly_checks.py` reads this file and
@@ -83,10 +83,6 @@ on:
         description: 'For apply: the figures the plan printed, the whole line, e.g. moves=40 collisions=0 left=2 stamp=1a2b3c4d'
         type: string
         default: ''
-      amazon_history:
-        description: 'Past Amazon orders and returns, e.g. 2026-01-01:2026-08-25,2026-09-01 (leave empty for a normal run)'
-        type: string
-        default: ''
 
 # **NO `concurrency:` HERE, DELIBERATELY.** The called workflow already carries
 # `group: autosync`, and a group evaluated in this repository is this
@@ -117,7 +113,6 @@ jobs:
       even_if_not_due: ${{ inputs.even_if_not_due || false }}
       merge: ${{ inputs.merge || '' }}
       merge_figures: ${{ inputs.merge_figures || '' }}
-      amazon_history: ${{ inputs.amazon_history || '' }}
     # **EACH ONE BY NAME, AND `inherit` IS NOT AVAILABLE.** From GitHub's own
     # documentation, `secrets: inherit` works only for a called workflow in the
     # same organisation or enterprise. A seller's GitHub is a personal account,
@@ -128,9 +123,6 @@ jobs:
     # repository set up to fetch?" step, which says so in words and exits clean
     # rather than red.
     secrets:
-      AMAZON_CLIENT_ID: ${{ secrets.AMAZON_CLIENT_ID }}
-      AMAZON_CLIENT_SECRET: ${{ secrets.AMAZON_CLIENT_SECRET }}
-      AMAZON_REFRESH_TOKEN: ${{ secrets.AMAZON_REFRESH_TOKEN }}
       GOOGLE_DEVICE_CLIENT_ID: ${{ secrets.GOOGLE_DEVICE_CLIENT_ID }}
       GOOGLE_DEVICE_CLIENT_SECRET: ${{ secrets.GOOGLE_DEVICE_CLIENT_SECRET }}
       GOOGLE_DEVICE_REFRESH_TOKEN: ${{ secrets.GOOGLE_DEVICE_REFRESH_TOKEN }}

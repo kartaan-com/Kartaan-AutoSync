@@ -1,10 +1,9 @@
 """Driving a page, step by step. The other half of phase 4.
 
-**IT ANSWERS EXACTLY WHAT THE AMAZON DOOR ANSWERS**, so the runner cannot tell
-them apart -- same states, same `say`, same `their_id`. That is the whole of D100:
-one report list, one log, one board, and the door is a detail underneath. A report
-moving from this door to an API door is one word in the report list, and nothing
-above here changes at all.
+**IT ANSWERS WHAT THE RUNNER READS OF ANY DOOR** -- the same states, `say` and
+`their_id`. That is the whole of D100: one report list, one log, one board, and
+the door is a detail underneath. A report moving from this door to an API door
+is one word in the report list, and nothing above here changes at all.
 
 **WHAT `browser` HAS TO BE**, written down because somebody else implements it --
 the seller's own Chrome, driven by an extension:
@@ -67,7 +66,7 @@ import recipes as book
 from landing import file_name_for
 from reports import report as kartaan_report
 
-# The same four words the Amazon door answers with. **Not similar -- the same.**
+# The four words the runner reads from a door.
 LANDED = "landed"
 NOTHING_TO_FETCH = "nothing-to-fetch"
 STILL_WAITING = "still-waiting"
@@ -76,7 +75,7 @@ FAILED = "failed"
 
 @dataclass(frozen=True)
 class Fetched:
-    """What one attempt came to. The same shape the Amazon door gives back."""
+    """What one attempt came to."""
 
     state: str
     report_id: str

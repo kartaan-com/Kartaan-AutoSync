@@ -87,9 +87,12 @@ YESTERDAY = DAY("2026-09-09")
 
 # ------------------------------------------------- what is actually declared
 
-EVERY = list(REPORTS)
-API_HALF = list(on_the_api_door())
-BROWSER_HALF = list(on_the_browser_door())
+# **NO REPORT IS ON THE API DOOR SINCE D2372, AND THE MANIFEST STILL HAS TWO HALVES** (the pipeline's and the extension's): these checks
+# write the three Amazon reports that used to be the pipeline's with the API door on them, for these checks only.
+AS_IF_API = ("az_orders", "az_returns", "az_suppressed")
+EVERY = [_replace(one, door=API) if one.id in AS_IF_API else one for one in REPORTS]
+API_HALF = [one for one in EVERY if one.door == API]
+BROWSER_HALF = [one for one in EVERY if one.door != API]
 print(
     f"--- {len(EVERY)} reports declared in reports.py: "
     f"{len(API_HALF)} on the API door, {len(BROWSER_HALF)} on the browser door"
@@ -737,8 +740,8 @@ check("SETTLEMENTS ARE PUBLISHED WEEKLY: a day with no statement is no day owed,
 check("the streams written as records say what they made in the manifest's own words (the reads line): claims, account health, product quality and the ads days",
       all(one in _record_reports.RECORD_REPORTS and _record_reports.RECORD_REPORTS[one].kind.what for one in ("az_claims", "az_health", "me_quality"))
      )
-check("and the manifest's two halves keep each new browser stream to the extension's half, never the nightly job's -- except orders and returns, which the nightly job asks the API for first (AS7b)",
-      set(tool.mine(BROWSER, _new)) == set(THE_NEW_STREAMS) - {"az_orders", "az_returns"} and tool.mine(API, _new) == ("az_orders", "az_returns"))
+check("and the manifest's two halves keep every new browser stream to the extension's half, never the nightly job's, orders and returns too (D2372)",
+      set(tool.mine(BROWSER, _new)) == set(THE_NEW_STREAMS) and tool.mine(API, _new) == ())
 
 # ------------------------------------------------ AS7b: which way a file came (D948 point 8)
 _f = "amazon_az_orders_2026-09-09.csv"

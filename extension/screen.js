@@ -841,9 +841,6 @@ export async function howItStands(chrome, { book, now = Date.now(), theClock = n
     if (!byReport[one]) byReport[one] = { state: 'waiting', say: '', size: 0 };
   }
 
-  /* **ONLY THE REPORTS THIS DOOR IS MEANT TO FETCH.** Amazon's orders, returns and settlements come in by the API door with the seller's own keys; listed
-   * here they would all read "cannot be fetched" (lane 1 job 7). */
-  const declared = (book.reports || []).filter((one) => !(book.onTheApiDoor || []).includes(one.id));
   /* **A REPORT FETCHED BY ANOTHER REPORT'S RUN IS NOT ONE THIS DOOR CANNOT
    * FETCH.** The Meesho ads sweep asks for a campaign's day once and writes all
    * three files from the one answer, so two real reports have no recipe of their
@@ -851,7 +848,7 @@ export async function howItStands(chrome, { book, now = Date.now(), theClock = n
    * about two files that arrive in their Drive every night** -- which is worse
    * than saying nothing at all. */
   const fetchedByAnother = book.madeByAnother || {};
-  const cannot = declared
+  const cannot = (book.reports || [])
     .filter((one) => THROUGH_THE_BROWSER.includes(one.platform)
       && !(book.recipes || {})[one.id] && !fetchedByAnother[one.id])
     .map((one) => ({
@@ -918,7 +915,7 @@ export async function howItStands(chrome, { book, now = Date.now(), theClock = n
       askedForToday: gone,
       leftToday: Math.max(0, A_DAYS_ALLOWANCE - gone),
     },
-    reports: declared
+    reports: (book.reports || [])
       .filter((one) => THROUGH_THE_BROWSER.includes(one.platform))
       .map((one) => ({
         id: one.id,

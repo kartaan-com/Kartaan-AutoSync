@@ -9,14 +9,12 @@ here: it makes a call and says what came back. **It decides nothing.**
 **NOTHING IS ADDED TO THE PACKAGE TO DO THIS.** `urllib.request` is in Python
 itself. A fetching library would be one more thing to keep current, one more
 thing to trust, and one more thing that could be swapped under the job in a
-seller's own repository -- for something two doors need and neither of them needs
+seller's own repository -- for something a door needs and does not need
 much of.
 
-**THE TWO DOORS ASK FOR DIFFERENT SHAPES, and they are not made into one.**
-Amazon's door takes a plain callable; Drive's takes something with `get`, `post`,
-`put` and `delete`. Both contracts are written down at the top of their own door
-and were built before this file existed. Bending either one to match the other
-would be changing a checked thing to suit an unchecked one.
+**DRIVE'S DOOR TAKES SOMETHING WITH `get`, `post`, `put` AND `delete`.** Its
+contract is written down at the top of the door and was built before this file
+existed.
 
 **AND IT NEVER RETRIES.** Retrying is a decision -- how long to wait, whether the
 failure is even the kind worth trying again -- and every one of those decisions
@@ -37,8 +35,6 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Callable, Dict, List, Optional, Union
 
-from amazon_door import Answer
-
 # How long any one call may take before it is given up on.
 #
 # **EVERY CALL OUT OF THIS PACKAGE HAS ONE.** A hung call with no timeout does not
@@ -56,7 +52,7 @@ GOOGLE_TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token"
 
 # Google says how long its access token lasts in the answer. Treated as ending
 # slightly sooner, so a token cannot go stale between deciding to use it and
-# using it -- the same margin `AmazonDoor` keeps, for the same reason.
+# using it.
 RENEW_EARLY = timedelta(minutes=5)
 
 # What a token is assumed to last if Google does not say. It always says; this is
@@ -129,14 +125,13 @@ def _call(
     """One call. Answers `(status, headers, bytes)`.
 
     **A REFUSAL IS AN ANSWER, NOT AN ACCIDENT.** `urllib` treats every 4xx and 5xx
-    as an exception to be thrown. Both doors read the status themselves -- 429 is
+    as an exception to be thrown. The doors read the status themselves -- 429 is
     "wait", 404 can be "there is nothing there", and Drive's own refusals carry
     the sentence a person needs -- so a thrown 429 would arrive as a broken run
     instead of a busy one. Turned back into a plain answer here.
 
     **What is still thrown is the case where the call never got there at all**:
-    no network, no name, no route. That is what the Amazon door's contract says
-    this raises for, and it is genuinely different from being told no.
+    no network, no name, no route. That is genuinely different from being told no.
     """
     request = urllib.request.Request(
         _address(url, params),
@@ -153,13 +148,11 @@ def _call(
 
 
 def _decoded(raw: Optional[bytes], lists_too: bool = False) -> Optional[Union[Dict, List]]:
-    """The answer read as Google or Amazon meant it, or None.
+    """The answer read as Google meant it, or None.
 
-    **None MEANS THERE WAS NOTHING TO READ, and both doors are built to tell that
-    apart from an empty answer.** `amazon_door` had a real fault here once -- an
-    accepted-but-silent reply is `{}`, which is falsy, and testing it with `not`
-    sent it down the "Amazon refused this" path with a sentence blaming the
-    request. So a body that is genuinely not readable answers None and a body
+    **None MEANS THERE WAS NOTHING TO READ, and the doors are built to tell that
+    apart from an empty answer.** An accepted-but-silent reply is `{}`, which is
+    falsy: testing it with `not` would read it as a refusal. So a body that is genuinely not readable answers None and a body
     that is an empty object answers an empty object.
     """
     if not raw:
@@ -173,49 +166,6 @@ def _decoded(raw: Optional[bytes], lists_too: bool = False) -> Optional[Union[Di
         # (A80/AD1) made every read look "not a list" and nothing reached his database.
         return got
     return got if isinstance(got, dict) else None
-
-
-# --------------------------------------------------------------------- Amazon
-
-
-def for_amazon(timeout: int = HOW_LONG_TO_WAIT) -> Callable[..., Answer]:
-    """The callable `AmazonDoor` was written against.
-
-    Its contract, from the top of `amazon_door.py` and matched here exactly:
-
-        transport(method, url, headers=None, params=None, form=None, json_body=None)
-            -> Answer(status, headers, json, body)
-
-    **`form` AND `json_body` ARE NOT THE SAME THING and cannot be merged.** The
-    token call is form-encoded because that is what Amazon's sign-in expects; the
-    report calls are JSON because that is what its reports service expects.
-    Sending either as the other gets a refusal that names neither.
-    """
-
-    def talk(
-        method: str,
-        url: str,
-        headers: Optional[Dict] = None,
-        params: Optional[Dict] = None,
-        form: Optional[Dict] = None,
-        json_body: Optional[Dict] = None,
-    ) -> Answer:
-        sending = dict(headers or {})
-        body: Optional[bytes] = None
-        if form is not None:
-            body = urllib.parse.urlencode(form).encode("utf-8")
-            sending["Content-Type"] = "application/x-www-form-urlencoded"
-        elif json_body is not None:
-            body = _json.dumps(json_body).encode("utf-8")
-            sending["Content-Type"] = "application/json"
-        status, got_headers, raw = _call(method, url, sending, params, body, timeout)
-        # **THE BYTES ARE KEPT AS WELL AS THE READING.** A report document is a
-        # file, not an object, and `download` reads `body`; the status calls read
-        # `json`. One answer carries both so the transport never has to guess
-        # which kind of call it was just used for.
-        return Answer(status=status, headers=got_headers, json=_decoded(raw), body=raw)
-
-    return talk
 
 
 # --------------------------------------------------------------------- Google
@@ -287,8 +237,8 @@ class Google:
         self._now = now
         self._timeout = timeout
         # **ONE FIELD, NOT TWO.** The token and when it ends held together, so
-        # they cannot disagree -- the fault `AmazonDoor` was corrected for, where
-        # an empty token short-circuited before the expiry could ever be read.
+        # they cannot disagree -- held apart,
+        # an empty token short-circuits before the expiry can ever be read.
         self._token: Optional[tuple] = None
 
     def token(self) -> str:

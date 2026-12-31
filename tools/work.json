@@ -315,39 +315,9 @@
       }
     },
     {
-      "id": "amazon-door",
-      "name": "The Amazon door",
-      "what": "Amazon goes through its own API. `amazon.py` is PURE -- no sockets, no token, no network -- it takes what an answer said and decides what that means, so every rule Amazon's API makes true is checked with no account. `amazon_door.py` fetches one report end to end and even it does not open the connection: the transport is handed in.",
-      "rests_on": [
-        "report-list",
-        "run-log"
-      ],
-      "files": [
-        "autosync/amazon.py",
-        "autosync/amazon_checks.py",
-        "autosync/amazon_door.py",
-        "autosync/amazon_door_checks.py"
-      ],
-      "reviews": [
-        {
-          "round": "cycle 46",
-          "date": "2026-08-29",
-          "reviewers": 6,
-          "note": "Inside the single `autosync` entry."
-        }
-      ],
-      "findings": [],
-      "state": {
-        "built": true,
-        "reviewed": "2026-08-29, inside a wider review",
-        "run_for_real": false,
-        "instead": "224 checks pass, every one against a stand-in. NOT ONE REAL CALL HAS EVER BEEN MADE TO AMAZON'S API by this code. Rumee's SP-API access is approved and active; nothing here has used it."
-      }
-    },
-    {
       "id": "browser-door",
       "name": "The browser door -- the steps, written as data",
-      "what": "Meesho has no published API and Akamai sits in front of the portal, so those reports are fetched in the seller's own Chrome (D100, D107). `browser.py` says how a page is driven, written as DATA rather than as code, so a moved button is one entry to change. `browser_door.py` answers exactly what the Amazon door answers -- same states, same `say`, same `their_id` -- so the runner cannot tell them apart. Since D107 it is the checked SPECIFICATION and no longer drives a portal itself.",
+      "what": "Meesho has no published API and Akamai sits in front of the portal, so those reports are fetched in the seller's own Chrome (D100, D107). `browser.py` says how a page is driven, written as DATA rather than as code, so a moved button is one entry to change. `browser_door.py` answers with states, `say` and `their_id` -- so the runner cannot tell them apart. Since D107 it is the checked SPECIFICATION and no longer drives a portal itself.",
       "rests_on": [
         "report-list",
         "run-log"
@@ -460,7 +430,6 @@
         "what-is-owed",
         "run-log",
         "landing",
-        "amazon-door",
         "browser-door"
       ],
       "files": [
@@ -526,8 +495,6 @@
         "pipeline-template/.github/workflows/autosync.yml",
         "autosync/nightly.py",
         "autosync/nightly_checks.py",
-        "autosync/history.py",
-        "autosync/history_checks.py",
         "autosync/start.py",
         "autosync/between_runs.py",
         "autosync/between_runs_checks.py",

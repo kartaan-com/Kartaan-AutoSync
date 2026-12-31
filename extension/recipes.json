@@ -8804,9 +8804,6 @@
       "cannotBeAskedForAgain": "This is a picture of how things stand right now. The platform keeps no history to ask for, so a past day cannot be fetched again -- only the day it was taken."
     }
   ],
-  "onTheApiDoor": [
-    "az_suppressed"
-  ],
   "kartaan": "Kartaan",
   "folders": {
     "az_ads": [
@@ -9004,5 +9001,7 @@
       "Logs"
     ]
   },
-  "notYetARecipe": {}
+  "notYetARecipe": {
+    "az_suppressed": "The walk for Amazon's suppressed listings page is not built yet."
+  }
 }

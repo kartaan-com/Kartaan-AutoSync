@@ -562,31 +562,6 @@ export async function daysNobodyTried(chrome, reportId, day) {
   return gap;
 }
 
-/**
- * **AS7a (D947): THE DAYS THE NIGHTLY PIPELINE VERIFIED, read from Drive ONCE PER NIGHT and kept against that night.** `read` is what the worker
- * hands in (`drive.js` `thePipelineVerified`): `{ days }`, or `null` when nobody has checked. A read that throws or answers `null` is kept as
- * NO days -- never as "everything landed" -- so a damaged or unseen record can only mean the report is fetched as before. Asked again next night.
- */
-export const PIPELINE_VERIFIED = 'kartaan-autosync-pipeline-verified';
-export async function theDaysThePipelineVerified(chrome, night, read) {
-  if (!read || !night) return {};
-  const kept = (await chrome.storage.local.get(PIPELINE_VERIFIED))[PIPELINE_VERIFIED];
-  if (kept && kept.night === night.startedAt) return kept.days;
-  let days = {};
-  try {
-    const got = await read();
-    if (got && got.days) days = got.days;
-  } catch (wrong) {
-    // Not readable: no days, so the report is fetched as before.
-  }
-  try {
-    await chrome.storage.local.set({ [PIPELINE_VERIFIED]: { night: night.startedAt, days } });
-  } catch (wrong) {
-    // Not kept (quota): the days are still used for this report, and the record is read again for the next one.
-  }
-  return days;
-}
-
 /** The last day a report was fetched as a span named by its end day (the days inside were never recorded as landed). */
 const SPAN_ERA_ENDED = Object.freeze({ fk_views: '2026-11-02' });
 
@@ -826,15 +801,12 @@ export function whyOnlyItsNewestDay(night, reportId, day) {
  * -- inventory, listings, pricing -- are not), only a day up to the newest closed one (never the day still being filled), and never a report
  * being collected from an ask already made. `landedDays` is what `rememberLastLanded` keeps for the report. Answers the words, or null.
  */
-export function whyAlreadyLanded(night, reportId, day, landedDays, collecting = false, needed = [day], pipelineDays = []) {
+export function whyAlreadyLanded(night, reportId, day, landedDays, collecting = false, needed = [day]) {
   if (collecting || !night || !night.latestDay || !day) return null;
   if (String(day) > String(night.latestDay)) return null;
   /* A typed range is one walk for all its days (`needed`): skipped only when EVERY day of it has landed. */
   const has = (list) => needed.every((one) => (list || []).includes(String(one)));
-  /* **AS7b (D947): A DAY THE NIGHTLY PIPELINE BROUGHT IS SKIPPED FOR ANY REPORT IT WROTE A LINE FOR** -- Amazon orders cannot go back by day in
-   * the browser walk and the pipeline can still have brought yesterday's. The extension's own landed days count only for a report that goes back. */
-  const own = (night.canGoBack || []).includes(reportId) && has([...(landedDays || []), ...(pipelineDays || [])]);
-  if (!own && !has(pipelineDays)) return null;
+  if (!(night.canGoBack || []).includes(reportId) || !has(landedDays)) return null;
   return `${reportId} for ${day} was already fetched (it landed in your Drive, or the platform had nothing for it), so it was not fetched again.`;
 }
 
@@ -1496,7 +1468,7 @@ export function inTheNightsOwnLine(job) {
 }
 
 async function carryItOn(chrome, {
-  theWalkNow, startAWalk, endTheWalkNow, tellKartaan = null, at = Date.now(), thePipelineVerified = null, theDaysInDrive = null,
+  theWalkNow, startAWalk, endTheWalkNow, tellKartaan = null, at = Date.now(), theDaysInDrive = null,
 }) {
   const night = await theNight(chrome);
   if (!night || night.finishedAt) return null;
@@ -1508,7 +1480,7 @@ async function carryItOn(chrome, {
    * without walking anything. Cleared, not booked. */
   if (walk && walk.answer && Number(walk.startedAt) < Number(night.startedAt)) {
     await endTheWalkNow();
-    return startTheNextOne(chrome, { startAWalk, at, tellKartaan, thePipelineVerified, theDaysInDrive });
+    return startTheNextOne(chrome, { startAWalk, at, tellKartaan, theDaysInDrive });
   }
   /* **A WALK STILL GOING IS LEFT ALONE.** One at a time: two walks share one tab
    * and one armed download-cancel, and the file that came down could belong to
@@ -1572,7 +1544,7 @@ async function carryItOn(chrome, {
     }
   }
 
-  return startTheNextOne(chrome, { startAWalk, at, tellKartaan, thePipelineVerified, theDaysInDrive });
+  return startTheNextOne(chrome, { startAWalk, at, tellKartaan, theDaysInDrive });
 }
 
 /** The platforms still queued for the scheduled sync (also exported by screen.js as THE_QUEUE). */
@@ -1694,7 +1666,7 @@ async function theRangeForThisWalk(chrome, night, reportId, day, collecting = fa
 }
 
 /** Start the next report the night owes, skipping any it may not ask for. */
-async function startTheNextOne(chrome, { startAWalk, at, tellKartaan = null, thePipelineVerified = null, theDaysInDrive = null }) {
+async function startTheNextOne(chrome, { startAWalk, at, tellKartaan = null, theDaysInDrive = null }) {
   for (;;) {
     // eslint-disable-next-line no-await-in-loop
     const night = await theNight(chrome);
@@ -1833,10 +1805,6 @@ async function startTheNextOne(chrome, { startAWalk, at, tellKartaan = null, the
     }
     // eslint-disable-next-line no-await-in-loop
     const typedPiece = ASKS_A_RANGE.includes(next) ? thePiecesOfTheDays(night.days, next).find((one) => one.to === day) : null;
-    /* The pipeline's record is read once a night (kept against it) and holds lines only for reports the pipeline fetches. */
-    // eslint-disable-next-line no-await-in-loop
-    const pipelineDays = await theDaysThePipelineVerified(chrome, night, thePipelineVerified);
-    // eslint-disable-next-line no-await-in-loop
     /* **FOR A ONE-A-NIGHT REPORT THE DAYS ALREADY LANDED ARE READ FROM THE FILE NAMES IN DRIVE** (a piece asked by hand for January is not in the record of the newest 60 days); a Drive that cannot be read counts as no days, so the report is asked as usual. */
     let driveDays = [];
     if (theDaysInDrive && ONE_AT_A_TIME.includes(next)) {
@@ -1845,14 +1813,12 @@ async function startTheNextOne(chrome, { startAWalk, at, tellKartaan = null, the
     const ownDays = [...(((await chrome.storage.local.get(LAST_LANDED))[LAST_LANDED] || {})[next] || []), ...driveDays];
     const alreadyThere = whyAlreadyLanded(
       night, next, day, ownDays, Boolean(askedAlready),
-      typedPiece ? theDaysOfAPiece(typedPiece) : [day], pipelineDays[next] || [],
+      typedPiece ? theDaysOfAPiece(typedPiece) : [day],
     );
     if (alreadyThere) {
-      const byThePipeline = (pipelineDays[next] || []).includes(day) && !ownDays.includes(day);
       // eslint-disable-next-line no-await-in-loop
       await thatOneIsDone(chrome, {
-        reportId: next, state: 'nothing-to-fetch', at, dataDate: day,
-        say: byThePipeline ? `${next} for ${day} was already brought by the nightly pipeline (it is in your Drive), so it was not fetched again.` : alreadyThere,
+        reportId: next, state: 'nothing-to-fetch', at, dataDate: day, say: alreadyThere,
       });
       // eslint-disable-next-line no-await-in-loop
       continue;

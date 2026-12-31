@@ -1,18 +1,16 @@
 """The run that starts itself, with nobody present. The thing that was missing.
 
 **EVERY PIECE OF AUTO-SYNC EXISTED AND NOTHING JOINED THEM.** `reports.py` says
-what there is, `schedule.py` says what is owed, `amazon_door.py` fetches one,
-`landing.py` names it, `drive_door.py` puts it away, `runlog.py` writes down what
+what there is, `schedule.py` says what is owed, the browser walk fetches them,
+`landing.py` names them, `drive_door.py` puts them away, `runlog.py` writes down what
 happened, `board.py` and `alarms.py` say what is wrong. This is the file that
 calls them in order, and it is the last one because it is the only one that can
 only be written once all the others are right.
 
-**IT RUNS IN THE SELLER'S OWN GITHUB ACTIONS (D36), and only the API half runs
-there (D100).** Amazon has a documented way in, so nobody needs to be sitting
-there. Meesho has none and Akamai in front of it, so Meesho runs in the seller's
-own Chrome through the extension, and a job here that tried it would fail on
-twenty-one reports every night and make the log read as though the platform were
-broken. `reports.on_the_api_door()` is what decides that, not this file.
+**IT RUNS IN THE SELLER'S OWN GITHUB ACTIONS (D36) and fetches from no platform
+(D2372):** every report is walked in the seller's own Chrome by the extension, and
+this run reads what landed. `reports.on_the_api_door()` says what it would ask
+for, not this file.
 
 **THE SHAPE: A DECIDING HALF AND A DOING HALF, like every other pair here.**
 `one_tick` is handed everything -- the clock, the record, the doors, the log --

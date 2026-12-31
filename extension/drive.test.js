@@ -885,58 +885,8 @@ check('the same day written again replaces its row, never adds a second (R20 pro
   check('R166: a listing that has caught up is not read as two files', !outcome.includes('more than one'));
 }
 
-/* ------------------------------------------------------ AS7a: what the pipeline verified, read from Drive */
-{
-  const { thePipelineVerified } = await import('./drive.js');
-  const record = JSON.stringify({ shape: 2, reads: [], lines: [{ dataDate: '2026-11-01', reportId: 'az_orders', state: 'verified', fileName: 'x', fileSize: 5, checkedOn: '2026-11-02' }] });
-  const system = { id: 'sys', name: 'System', mimeType: FOLDER, parents: ['kartaan'] };
-  const mine = { id: 'rec', name: 'autosync-manifest.json', parents: ['sys'], contents: record };
-  const browser = installFakeChrome();
-  const drive = aDrive({ holds: [system, mine] });
-  const got = await thePipelineVerified(browser.chrome, drive.ask, { inside: 'kartaan', layout: LAYOUT });
-  check('AS7a: the pipeline record is found beside the others and its verified day is read', got && got.days.az_orders.join() === '2026-11-01');
-  check('AS7a: reading only looks: nothing was made, nothing was put', drive.made.length === 0 && drive.put.length === 0);
-  const none = await thePipelineVerified(browser.chrome, aDrive({ holds: [system] }).ask, { inside: 'kartaan', layout: LAYOUT });
-  check('AS7a: no record yet is "nobody has checked" (null)', none === null);
-  const noSystem = aDrive({ holds: [] });
-  check('AS7a: no System folder is null and the folder is not made by asking', await thePipelineVerified(browser.chrome, noSystem.ask, { inside: 'kartaan', layout: LAYOUT }) === null && noSystem.made.length === 0);
-  const two = aDrive({ holds: [system, mine, { ...mine, id: 'rec2' }] });
-  check('AS7a: two copies of the record is null: which holds the history cannot be known', await thePipelineVerified(browser.chrome, two.ask, { inside: 'kartaan', layout: LAYOUT }) === null);
-  const broken = aDrive({ holds: [system, { ...mine, contents: '{not a record' }] });
-  check('AS7a: a damaged record is null, not an empty list', await thePipelineVerified(browser.chrome, broken.ask, { inside: 'kartaan', layout: LAYOUT }) === null);
-  const big = aDrive({ holds: [system, { ...mine, size: String(3 * 1024 * 1024) }] });
-  check('AS7a: a record over 2 MB is not read: null', await thePipelineVerified(browser.chrome, big.ask, { inside: 'kartaan', layout: LAYOUT }) === null);
-  /* A record that starts with a byte-order mark, or is not UTF-8, is refused by the Python, so it is null here. */
-  for (const [what, bytes] of [['a byte-order mark', [0xEF, 0xBB, 0xBF, ...new TextEncoder().encode(record)]], ['bytes that are not UTF-8', [0xFF, 0xFE, 0x41]]]) {
-    const asBytes = async (args) => (args.address.includes('alt=media')
-      ? { ok: true, status: 200, headers: { get: () => null }, async arrayBuffer() { return new Uint8Array(bytes).buffer; }, async text() { return ''; } }
-      : drive.ask(args));
-    check(`AS7a: ${what} in the record is null`, await thePipelineVerified(browser.chrome, asBytes, { inside: 'kartaan' }) === null);
-  }
-  /* bytes that are not UTF-8 INSIDE an otherwise good record: a lenient decoder would repair them and accept it, the Python refuses it */
-  const [head, tail] = record.split('"fileName":"x"');
-  const damagedInside = [...new TextEncoder().encode(`${head}"fileName":"x`), 0xFF, ...new TextEncoder().encode(`"${tail}`)];
-  const brokenText = async (args) => (args.address.includes('alt=media')
-    ? { ok: true, status: 200, headers: { get: () => null }, async arrayBuffer() { return new Uint8Array(damagedInside).buffer; }, async text() { return ''; } }
-    : drive.ask(args));
-  check('AS7a: a good record with one byte that is not UTF-8 inside it is null, not repaired',
-    await thePipelineVerified(browser.chrome, brokenText, { inside: 'kartaan' }) === null);
-  const nowhere = aDrive({ holds: [system, mine] });
-  check('AS7a: with no Kartaan folder given nothing is asked of Drive and the answer is null',
-    await thePipelineVerified(browser.chrome, nowhere.ask, {}) === null && nowhere.asked.length === 0);
-  const others = aDrive({ holds: [system, { id: 'x1', name: 'extension-manifest-0a1b2c3d.json', parents: ['sys'], contents: '{}' }, { id: 'x2', name: 'autosync-state.json', parents: ['sys'], contents: '' }] });
-  check('AS7a: other files in System are not the pipeline record: null',
-    await thePipelineVerified(browser.chrome, others.ask, { inside: 'kartaan' }) === null);
-  const beside = aDrive({ holds: [system, mine, { id: 'x1', name: 'extension-manifest-0a1b2c3d.json', parents: ['sys'], contents: '{}' }] });
-  check('AS7a: the record is read although other files sit beside it',
-    (await thePipelineVerified(browser.chrome, beside.ask, { inside: 'kartaan' })).days.az_orders.join() === '2026-11-01');
-  const clean = async (args) => (args.address.includes('alt=media')
-    ? { ok: true, status: 200, headers: { get: () => null }, async arrayBuffer() { return new TextEncoder().encode(record).buffer; }, async text() { return ''; } }
-    : drive.ask(args));
-  check('AS7a: the same record as plain UTF-8 bytes is read', (await thePipelineVerified(browser.chrome, clean, { inside: 'kartaan' })).days.az_orders.join() === '2026-11-01');
-}
 
-const EXPECTED = 88 + 4 + 2 + 3 + 3 + 5 + 14;
+const EXPECTED = 88 + 4 + 2 + 3 + 3 + 5;
 if (ran !== EXPECTED) {
   console.log(`FAIL  checks went missing -- ${ran} ran, ${EXPECTED} expected`);
   failures++;
