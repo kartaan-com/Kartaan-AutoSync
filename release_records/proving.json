@@ -1,6 +1,6 @@
 {
  "record": "proving",
- "commit": "9e6c466",
+ "commit": "f3c36ad",
  "code_commit": "97bb0a7",
  "run_at": "2027-01-01",
  "product": "Kartaan-AutoSync",
@@ -12,5 +12,6 @@
  "found": [
   "Run on 9e6c466 against v0.1.62: 26 deliberate changes across 14 files, 19 run (7 would not parse), 19 caught by a check (1 of them by hanging and being stopped), 0 crashed, 0 survived, exit 0. The deleted files (amazon.py, amazon_door.py, history.py and their checks) have no lines left to change."
  ],
- "survivors": []
+ "survivors": [],
+ "commit_note": "Read or run on 9e6c466 (code 97bb0a7 + prover copy 2eac34e); f3c36ad adds only release_records/WORKING_R1404.json, no program line."
 }

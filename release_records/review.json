@@ -109,11 +109,12 @@
   }
  ],
  "reader": "R1404 second reader (claude-opus-5-5), fresh session, wrote none of the code; read every changed line 1 Jan 2027; changes list checked: the six rows cover every changed file and no extra was found inside a file",
- "commit": "9e6c466",
+ "commit": "f3c36ad",
  "run_at": "2027-01-01",
  "tool": "line-by-line read of git diff --cached, against the brief R1404 and D2372",
  "invoked_as": "Claude Code session C AutoSync Amazon walk, Opus 5.5",
  "ran_by": "R1404 second reader (claude-opus-5-5)",
  "found": "PASS for the code: no wrong behaviour found. Kept with reason at the spot: drive_door.a_door, Report.snapshot, the runner API path (Flipkart Seller API pending, D100). One wording item: proven_survivors reports.py entry still names snapshot=True on az_suppressed. The prover-copy sync 2eac34e (one ERP test-map line in vendor/, plus its hash) was read by the same reader: no AutoSync behaviour changes.",
- "code_commit": "97bb0a7"
+ "code_commit": "97bb0a7",
+ "commit_note": "Read or run on 9e6c466 (code 97bb0a7 + prover copy 2eac34e); f3c36ad adds only release_records/WORKING_R1404.json, no program line."
 }
