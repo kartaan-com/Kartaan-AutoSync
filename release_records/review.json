@@ -106,6 +106,31 @@
     ]
    },
    "reason": "a release needs its own version"
+  },
+  {
+   "what": "the 0.1.62 notice file, carried in from the base (6dd9008 Announce 0.1.62), not this round's change",
+   "files": [
+    "version.json"
+   ],
+   "needed_by": {
+    "BRIEF_R1404-AUTOSYNC-AMAZON-WALK.md": [
+     "BUILD 1"
+    ]
+   },
+   "reason": "the brief names base 6dd9008, live v0.1.62 plus its announce"
+  },
+  {
+   "what": "AutoSync's copy of the ERP prover brought in step with the ERP's 31 Dec file (one ERP test-map line) and its hash",
+   "files": [
+    "vendor/kartaan-erp/tools/prove_checks.py",
+    "vendor/kartaan-erp/PROVER-SHA256.txt"
+   ],
+   "needed_by": {
+    "BRIEF_R1404-AUTOSYNC-AMAZON-WALK.md": [
+     "BUILD 5"
+    ]
+   },
+   "reason": "proving_checks.py failed against a current ERP clone, so the commit gate refused every commit of the round and its tests could not run green"
   }
  ],
  "reader": "R1404 second reader (claude-opus-5-5), fresh session, wrote none of the code; read every changed line 1 Jan 2027; changes list checked: the six rows cover every changed file and no extra was found inside a file",
