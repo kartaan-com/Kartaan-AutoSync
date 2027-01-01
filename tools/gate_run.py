@@ -475,7 +475,7 @@ NOTHING_CAME_BEFORE = "0" * 40
 
 
 class History:
-    """A clone of this repository with four commits put on top of it.
+    """A clone of this repository with probe commits put on top of it.
 
     tagged      -- carries the tag on a line of its own. The gate must PASS it.
     untagged    -- carries no tag at all. The gate must REFUSE it, by name.
@@ -581,6 +581,50 @@ class History:
                 "off-untagged", self.off_mentions, "g.js",
                 "probe: work on that same branch with no tag anywhere at all\n")
             self.off_branch = before
+
+        # ------------------- A GITHUB BUTTON MERGE (D2409)
+        #
+        # The merge button writes its own note, with no tag. Three merges of ONE
+        # reviewed branch, `pr_tip`, each with that untagged note:
+        #
+        # github_merge       -- brings in the branch and nothing else. Must PASS.
+        # github_merge_plus  -- the same, with one extra file added in the merge
+        #                       itself. Must be REFUSED, by name.
+        # github_merge_drop  -- main had moved on and the merge takes the branch's
+        #                       files whole, dropping main's commit. Must be REFUSED,
+        #                       by name.
+        self.pr_tip = self._commit(
+            "pr", self.base, "h.js",
+            "probe: a reviewed branch, as a pull request\n\n%s\n" % TAGGED)
+        self.github_merge = self._button_merge("gh-merge", self.base)
+        self.github_merge_plus = self._button_merge("gh-plus", self.base, extra="i.js")
+        moved = self._commit(
+            "moved", self.base, "j.js",
+            "probe: main moved on after the branch was cut\n\n%s\n" % TAGGED)
+        self.github_merge_drop = self._button_merge("gh-drop", moved, drop_main=True)
+
+    def _button_merge(self, branch, onto, extra=None, drop_main=False):
+        """`pr_tip` merged onto `onto` with the button's own untagged note."""
+        self._must(["git", "checkout", "-q", "-B", "%s/%s" % (THE_PROBE, branch),
+                    onto], self.where)
+        way = ["-s", "ours"] if drop_main else []
+        self._must(["git", "-c", "user.name=probe", "-c", "user.email=probe@probe",
+                    "-c", "core.hooksPath=%s" % str(self.nohooks).replace("\\", "/"),
+                    "merge", "--no-ff", "--no-commit", "-q"] + way + [self.pr_tip],
+                   self.where)
+        if drop_main:
+            self._must(["git", "read-tree", "-u", "--reset", self.pr_tip], self.where)
+        if extra:
+            (self.where / ("%s-%s.js" % (THE_PROBE, extra))).write_text(
+                "// added in the merge\n", encoding="utf-8")
+            self._must(["git", "add", "-A"], self.where)
+        note = self.where / ".git" / "probe-message"
+        io.open(note, "w", encoding="utf-8", newline="\n").write(
+            "Merge pull request #1 from probe/pr\n\nprobe: the button's own note\n")
+        self._must(["git", "-c", "user.name=probe", "-c", "user.email=probe@probe",
+                    "-c", "core.hooksPath=%s" % str(self.nohooks).replace("\\", "/"),
+                    "commit", "-q", "-F", str(note)], self.where)
+        return self._said(["git", "rev-parse", "HEAD"])
 
     # ------------------------------------------------------------------ plumbing
     def _must(self, argv, cwd):

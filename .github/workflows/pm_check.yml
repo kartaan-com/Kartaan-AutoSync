@@ -202,9 +202,10 @@ jobs:
           # history does not contain the anchor, so the rule that applied when they
           # were made is the rule they are asked. **That is a real gap and it is
           # not pretended away.** It is caught where such branches land: at the
-          # merge into master, which descends from the anchor and is therefore
-          # asked the ANCHORED question about every file it carries -- and D173's
-          # fix is what makes a merge get asked at all. **A stated limit is worth
+          # first commit that joins that work to main's line, which descends from
+          # the anchor and is therefore asked the ANCHORED question -- D173's fix is
+          # what makes a merge get asked at all, and the button-merge rule below
+          # never passes it, because its branch cannot already hold that main. **A stated limit is worth
           # more than a guard that looks stronger than it is.**
           # ------------------------------------------------------------------------
           # **D852 (his yes, Control chat): THE PAST SAVES MADE WITH THE HOOKS OFF ARE
@@ -219,15 +220,12 @@ jobs:
           #   v0.1.25 (PR1, PR1c): review, security, proving and real-files records
           #   on 2198a06; the release commits and both announces change only the
           #   version (version.json, extension/manifest.json) and the record notes.
-          #   v0.1.55: his own yes of 16 Dec 2026 to this one merge by name. Its files are
-          #   exactly those of 8e0eff1, which the review, security and proving records cover.
           #   v0.1.57: his yes D2061 (23 Dec 2026) to this one merge by name. Its files are the reviewed
-          #   39cf869 plus main's 0.1.56 version.json.
-          #   v0.1.63: his yes (1 Jan 2027, R1404 session) to this one merge by name. Its files are
-          #   exactly those of d1688a1, which the review, security and proving records cover.
-          #   v0.1.63: his yes (1 Jan 2027, R1404 session) to the merge of PR 36 by name. Its
-          #   message held the tag inside the title line, not on a line of its own; its files are
-          #   exactly those of f9b3e34.
+          #   39cf869 plus main's 0.1.56 version.json, so the button-merge rule below does not pass it.
+          #   v0.1.28: a merge of main into the pl2-refusals branch, combining both sides, so the
+          #   button-merge rule below does not pass it either.
+          #   The merges of PR 4 (v0.1.49) and PR 11 (v0.1.55) left this list on 1 Jan 2027 (D2409):
+          #   each adds and drops nothing beyond its reviewed branch, so the rule below passes them.
           D852_ACCEPTED='
           d2e94b1d6115fee6b742279d3e794880f6023ec3 v0.1.24-records-on-ae7d023
           be205b961ae8b78f6c0f1b08c25ccd0a8c9334cc v0.1.24-records-on-ae7d023
@@ -260,11 +258,7 @@ jobs:
           9d7d0902df7ed3b1708b649c86be56179aa29a6c v0.1.25-release-version-only
           899a09d5c7a41c74eab957cdb27eb15e1d030427 v0.1.25-announce-version-only
           f37931e2f557ec7c13cc30de6004b23b53358c63 v0.1.28-merge-of-main-into-pl2-refusals
-          53bbcf29163019e3a233a412bc6e75b5b1c0ec2e v0.1.49-github-merge-of-pr-4
-          189d41306ac4e07f5372efecf3f4713ce3868a2e v0.1.55-github-merge-of-pr-11
           8ed2f190fbc647302ad0e00a73b3c4945aa5216d v0.1.57-github-merge-of-pr-13
-          b5937a340dd9e65cb4ed815af9467a65021204dd v0.1.63-github-merge-of-pr-35
-          773211a56d853d88d598df73f1e01e5ae8d40d69 v0.1.63-github-merge-of-pr-36
           '
           MISSING=0
           for sha in $(git rev-list "${{ steps.changed.outputs.range }}"); do
@@ -320,10 +314,24 @@ jobs:
               echo "::notice::commit $sha is accepted without the review tag by D852 ($ACCEPTED)"
               continue
             fi
-            if ! git log -1 --format=%B "$sha" | grep -qE "$TAG_TEST"; then
-              echo "::error::commit $sha changes code and carries no [PM-REVIEWED] tag -- nothing records that anybody read it"
-              MISSING=1
+            if git log -1 --format=%B "$sha" | grep -qE "$TAG_TEST"; then
+              continue
             fi
+            # **A GITHUB MERGE THAT BRINGS IN A REVIEWED BRANCH AND NOTHING ELSE (D2409).**
+            # The merge button writes its own note, with no tag. Such a merge passes only
+            # when the branch it brings in (its second parent) already holds the main it
+            # lands on (so nothing of main is dropped), and its files are exactly that
+            # branch's (so nothing is added). Every commit of that branch not already on
+            # main is in this range and walked on its own, so it must carry the tag. A
+            # commit with no second parent fails the first test. A merge that adds or
+            # drops anything stays refused.
+            if git merge-base --is-ancestor "$sha^1" "$sha^2" 2>/dev/null \
+               && [ "$(git rev-parse "$sha^{tree}")" = "$(git rev-parse "$sha^2^{tree}")" ]; then
+              echo "::notice::commit $sha is a merge that adds and drops nothing beyond its reviewed branch"
+              continue
+            fi
+            echo "::error::commit $sha changes code and carries no [PM-REVIEWED] tag -- nothing records that anybody read it"
+            MISSING=1
           done
           [ "$MISSING" -eq 0 ] || exit 1
 
