@@ -43,7 +43,8 @@ made today is a descendant of every commit a marker could name, so `GATE_BORN`
 moved FORWARD can only be seen through a commit that was already in the history
 and carries no tag. The ERP has such commits -- twenty-five of them, measured
 2026-09-04, where this entry first said eleven. **This repository has none but
-the merges `pm_check.yml` names by id in its accepted-merges list** -- every other
+the merges `pm_check.yml` names by id in its accepted-merges list, and the button
+merges that add and drop nothing beyond a reviewed branch (D2409)** -- every other
 commit the rule reaches carries the tag on a line of its own -- so there
 is nothing a marker moved forward could hide, and that is measured below rather
 than assumed: the whole history is walked and must pass. The day an untagged
@@ -153,6 +154,18 @@ ASKED = (
     "at all must be REFUSED BY NAME, because *the rule that existed before the anchor* "
     "is the looser TEST and not an exemption. A replacement that let a divergent branch "
     "off altogether would satisfy the first half and fail this",
+
+    "AND PASSES A GITHUB BUTTON MERGE THAT BRINGS IN A REVIEWED BRANCH AND NOTHING ELSE "
+    "-- the button writes its own note with no tag, and main went red three times in "
+    "one day on merges whose files were exactly the reviewed branch's (D2409). The real "
+    "cause, fixed rather than listed by name",
+
+    "AND REFUSES THE SAME MERGE WITH ONE EXTRA FILE ADDED IN THE MERGE ITSELF, NAMING "
+    "IT -- and not the reviewed branch under it. Only a merge that adds nothing passes",
+
+    "AND REFUSES A MERGE THAT DROPS MAIN'S WORK, NAMING IT -- main moved on, and the "
+    "merge took the branch's files whole. Its files equal the branch's, so only asking "
+    "that the branch already holds the main it lands on catches it",
 )
 
 
@@ -167,8 +180,8 @@ ASKED = (
 # for a day, in a file written after the sweep that took it out of six others.
 #
 # **ONE, BY HIS YES (D2409, 1 Jan 2027):** the GitHub merge of PR 36 carried the tag
-# inside its title line, not on a line of its own. The strict rule refuses it and
-# `pm_check.yml` names it in its accepted-merges list.
+# inside its title line, not on a line of its own. The strict tag test refuses it;
+# it passes as a button merge that adds and drops nothing beyond its reviewed branch.
 ONLY_MENTION_THE_TAG = ("773211a56d853d88d598df73f1e01e5ae8d40d69",)
 
 WHOLE = (
@@ -359,6 +372,13 @@ REFUSES_THE_MENTION = 2
 REFUSES_THE_MERGE = 3
 THE_FIRST_PUSH = 4
 THE_OLDER_BRANCH = 5
+REFUSES_THE_MERGE_THAT_ADDS = 7
+REFUSES_THE_MERGE_THAT_DROPS = 8
+
+THE_HOLDS_MAIN_TEST = 'git merge-base --is-ancestor "$sha^1" "$sha^2" 2>/dev/null'
+THE_SAME_FILES_TEST = (
+    '               && [ "$(git rev-parse "$sha^{tree}")" = '
+    '"$(git rev-parse "$sha^2^{tree}")" ]; then\n')
 
 BREAKINGS = (
     # ---- NOT_CODE: nothing counts as code, so every commit is skipped (round six).
@@ -599,6 +619,16 @@ BREAKINGS = (
      "through",
      the_text_changed(THE_PUSH_TRIGGER, "  push:\n    branches-ignore: ['**']\n"),
      REFUSES_THE_UNTAGGED),
+
+    # ---- the button-merge rule (D2409): each of its two tests taken out alone.
+    ("THE BUTTON MERGE'S SAME-FILES TEST TAKEN OUT -- a merge that adds a file of its "
+     "own, with no review, then passes as though it brought in only the branch",
+     the_text_changed(THE_SAME_FILES_TEST, "               ; then\n"),
+     REFUSES_THE_MERGE_THAT_ADDS),
+    ("AND ITS HOLDS-MAIN TEST TAKEN OUT -- a merge that drops main's work passes, "
+     "because its files still equal the reviewed branch's",
+     the_text_changed(THE_HOLDS_MAIN_TEST, "true"),
+     REFUSES_THE_MERGE_THAT_DROPS),
 )
 
 
@@ -742,6 +772,11 @@ else:
             if history.off_branch else
             CannotAsk("the anchor could not be read out of the workflow, so no "
                       "branch starting before it could be built"),
+            Question(history.base, history.github_merge, refuse=False),
+            Question(history.base, history.github_merge_plus, refuse=True,
+                     name=history.github_merge_plus, never_name=history.pr_tip),
+            Question(history.base, history.github_merge_drop, refuse=True,
+                     name=history.github_merge_drop, never_name=history.pr_tip),
         )
         # ---- the questions, of the workflow as it stands. **WHETHER EACH ONE
         # ANSWERED RIGHT IS KEPT**, because a question that is already wrong here

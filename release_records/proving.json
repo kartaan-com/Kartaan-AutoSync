@@ -1,7 +1,7 @@
 {
   "record": "proving",
-  "commit": "d93b94a",
-  "code_commit": "76585b7",
+  "commit": "5b80a90",
+  "code_commit": "246abcd",
   "run_at": "2027-01-01",
   "product": "Kartaan-AutoSync",
   "what_this_is": "R1404 (D2372), v0.1.63: Amazon by the browser walk only",
@@ -10,8 +10,9 @@
   "ran_by": "R1404 second reader (claude-opus-5-5), on this Dell, slot 1, 5 minutes",
   "scope": "Every changed program line between v0.1.62 and 9e6c466 in 14 files.",
   "found": [
-    "Run on 9e6c466 against v0.1.62: 26 deliberate changes across 14 files, 19 run (7 would not parse), 19 caught by a check (1 of them by hanging and being stopped), 0 crashed, 0 survived, exit 0. The deleted files (amazon.py, amazon_door.py, history.py and their checks) have no lines left to change."
+    "Run on 9e6c466 against v0.1.62: 26 deliberate changes across 14 files, 19 run (7 would not parse), 19 caught by a check (1 of them by hanging and being stopped), 0 crashed, 0 survived, exit 0. The deleted files (amazon.py, amazon_door.py, history.py and their checks) have no lines left to change.",
+    "THE MAIN CHECK'S OWN LINES, PROVED BY HAND (his yes D2436): neither the local prover nor GitHub's (run 53143212696) can run the gate's checks, because their copy has no git history. pm_check.yml: each of the two new tests taken out alone (same-files, holds-main) turns its named question red in tools/gate_run_checks.py (55 of 55 pass as written). tools/gate_run.py, five faults put back one per copy at 30bcf25: read-tree removed -> 1 red; extra file never written -> 2 red; --no-ff removed -> 54 red; merge note given the tag -> 4 red; the -s ours strategy removed -> 0 red, because read-tree right after makes it do nothing, so that line was removed as dead code in 246abcd. 0 survived. The real fix to the check tool (a proving copy with history) is its own next round."
   ],
   "survivors": [],
-  "commit_note": "Read or run on 9e6c466 (code 97bb0a7 + prover copy 2eac34e). 76585b7 adds to the reviewed code only lines in .github/workflows/pm_check.yml, naming the GitHub merges b5937a3 (same tree as d1688a1) and 773211a (same tree as f9b3e34) in the accepted-merges list (his yes 1 Jan 2027, D2409). No product or extension line changes. Each list change was read by a fresh sub-agent with no stake (no fault) and passed the commit gate. d93b94a changes only the working and asks records."
+  "commit_note": "Product lines read, run and proved on 9e6c466 (code 97bb0a7 + prover copy 2eac34e). Since 9e6c466 only the main-branch check and its test files changed (.github/workflows/pm_check.yml, tools/gate_run.py, tools/gate_run_checks.py; final code commit 246abcd): a GitHub button merge now passes only when it adds and drops nothing beyond its reviewed branch (D2409, his words via Control: fix the real cause). No product or extension line changes. 5b80a90 changes only the working and asks records."
 }
