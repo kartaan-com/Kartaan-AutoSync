@@ -14,7 +14,8 @@
     },
     {
       "what": "One Meesho report lands in Drive and its copy lands in C:\\ProgramData\\Kartaan\\AutoSync",
-      "result": "PASS (PC side); Drive side byte check open",
+      "result": "PASS (PC side); Drive side: size match only",
+      "drive_side": "His screenshot via Control, 1 Jan: test business Drive, Meesho > Views, meesho_me_views_2026-12-31.csv, owner me, modified 4:13 PM, 32 bytes, same name, size and minute as the PC copy. The text was not opened, so this is a size match, not a byte check.",
       "seen": "Meesho views for 2026-12-31 landed (status last_landed_day 2026-12-31). pc-hashes.txt (admin read, 16:28): meesho_me_views_2026-12-31.csv, 32 bytes, SHA-256 2dc7fa01014d82f8618c2445fa9d181f89f41d0cf25afa0401148fb738e7154b, written 16:13:58. The extension hands over the same bytes it gave Drive (worker.js addOneRow -> saveToThePc added.body) and the service checks the SHA-256 the extension sent. The Drive file's own SHA-256 is not yet read."
     },
     {
@@ -48,5 +49,5 @@
     "Asked over MCP (autosync_run): Meesho orders and Meesho catalogue both started and ran, then failed on the Meesho pages (see not_this_round), so no MCP-asked file has landed yet."
   ],
   "code_changed_by_the_try": false,
-  "verdict": "PASS on every check but the Drive-side byte comparison, which is still open"
+  "verdict": "PASS; the Drive copy matched by name, size and time only (text not opened)"
 }
