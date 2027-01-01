@@ -1,15 +1,15 @@
 {
- "record": "security",
- "commit": "f3c36ad",
- "code_commit": "97bb0a7",
- "run_at": "2027-01-01",
- "product": "Kartaan-AutoSync",
- "what_this_is": "R1404 (D2372), v0.1.63: Amazon by the browser walk only; the Amazon API door, its keys and the AS7b day-skip removed.",
- "tool": "cso skill, --diff, by a fresh Claude Opus sub-agent on the staged change (40 files); phase 14 report-writing left out (read-only)",
- "invoked_as": "Agent tool, model opus: Skill cso, args --diff, over git diff --cached in D:/Kartaan/work/R1404/build",
- "ran_by": "a fresh Claude Opus sub-agent that wrote none of the code, started by the R1404 second reader (claude-opus-5-5)",
- "found": "PASS, 0 findings at 8/10 or above. Changed lines only. No Amazon key is read, passed to a step, kept or logged (the three names stay declared required:false for old callers, read by nothing); the new amazon_history warning step uses the input only in if: and echoes fixed text, so no injection; the leftover start.py fetch refuses (LookupError), recorded as a failure by runner.py; manifest.json changes only the version, no new permission or address; no secret or seller data newly logged. Informational: sellers set up the old way still hold Amazon secrets in GitHub (told to Control for him); an old local-storage entry kartaan-autosync-pipeline-verified is left unread. The later prover-copy sync 2eac34e (an ERP test-file name list, vendor/ only) was read by the R1404 second reader: nothing held, sent or logged changes.",
- "findings": [],
- "survivors": [],
- "commit_note": "Read or run on 9e6c466 (code 97bb0a7 + prover copy 2eac34e); f3c36ad adds only release_records/WORKING_R1404.json, no program line."
+  "record": "security",
+  "commit": "d8fe513",
+  "code_commit": "bd0aef8",
+  "run_at": "2027-01-01",
+  "product": "Kartaan-AutoSync",
+  "what_this_is": "R1404 (D2372), v0.1.63: Amazon by the browser walk only; the Amazon API door, its keys and the AS7b day-skip removed.",
+  "tool": "cso skill, --diff, by a fresh Claude Opus sub-agent on the staged change (40 files); phase 14 report-writing left out (read-only)",
+  "invoked_as": "Agent tool, model opus: Skill cso, args --diff, over git diff --cached in D:/Kartaan/work/R1404/build",
+  "ran_by": "a fresh Claude Opus sub-agent that wrote none of the code, started by the R1404 second reader (claude-opus-5-5)",
+  "found": "PASS, 0 findings at 8/10 or above. Changed lines only. No Amazon key is read, passed to a step, kept or logged (the three names stay declared required:false for old callers, read by nothing); the new amazon_history warning step uses the input only in if: and echoes fixed text, so no injection; the leftover start.py fetch refuses (LookupError), recorded as a failure by runner.py; manifest.json changes only the version, no new permission or address; no secret or seller data newly logged. Informational: sellers set up the old way still hold Amazon secrets in GitHub (told to Control for him); an old local-storage entry kartaan-autosync-pipeline-verified is left unread. The later prover-copy sync 2eac34e (an ERP test-file name list, vendor/ only) was read by the R1404 second reader: nothing held, sent or logged changes.",
+  "findings": [],
+  "survivors": [],
+  "commit_note": "Read or run on 9e6c466 (code 97bb0a7 + prover copy 2eac34e). bd0aef8 adds to the reviewed code only three lines in .github/workflows/pm_check.yml, naming the GitHub merge b5937a3 (same tree as d1688a1) in the accepted-merges list (his yes 1 Jan 2027). No product or extension line changes. It was read by a fresh sub-agent with no stake (no fault) and passed the commit gate. d8fe513 changes only the working and asks records."
 }
