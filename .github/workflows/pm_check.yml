@@ -224,8 +224,9 @@ jobs:
           #   39cf869 plus main's 0.1.56 version.json, so the button-merge rule below does not pass it.
           #   v0.1.28: a merge of main into the pl2-refusals branch, combining both sides, so the
           #   button-merge rule below does not pass it either.
-          #   The merges of PR 4 (v0.1.49) and PR 11 (v0.1.55) left this list on 1 Jan 2027 (D2409):
-          #   each adds and drops nothing beyond its reviewed branch, so the rule below passes them.
+          #   The merges of PR 4 (v0.1.49), PR 11 (v0.1.55), PR 35 and PR 36 (v0.1.63) left this list
+          #   on 1 Jan 2027 (D2409): each adds and drops nothing beyond its reviewed branch, so the
+          #   rule below passes them.
           D852_ACCEPTED='
           d2e94b1d6115fee6b742279d3e794880f6023ec3 v0.1.24-records-on-ae7d023
           be205b961ae8b78f6c0f1b08c25ccd0a8c9334cc v0.1.24-records-on-ae7d023
