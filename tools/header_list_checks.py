@@ -12,7 +12,12 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import header_list as h  # noqa: E402
+try:
+    import header_list as h  # noqa: E402  (it puts autosync/ on the path)
+    import xls_checks  # noqa: E402  (its made-up old-Excel builder)
+except Exception as error:  # a file that cannot even be loaded is a failed check, said as one
+    print(f"FAIL  header_list.py loads ({type(error).__name__}: {error})")
+    sys.exit(1)
 
 ran = 0
 failures = []
@@ -185,14 +190,63 @@ try:
     check("rounding stops at the lines wanted", limit["lines"] == 2)
     check("a figure that is not a number is no line", h.money("N/A") is None and h.money("1,234.50") == 1234.5)
 
+    # Each name a platform saves under is found; a report with no name pattern is listed as missing.
+    saved = folder.parent / (folder.name + "-names")
+    saved.mkdir()
+    for name in ("flipkart_claim_1.csv", "flipkart_fk_views_1.csv", "meesho_me_catalog_1.csv", "meesho-catalog-insight-1.csv",
+                 "meesho-catalog-health-1.csv", "meesho_ads_1.csv", "Kartaan_campaign_by_day_1.csv",
+                 "All+Listings+Report_1.csv", "Referral+Fee+Preview_1.csv"):
+        (saved / name).write_text("Alpha,Beta\n1,2\n", encoding="utf-8")
+    (saved / "some-claims.csv").write_text("SAFE-T Claim ID,Beta\n1,2\n", encoding="utf-8")
+    named = h.build([saved])
+    check("each saved name is matched to its report", {e["report_id"] for e in named["headers"]} == {
+        "fk_claims", "fk_views", "me_catalog", "me_views", "me_quality", "me_ads", "az_ads", "az_listings",
+        "az_fee_preview", "az_claims"})
+    check("a report with no name to look for is listed as missing",
+          {"me_claims", "me_product_performance", "me_pricing"} <= set(named["missing_reports"]))
+
+    # An old-format Excel file (.xls) is read too, a sheet with nothing in it is listed.
+    old = folder.parent / (folder.name + "-old")
+    old.mkdir()
+    (old / "flipkart_fk_listings_1.xls").write_bytes(xls_checks.an_old_spreadsheet(xls_checks.a_workbook(
+        {"listing": [["Seller SKU Id", "MRP"], ["SECRETSKU", 5]], "blank": []})))
+    read_old = h.build([old])
+    check("an old-format Excel file gives its header", [[c["header"] for c in e["columns"]] for e in read_old["headers"]]
+          == [["Seller SKU Id", "MRP"]] and "SECRET" not in json.dumps(read_old))
+
+    check("the extra payment sheets' rule is for payment reports only",
+          h.rule("az_settlements", "GST_Details", ("x",)) != (h.payments.EXTRA_HEADER_ROW, None))
+    check("only a report's main sheet takes the reader's header row, even when it was renamed",
+          h.rule("fk_payments", "Summary of report", ("Orders", "Summary of report")) == (1, None)
+          and h.rule("fk_payments", "Renamed", ("Renamed",))[0] == 2)
+    check("rounding: one half line is counted as one half", h.rounding(
+        [folder / "4147-aaaa-bbbb-cccc-dddd_1.xlsx"], "fk_payments", "Orders", 2, "GST on MP Fees",
+        ("Marketplace Fee",), lambda f: f * h.GST, wanted=1)["half"] == 1)
+    check("rounding: all four figures are reported", {r["figure"] for r in out["rounding"]} == {
+        "GST on MP Fees", "Discount in MP fees", "GST on Discount", "GST on Net Other Support"})
+
+    # The newest payment file's lines are counted first. Its 60 fees give exact halves, the older file's 60 give none.
+    books = folder.parent / (folder.name + "-books")
+    books.mkdir()
+    for name, start, age in (("flipkart_payments_1.xlsx", 1035, 100), ("zzzz-aaaa-bbbb-cccc-dddd_1.xlsx", 1025, 0)):
+        (books / name).write_bytes(payments_book([pay_line(f"{(start + 50 * n) / 100:.2f}", "1.00") for n in range(60)]))
+        os.utime(books / name, (1_700_000_000 - age, 1_700_000_000 - age))
+    newest = next(r for r in h.build([books])["rounding"] if r["figure"] == "GST on MP Fees")
+    check("rounding takes the newest payment file first", (newest["lines"], newest["half"]) == (50, 50))
+
+    put("BusinessReport-1.csv", "Quantité,Sessions\n")
     run = [sys.executable, str(Path(h.__file__)), str(folder / "out.json"), str(folder)]
     import subprocess
     said_so = subprocess.run(run, capture_output=True, text=True, timeout=120).stdout
     check("the command writes the file and says what is missing",
           json.loads((folder / "out.json").read_text(encoding="utf-8"))["headers"] and "az_health" in said_so
           and "sheet 'bad'" in said_so)
+    check("a header in another script is written as it is", "Quantité" in (folder / "out.json").read_text(encoding="utf-8"))
+except Exception as error:  # a change that stops the run is a failed check, not a silent crash
+    check(f"every check could be run ({type(error).__name__}: {error})", False)
 finally:
-    shutil.rmtree(folder, ignore_errors=True)
+    for extra in ("", "-names", "-old", "-books"):
+        shutil.rmtree(str(folder) + extra, ignore_errors=True)
 
 print(f"\n{ran} checks, {len(failures)} failed")
 sys.exit(1 if failures or not ran else 0)
