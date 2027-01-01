@@ -2091,11 +2091,10 @@ def every_recipe() -> Tuple[str, ...]:
 # report on the browser door is either in `RECIPES` or named here -- so the day
 # somebody adds a report and forgets its recipe, that goes red, instead of the
 # report quietly never being fetched.
-# **EMPTY SINCE 2026-09-15.** `fk_keywords` was the last: the door learned to read
-# the keyword pop-ups off the traffic report, and the part the reference left to a
-# person -- opening the report and choosing the day -- is the traffic report's own
-# steps.
-NOT_YET_A_RECIPE: Dict[str, str] = {}
+# **AMAZON'S SUPPRESSED LISTINGS LEFT THE API DOOR BEFORE ITS PAGE WAS READ (D2372):** its walk is the next round's.
+NOT_YET_A_RECIPE: Dict[str, str] = {
+    "az_suppressed": "The walk for Amazon's suppressed listings page is not built yet.",
+}
 
 
 # **REPORTS THAT ARE REAL AND ARE FETCHED BY A DIFFERENT REPORT'S RUN.**

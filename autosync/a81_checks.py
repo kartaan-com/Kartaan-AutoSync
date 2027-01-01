@@ -323,10 +323,32 @@ check("A NIGHT THAT IS CORRECTING MARKS EVERY ORDERS READING AS A CORRECTION, an
 check("THE READING RULES HAVE A NEW NAME, so the one-time re-read of every file fires on the first run of v0.1.16",
       reading.READING_RULES != "orders-with-the-platforms-status-word-and-what-happened")
 
+# ------------------------------------------------ D2372: the files the browser walk brings, their own column headers, header rows copied from the seller's Drive
+
+WALK_ORDERS = ("amazon-order-id merchant-order-id purchase-date last-updated-date order-status fulfillment-channel sales-channel order-channel url "
+               "ship-service-level product-name sku asin item-status quantity currency item-price item-tax shipping-price shipping-tax gift-wrap-price "
+               "gift-wrap-tax item-promotion-discount ship-promotion-discount ship-city ship-state ship-postal-code ship-country promotion-ids "
+               "is-business-order purchase-order-number price-designation is-iba order-item-id is-prime").split()
+_one = {"amazon-order-id": "A-9", "sku": "SKU-9", "quantity": "2", "purchase-date": "2026-10-12T10:00:00+00:00", "order-status": "Shipped - Picked Up",
+        "item-price": "349.0"}
+walked = answered(lambda: orders.read_orders(table.read(("\t".join(WALK_ORDERS) + "\n" + "\t".join(_one.get(h, "") for h in WALK_ORDERS) + "\n").encode("utf-8")),
+                                             "amazon", data_date="2026-10-13"))
+check("D2372: an orders file with the walk's own column headers is read into an Amazon sale",
+      walked is not None and walked.not_read == () and [(s.order_id, s.sku, s.qty, s.on) for s in walked.sales] == [("A-9", "SKU-9", "2", "2026-10-12")])
+WALK_RETURNS = ["Order ID", "Order date", "Return request date", "Return request status", "Amazon RMA ID", "Seller RMA ID", "Label type", "Label cost",
+                "Currency code", "Return carrier", "Tracking ID", "Label to be paid by", "A-to-z claim", "Is prime", "ASIN", "Merchant SKU", "Item Name",
+                "Return quantity", "Return reason", "In policy", "Return type", "Resolution", "Invoice number", "Return delivery date"]
+_back = {"Order ID": "407-9", "Amazon RMA ID": "RMA9", "Merchant SKU": "SKU 9", "Return quantity": "1", "Return reason": "AMZ", "Return type": "C-Returns",
+         "Return request date": "11-Oct-2026", "Return request status": "Approved"}
+returned = answered(lambda: returns.read_returns("az_returns", table.read(
+    ("\t".join(WALK_RETURNS) + "\n" + "\t".join(_back.get(h, "") for h in WALK_RETURNS) + "\n").encode("utf-8")), "2026-10-11"))
+check("D2372: a returns file with the walk's own column headers is read into an Amazon return",
+      returned is not None and returned.not_read == () and len(returned.records) == 1)
+
 print()
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
-EXPECTED = 53
+EXPECTED = 55
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")

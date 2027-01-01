@@ -597,9 +597,7 @@ check("no browser report is left out of all three lists",
                            or one["id"] in HELD["notYetARecipe"]
                            or one["id"] in HELD["madeByAnother"]
                            for one in HELD["reports"]
-                           if one["platform"] in THROUGH_THE_BROWSER and one["id"] not in HELD["onTheApiDoor"])))
-check("the reports that come in by the API door are carried, so the panel never calls Amazon's one 'cannot be fetched' (az_suppressed, until its browser page is found; the rest left for the browser, N018)",
-      answered(lambda: HELD["onTheApiDoor"] == ["az_suppressed"] and not set(HELD["onTheApiDoor"]) & set(HELD["recipes"])))  # AS7b: orders and returns keep their browser recipes as the fallback, so the panel still ticks them
+                           if one["platform"] in THROUGH_THE_BROWSER)))
 # **AND EACH OF THE THIRD LIST NAMES A REPORT THE PRODUCT DECLARES**, the same
 # question already asked of the second. A reason written against a report nobody
 # declares is a sentence nothing will ever show.
@@ -952,7 +950,7 @@ check("and it is the Python's own spelling, so nothing translates on the way",
       answered(lambda: language.BY_THE_CONTROL_BESIDE == "beside"))
 
 
-EXPECTED = 117 + 4 + 1 + 1 + 3
+EXPECTED = 117 + 4 + 1 + 1 + 3 - 1
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")

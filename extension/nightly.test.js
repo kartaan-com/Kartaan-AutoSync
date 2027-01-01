@@ -2517,94 +2517,16 @@ check('report table: null night gives null', theReportTable(null, () => '') === 
 }
 
 {
-  /* AS7a: a report-day the nightly pipeline verified in Drive is not walked; a record that cannot be read fetches as before. */
-  for (const [pipeline, walks, name] of [
-    [async () => ({ days: { fk_claims: ['2026-11-02'] } }), 0, 'a verified day: not walked'],
-    [async () => ({ days: { fk_claims: ['2026-11-01'] } }), 1, 'another day verified: walked'],
-    [async () => null, 1, 'nobody has checked (damaged or missing record): walked'],
-    [async () => { throw new Error('Drive said no'); }, 1, 'Drive refuses: walked'],
-  ]) {
-    const browser = installFakeChrome();
-    const walk = aWalkThat();
-    await startTheNight(browser.chrome, {
-      doing: ['fk_claims'], mayAskFor: 0, at: 1, openAt: 'https://x/', dataDate: '2026-11-02', canGoBack: ['fk_claims'], latestDay: '2026-11-03',
-    });
-    await carryTheNightOn(browser.chrome, { ...walk, at: 2, thePipelineVerified: pipeline });
-    check(`AS7a: ${name}`, walk.started.length === walks);
-  }
-  /* The first report is skipped on the pipeline's word, so the loop goes on to the second WITHIN ONE CALL: the record is read once, not twice. */
-  const readTwice = installFakeChrome();
-  const walkTwo = aWalkThat();
-  let asked = 0;
-  const reader = async () => { asked += 1; return { days: { fk_claims: ['2026-11-02'] } }; };
-  await startTheNight(readTwice.chrome, {
-    doing: ['fk_claims', 'fk_returns'], mayAskFor: 0, at: 1, openAt: 'https://x/', dataDate: '2026-11-02', canGoBack: ['fk_claims', 'fk_returns'], latestDay: '2026-11-03',
-  });
-  await carryTheNightOn(readTwice.chrome, { ...walkTwo, at: 2, thePipelineVerified: reader });
-  const night = await theNight(readTwice.chrome);
-  check('AS7a: the pipeline record is read once for the night, not once per report', asked === 1 && walkTwo.started.length === 1);
-  check('AS7a: the skipped report says the nightly pipeline brought it',
-    night.done.some((one) => one.reportId === 'fk_claims' && String(one.say).includes('nightly pipeline')));
-  await startTheNight(readTwice.chrome, {
-    doing: ['fk_claims'], mayAskFor: 0, at: 5, openAt: 'https://x/', dataDate: '2026-11-02', canGoBack: ['fk_claims'], latestDay: '2026-11-03',
-  });
-  await carryTheNightOn(readTwice.chrome, { ...aWalkThat(), at: 6, thePipelineVerified: reader });
-  check('AS7a: a new night reads the record again', asked === 2);
-  /* the reader's answers one by one, so none of the guards can be dropped unnoticed */
-  const { theDaysThePipelineVerified, PIPELINE_VERIFIED } = await import('./nightly.js');
-  const spy = installFakeChrome();
-  let spied = 0;
-  const counted = async () => { spied += 1; return { days: { a: ['2026-11-02'] } }; };
-  check('AS7a: with no reader, or no night, nothing is read and nothing is kept',
-    JSON.stringify(await theDaysThePipelineVerified(spy.chrome, { startedAt: 1 }, null)) === '{}'
-    && JSON.stringify(await theDaysThePipelineVerified(spy.chrome, null, counted)) === '{}' && spied === 0
-    && (await spy.chrome.storage.local.get(PIPELINE_VERIFIED))[PIPELINE_VERIFIED] === undefined);
-  check('AS7a: a reader that answers no days, or nothing, gives no days; a good answer is kept for the night',
-    JSON.stringify(await theDaysThePipelineVerified(spy.chrome, { startedAt: 7 }, async () => ({}))) === '{}'
-    && JSON.stringify(await theDaysThePipelineVerified(spy.chrome, { startedAt: 8 }, async () => null)) === '{}'
-    && (await theDaysThePipelineVerified(spy.chrome, { startedAt: 9 }, counted)).a[0] === '2026-11-02'
-    && (await theDaysThePipelineVerified(spy.chrome, { startedAt: 9 }, async () => ({ days: {} }))).a[0] === '2026-11-02');
-  /* a day the extension landed itself, and the pipeline also lists, is told in the extension's own words */
-  const both = installFakeChrome();
-  const { LAST_LANDED } = await import('./nightly.js');
-  await both.chrome.storage.local.set({ [LAST_LANDED]: { fk_claims: ['2026-11-02'] } });
-  await startTheNight(both.chrome, {
-    doing: ['fk_claims'], mayAskFor: 0, at: 1, openAt: 'https://x/', dataDate: '2026-11-02', canGoBack: ['fk_claims'], latestDay: '2026-11-03',
-  });
-  await carryTheNightOn(both.chrome, { ...aWalkThat(), at: 2, thePipelineVerified: async () => ({ days: { fk_claims: ['2026-11-02'] } }) });
-  check('AS7a: a day landed by the extension itself is not credited to the pipeline',
-    (await theNight(both.chrome)).done.some((one) => one.reportId === 'fk_claims' && String(one.say).includes('already fetched') && !String(one.say).includes('pipeline')));
-  /* AS7b: Amazon orders cannot go back by day in the browser walk, yet a day the pipeline brought is skipped; one it did not bring, or not for
-   * that report, or a day still being filled, is walked. */
-  const { whyAlreadyLanded } = await import('./nightly.js');
-  const noBack = { latestDay: '2026-11-03', canGoBack: [] };
-  check('AS7b: a report that cannot go back is skipped when the pipeline brought that day, and the words say so for the caller',
-    String(whyAlreadyLanded(noBack, 'az_orders', '2026-11-02', [], false, ['2026-11-02'], ['2026-11-02'])).includes('az_orders'));
-  check('AS7b: but not for another day, another report, nothing brought, a collection, or a day still being filled',
-    whyAlreadyLanded(noBack, 'az_orders', '2026-11-02', [], false, ['2026-11-02'], ['2026-11-01']) === null
-    && whyAlreadyLanded(noBack, 'az_orders', '2026-11-02', ['2026-11-02'], false, ['2026-11-02'], []) === null
-    && whyAlreadyLanded(noBack, 'az_orders', '2026-11-02', [], true, ['2026-11-02'], ['2026-11-02']) === null
-    && whyAlreadyLanded(noBack, 'az_orders', '2026-11-04', [], false, ['2026-11-04'], ['2026-11-04']) === null
-    && whyAlreadyLanded(noBack, 'az_orders', '2026-11-02', [], false, ['2026-11-02']) === null);
-  /* a report that goes back, over a typed range: the extension's own landed days and the pipeline's together cover it, neither alone does */
-  const goes = { latestDay: '2026-11-03', canGoBack: ['fk_claims'] };
-  const range = ['2026-11-01', '2026-11-02'];
-  check('AS7b: for a report that goes back, a range is skipped when the extension landed part and the pipeline brought the rest',
-    whyAlreadyLanded(goes, 'fk_claims', '2026-11-02', ['2026-11-01'], false, range, ['2026-11-02']) !== null
-    && whyAlreadyLanded(goes, 'fk_claims', '2026-11-02', ['2026-11-02'], false, range, ['2026-11-01']) !== null);
-  check('AS7b: but not when only part of the range is covered by either, or when the pipeline alone covers all of it',
-    whyAlreadyLanded(goes, 'fk_claims', '2026-11-02', ['2026-11-01'], false, range, []) === null
-    && whyAlreadyLanded(goes, 'fk_claims', '2026-11-02', [], false, range, ['2026-11-02']) === null
-    && whyAlreadyLanded(goes, 'fk_claims', '2026-11-02', [], false, range, range) !== null);
-  const orders = installFakeChrome();
-  const walkOrders = aWalkThat();
-  await startTheNight(orders.chrome, {
+  /* D2372: the nightly pipeline fetches nothing, so no day is skipped on an old line of its record. */
+  const browser = installFakeChrome();
+  const walk = aWalkThat();
+  await startTheNight(browser.chrome, {
     doing: ['az_orders'], mayAskFor: 0, at: 1, openAt: 'https://x/', dataDate: '2026-11-03', canGoBack: [], latestDay: '2026-11-03',
   });
-  await carryTheNightOn(orders.chrome, { ...walkOrders, at: 2, thePipelineVerified: async () => ({ days: { az_orders: ['2026-11-03'] } }) });
-  check('AS7b: Amazon orders the pipeline brought are not walked, and the line says the nightly pipeline brought them',
-    walkOrders.started.length === 0 && (await theNight(orders.chrome)).done.some((one) => one.reportId === 'az_orders' && String(one.say).includes('nightly pipeline')));
+  await carryTheNightOn(browser.chrome, { ...walk, at: 2, thePipelineVerified: async () => ({ days: { az_orders: ['2026-11-03'] } }) });
+  check('D2372: Amazon orders an old pipeline record lists are still walked', walk.started.length === 1);
 }
+
 
 /* **R253: THE REAL ROAD TO "STILL FAILED AFTER THE THREE HOURLY TRIES".** The first failure is in the run named `run`; the three hourly re-checks are runs with NO name (as the real re-check starts them). Leaves a re-check night going, for the final failure. */
 async function toTheLastTry(c, run, id, day, at) {
@@ -2717,7 +2639,7 @@ async function toTheLastTry(c, run, id, day, at) {
   check('R253: a list kept on another day is not carried into today\'s', (await kept(old)).ids.join() === 'fk_claims');
 }
 
-const EXPECTED = 181 + 16 + 5 + 1 + 1 + 1 + 1 + 12 + 8 + 11 + 1 + 2 + 5 + 3 + 1 + 4 + 3 + 2 + 2 + 2 + 1 + 8 + 3 + 13 + 2 + 6 + 3 + 1 + 3 + 2 - 9 + 9 + 4 + 1 + 3;
+const EXPECTED = 181 + 16 + 5 + 1 + 1 + 1 + 1 + 12 + 8 + 11 + 1 + 2 + 5 + 3 + 1 + 4 + 3 + 2 + 2 + 2 + 1 + 8 + 3 + 13 + 2 + 6 + 3 + 1 + 3 + 2 - 9 + 9 + 4 + 1 + 3 - 14;
 if (ran !== EXPECTED) {
   console.log(`FAIL  checks went missing -- ${ran} ran, ${EXPECTED} expected`);
   failures++;

@@ -3,13 +3,15 @@
 **IT DECIDES NOTHING.** Every rule about what a run does, and in what order, is
 in `nightly.py`, where it is proved by being broken on purpose. This file exists
 so that all of that can be proved: what is left here is the part that genuinely
-cannot be, because it needs a real Amazon account, a real Google account, and a
-real network.
+cannot be, because it needs a real Google account and a real network.
 
-**THE TEN VALUES IT READS ARE GITHUB ACTIONS SECRETS on the seller's own
+**IT FETCHES FROM NO PLATFORM (D2372).** Every platform's reports are fetched by the seller's browser walk and land in Drive; this run reads
+what is there.
+
+**THE VALUES IT READS ARE GITHUB ACTIONS SECRETS on the seller's own
 repository** (job 25, route (e)): the device client's id, secret and refresh
 token for Drive and Sheets, the seller's own Firebase API key and refresh token
-for their database, the project, and Amazon's three. They are read once, handed straight to the door each belongs to,
+for their database, and the project. They are read once, handed straight to the door each belongs to,
 and never written to the log, the run's record or an error message. Golden Rule
 8: nothing here stores one, prints one, or puts one in an address.
 
@@ -23,7 +25,6 @@ Run: python autosync/start.py
 
 import os
 import sys
-import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Sequence
@@ -31,7 +32,6 @@ from typing import List, Sequence
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import clock  # noqa: E402
-import history  # noqa: E402
 import ledger_sheet  # noqa: E402
 import returns_sheet  # noqa: E402
 import may_fetch  # noqa: E402
@@ -64,15 +64,14 @@ def main() -> int:  # pragma: no cover - the only part that opens a connection
     only reason this is a separate function is that a real connection cannot be
     checked without one.
     """
-    from amazon_door import AmazonDoor, fetch_one
     import merge
-    from drive_door import a_door, the_kartaan_folder
+    from drive_door import the_kartaan_folder
     from firestore_door import (
         a_board_sink, a_check_sink, a_ledger_sink, a_listing_notes_sink, a_reports_sink, a_listings_sink, a_log_sink, a_returns_sheet_held, a_returns_sheet_sink, a_returns_sink, an_ads_month_sink, the_record_sinks,
         a_run_sink, a_views_sink, an_ads_sink, both_places, what_they_chose,
     )
     from firestore import the_code_version
-    from transport import FirebaseSeller, Google, for_amazon
+    from transport import FirebaseSeller, Google
 
     # **ASKED BEFORE ANY CONNECTION IS OPENED (plan job 30).** Whether this run may fetch at all is Kartaan's Server's
     # to say, and the Server notes a "no" in the seller's record itself. **EVERY RULE AND SENTENCE IS IN `may_fetch.py`,
@@ -137,42 +136,19 @@ def main() -> int:  # pragma: no cover - the only part that opens a connection
     if first:
         print(first)
         return 1
-    amazon = AmazonDoor(
-        transport=for_amazon(),
-        credentials={
-            "client_id": nightly._needed("AMAZON_CLIENT_ID"),
-            "client_secret": nightly._needed("AMAZON_CLIENT_SECRET"),
-            "refresh_token": nightly._needed("AMAZON_REFRESH_TOKEN"),
-        },
-        now=now,
-    )
-
     said: List[str] = []
 
     def say(line: str) -> None:
         said.append(line)
         print(line)
 
-    put_file = a_door(google, inside, say)
-
-    # **PAST AMAZON DAYS, BY THE BUTTON ONLY (R1003).** Instead of the night, never beside it: it writes report files and nothing else;
-    # the next night reads them like any other. Every rule is in `history.py`, where it is checked.
-    if os.environ.get("AMAZON_HISTORY", "").strip():
-        return history.run(amazon, put_file, say, time.sleep, os.environ["AMAZON_HISTORY"], clock.the_evening_of(now()))
-
     read_state, save_state = nightly._state_in_drive(google, inside)
     read_manifest, save_manifest = nightly._manifest_in_drive(google, inside)
     today = clock.the_evening_of(now())  # a late tick after midnight is the evening before's (AJ9 piece 4)
 
     def fetch(report_id: str, data_date, asked_already=None):
-        return fetch_one(
-            door=amazon,
-            report_id=report_id,
-            data_date=data_date,
-            put_file=lambda file_name, body: put_file(report_id, file_name, body),
-            say=say,
-            asked_already=asked_already,
-        )
+        # No report is on the API door (`reports.on_the_api_door()` is empty), so nothing asks; refused if something ever does.
+        raise LookupError(f"{report_id}: this run fetches from no platform")
 
     # **WHERE A SALE GOES, AND THIS IS THE JOIN THAT WAS MISSING.** For two days
     # every part of the sales ledger was finished and none of them was called by

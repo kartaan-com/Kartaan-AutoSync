@@ -486,6 +486,7 @@ def move_the_file(transport, file_id: str, to_folder_id: str) -> bool:
     return True
 
 
+# **NO RUN CALLS THIS SINCE D2372** (no platform is fetched by an API): kept for the Flipkart Seller API door, whose application is pending (D100).
 def a_door(transport, inside: str, say: Callable[[str], None]) -> Callable[..., Dict]:
     """Putting a file away, in the shape the runner expects.
 

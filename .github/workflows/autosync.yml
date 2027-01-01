@@ -126,7 +126,7 @@ on:
   # points at a released version tag, and the run pins the commit (D122). What that file says is
   # kept in this repository at
   # `pipeline-template/.github/workflows/autosync.yml`, because a change to the
-  # ten names or to the group is a change to both files.
+  # seven names or to the group is a change to both files.
   #
   # **EVERY SECRET IS DECLARED AND PASSED BY NAME. `inherit` IS NOT AVAILABLE.**
   # From GitHub's own documentation, `secrets: inherit` works only for a called
@@ -134,13 +134,13 @@ on:
   # personal account, which is neither.
   #
   # **`required: true` MEANS "THE CALLER MUST NAME IT", NOT "IT MUST HAVE A
-  # VALUE".** A caller that writes `${{ secrets.AMAZON_CLIENT_ID }}` when that
+  # VALUE".** A caller that writes `${{ secrets.DRIVE_FOLDER_ID }}` when that
   # secret is not set hands over an empty string, and GitHub is satisfied. So it
   # catches a seller whose workflow forgot a name, and it CANNOT catch a seller
   # whose secret was never set -- which is the whole reason the "Is this
   # repository set up to fetch?" step below still asks, and still has to.
   #
-  # **THESE TEN NAMES ARE THE SAME TEN AS THE GATE AND THE `env` BLOCK, AND
+  # **THE SEVEN REQUIRED NAMES ARE THE SAME SEVEN AS THE GATE AND THE `env` BLOCK, AND
   # NOTHING HERE COUNTS THEM.** `autosync/nightly_checks.py` holds all of the
   # lists to each other in every direction (D190) -- this one, the gate, the
   # `env` block, `start.py`'s own asking, and the caller next door. A ninth
@@ -173,19 +173,22 @@ on:
         type: string
         required: false
         default: ''
-      # Past Amazon orders and returns for named days (R1003, `history.py`), by hand only. A caller from before it passes nothing.
+      # **GONE SINCE D2372, AND STILL DECLARED:** a seller's caller from before passes it, and GitHub refuses a run whose caller passes an
+      # input that is not declared. Nothing reads it; a filled one is answered by the warning step below.
       amazon_history:
-        description: 'Past Amazon orders and returns, e.g. 2026-01-01:2026-08-25,2026-09-01 (leave empty for a normal run)'
+        description: 'No longer used: past Amazon days are fetched from the Kartaan AutoSync extension'
         type: string
         required: false
         default: ''
     secrets:
+      # **THE THREE AMAZON NAMES ARE OPTIONAL AND READ BY NOTHING (D2372):** declared only because a seller's caller from before still
+      # names them, and GitHub refuses a run whose caller passes a secret that is not declared.
       AMAZON_CLIENT_ID:
-        required: true
+        required: false
       AMAZON_CLIENT_SECRET:
-        required: true
+        required: false
       AMAZON_REFRESH_TOKEN:
-        required: true
+        required: false
       GOOGLE_DEVICE_CLIENT_ID:
         required: true
       GOOGLE_DEVICE_CLIENT_SECRET:
@@ -355,14 +358,11 @@ jobs:
       #
       # `secrets` cannot be read in an `if:` -- GitHub's own documentation -- so
       # each is read where it is allowed, a step's `env`, as only whether it is
-      # there. **The names the loop reports are the names of these ten
+      # there. **The names the loop reports are the names of these seven
       # variables, so there is no second list of them to disagree with.**
       - name: Is this repository set up to fetch?
         id: setup
         env:
-          HAS_AMAZON_CLIENT_ID: ${{ secrets.AMAZON_CLIENT_ID != '' }}
-          HAS_AMAZON_CLIENT_SECRET: ${{ secrets.AMAZON_CLIENT_SECRET != '' }}
-          HAS_AMAZON_REFRESH_TOKEN: ${{ secrets.AMAZON_REFRESH_TOKEN != '' }}
           HAS_GOOGLE_DEVICE_CLIENT_ID: ${{ secrets.GOOGLE_DEVICE_CLIENT_ID != '' }}
           HAS_GOOGLE_DEVICE_CLIENT_SECRET: ${{ secrets.GOOGLE_DEVICE_CLIENT_SECRET != '' }}
           HAS_GOOGLE_DEVICE_REFRESH_TOKEN: ${{ secrets.GOOGLE_DEVICE_REFRESH_TOKEN != '' }}
@@ -422,6 +422,10 @@ jobs:
           NOT_SET: ${{ steps.setup.outputs.missing }}
         run: python start.py not-ready
 
+      - name: The past-days Amazon button is gone
+        if: inputs.amazon_history != ''
+        run: echo "::warning::The past Amazon days button is no longer used. Fetch past Amazon orders and returns from the Kartaan AutoSync extension, with its day range."
+
       - name: Fetch whatever is owed
         if: steps.setup.outputs.ready == 'true'
         working-directory: autosync
@@ -430,11 +434,6 @@ jobs:
           # once by `start.main`, handed straight to the door they belong to,
           # and never written to the log, the run's record or an error message.
           #
-          # Amazon: from the seller's own Login with Amazon application, created
-          # when they registered as a private developer (D83).
-          AMAZON_CLIENT_ID: ${{ secrets.AMAZON_CLIENT_ID }}
-          AMAZON_CLIENT_SECRET: ${{ secrets.AMAZON_CLIENT_SECRET }}
-          AMAZON_REFRESH_TOKEN: ${{ secrets.AMAZON_REFRESH_TOKEN }}
           # Google (Drive and Sheets): the seller's own account, through Kartaan's
           # "TVs and Limited Input devices" client, asked only for `drive.file`,
           # which reaches nothing this app did not itself create. Google says the
@@ -467,8 +466,6 @@ jobs:
           # Set only by the button, only for the one-time merge (job 34); empty on every night.
           MERGE: ${{ inputs.merge }}
           MERGE_FIGURES: ${{ inputs.merge_figures }}
-          # Set only by the button: past Amazon days instead of a night (R1003); empty on every night.
-          AMAZON_HISTORY: ${{ inputs.amazon_history }}
           #
           # **THE HOUR THE SELLER CHOSE IS NOT HERE, and that is D114.** It used
           # to be a secret nobody set. It is now READ, every run, off the business

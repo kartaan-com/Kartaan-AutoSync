@@ -23,7 +23,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import browser as pages  # noqa: E402
 import recipes as book  # noqa: E402
 import browser_door as tool  # noqa: E402
-import amazon_door  # noqa: E402
 
 ran = 0
 failures = []
@@ -329,15 +328,6 @@ def a_fetch(fake, panel=PANEL, run_day=RUN_DAY):
     return fetch
 
 
-# ------------------------------------------------ it answers what Amazon answers
-
-# **IF THE RUNNER CAN TELL THE DOORS APART, D100 IS NOT TRUE.**
-check("the two doors use the same four words for what happened",
-      answered(lambda: (tool.LANDED, tool.NOTHING_TO_FETCH, tool.STILL_WAITING, tool.FAILED)
-      == (amazon_door.LANDED, amazon_door.NOTHING_TO_FETCH, amazon_door.STILL_WAITING, amazon_door.FAILED)))
-mine = {f.name for f in tool.Fetched.__dataclass_fields__.values()}
-theirs = {f.name for f in amazon_door.Fetched.__dataclass_fields__.values()}
-check("and everything the Amazon door answers, this one answers too", answered(lambda: theirs <= mine))
 # The door is handed to the runner as the same callable shape.
 fetch = a_fetch(FakeMeesho())
 check("and it takes the same three things the runner passes",
@@ -1040,7 +1030,7 @@ finally:
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
 
-EXPECTED = 139
+EXPECTED = 137
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")

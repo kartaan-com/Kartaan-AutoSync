@@ -1,17 +1,17 @@
 {
  "record": "proving",
- "commit": "d6293b9",
- "code_commit": "ecceabf",
- "run_at": "2026-12-30",
+ "commit": "f3c36ad",
+ "code_commit": "97bb0a7",
+ "run_at": "2027-01-01",
  "product": "Kartaan-AutoSync",
- "what_this_is": "R1313-B5 (D2211).",
- "tool": "D:/Control/tools/proving_gate.py here: python tools/proving.py --against v0.1.60 --fresh (Python 3.12, KARTAAN = a read-only ERP copy at 4a0cc46)",
- "invoked_as": "proving_gate.py here R1313-B5 D:/Kartaan/work/R1313-B5/autosync ecceabf -- python tools/proving.py --against v0.1.60 --fresh",
- "ran_by": "R1313-B5 proving builder (claude-sonnet-5-6)",
- "scope": "Every changed program line between v0.1.60 and ecceabf in 7 files.",
+ "what_this_is": "R1404 (D2372), v0.1.63: Amazon by the browser walk only",
+ "tool": "D:/Control/tools/proving_gate.py here: python tools/proving.py --against v0.1.62 --fresh (Python 3.12, KARTAAN = an ERP clone at 48debeb, the prover copy equal to it since 2eac34e)",
+ "invoked_as": "proving_gate.py here R1404 D:/Kartaan/work/R1404/build 9e6c466 -- python tools/proving.py --against v0.1.62 --fresh",
+ "ran_by": "R1404 second reader (claude-opus-5-5), on this Dell, slot 1, 5 minutes",
+ "scope": "Every changed program line between v0.1.62 and 9e6c466 in 14 files.",
  "found": [
-  "Earlier run on 20c818e: 5 changed lines noticed by no check, and one noticed only by the checks file failing to load. Checks added in ac23de8 (no program line changed).",
-  "Run on ecceabf: 61 changes, 41 run (20 would not parse), 39 caught by a check, 2 ended in a crash, 0 survived, exit 0."
+  "Run on 9e6c466 against v0.1.62: 26 deliberate changes across 14 files, 19 run (7 would not parse), 19 caught by a check (1 of them by hanging and being stopped), 0 crashed, 0 survived, exit 0. The deleted files (amazon.py, amazon_door.py, history.py and their checks) have no lines left to change."
  ],
- "survivors": []
+ "survivors": [],
+ "commit_note": "Read or run on 9e6c466 (code 97bb0a7 + prover copy 2eac34e); f3c36ad adds only release_records/WORKING_R1404.json, no program line."
 }

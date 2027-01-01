@@ -984,7 +984,7 @@ check("the prefixes are written down rather than derived from the name",
 # nobody will ever notice is missing.
 DECLARED_ON_THE_BROWSER_DOOR = {
     rid for rid, r in KARTAAN_REPORTS.items() if r.door == NEEDS_A_BROWSER
-} | {"az_orders", "az_returns"}  # AS7b: asked of the API first, and the browser walk keeps them where the keys do not cover them
+}
 # **THREE ANSWERS NOW, NOT TWO.** A report has a recipe, or is written down as
 # one this door cannot reach, or is fetched by a different report's run -- the ads
 # sweep writes three files from one pair of calls. **A report in none of the three
@@ -1019,8 +1019,8 @@ check("and none of them is called both built and not built",
 # **AND ON 2026-09-15 IT FELL TO NOUGHT.** `fk_keywords` left: the door learned to
 # read the keyword pop-ups off the traffic report, and the part the reference left
 # to a person -- opening the report and choosing the day -- is recipe steps.
-check("there is no report left that this door cannot reach (SAFE-T claims joined the recipes, N018)",
-      answered(lambda: set(tool.NOT_YET_A_RECIPE) == set()))
+check("the one report this door cannot reach yet is Amazon's suppressed listings, whose page has not been read (D2372)",
+      answered(lambda: set(tool.NOT_YET_A_RECIPE) == {"az_suppressed"}))
 # **AND THE TWO CHECKS THAT USED TO ASK MORE OF THIS LIST ARE GONE, 2026-10-03,
 # BECAUSE AN EMPTY LIST MADE THEM PASS BY LOOKING AT NOTHING.** They asked that
 # each entry was a report Kartaan declares, and that each said why in a sentence

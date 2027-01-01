@@ -28,7 +28,7 @@ import manifest  # noqa: E402
 import clock  # noqa: E402
 import runlog  # noqa: E402
 import nightly as tool  # noqa: E402
-from amazon_door import Fetched  # noqa: E402
+from browser_door import Fetched  # noqa: E402
 from landing import Arrived, file_name_for  # noqa: E402
 from reports import report  # noqa: E402
 
@@ -378,7 +378,7 @@ check("what has been said is written down, so the next run knows",
 default = Harness()
 default.go(reports=None)
 check("left to itself it fetches only what can be fetched with nobody present",
-      {r for r, _, _ in default.fetched} == {"az_suppressed", "az_orders", "az_returns"})
+      default.fetched == [])
 
 # ------------------------------------------- what a tick says it was
 
@@ -1500,6 +1500,8 @@ check("every value handed to the run is set from the secret of the same name",
 # compared exactly as before; the run pass is handed over, declared and passed on like them but is in NONE of the
 # mandatory comparisons -- and is held to its own, below, in every direction.
 THE_OPTIONAL = {"KARTAAN_RUN_PASS"}
+# **DECLARED FOR A CALLER FROM BEFORE, READ BY NOTHING (D2372):** optional, handed to no step, gated by nothing, passed by no new caller.
+THE_UNREAD = {"AMAZON_CLIENT_ID", "AMAZON_CLIENT_SECRET", "AMAZON_REFRESH_TOKEN"}
 FROM_SECRETS = {secret for _, secret in HANDED_OVER if secret not in THE_OPTIONAL}
 check("EVERY SECRET THE WORKFLOW REFUSES TO RUN WITHOUT IS HANDED TO THE RUN, "
       "AND EVERY ONE HANDED OVER IS ONE IT REFUSES TO RUN WITHOUT",
@@ -1638,10 +1640,10 @@ DECLARED = tuple(re.findall(
 check("the workflow declares some secrets a caller must hand it", len(DECLARED) > 4)
 check("no name is declared twice", len({name for name, _ in DECLARED}) == len(DECLARED))
 check("and every one of them but the optional pass is one the caller MUST name",
-      all(must == "true" for name, must in DECLARED if name not in THE_OPTIONAL))
+      all(must == "true" for name, must in DECLARED if name not in THE_OPTIONAL | THE_UNREAD))
 check("EVERY SECRET A CALLER MUST DECLARE IS ONE THE WORKFLOW REFUSES TO RUN "
       "WITHOUT, AND EVERY ONE IT REFUSES TO RUN WITHOUT IS DECLARED",
-      {name for name, _ in DECLARED if name not in THE_OPTIONAL} == FROM_SECRETS)
+      {name for name, _ in DECLARED if name not in THE_OPTIONAL | THE_UNREAD} == FROM_SECRETS)
 
 # **THE BUTTON HAS TO REACH THE RUN FROM A CALLER TOO.** This repository has no
 # secrets and takes the no-platform branch, so the seller's own caller is the
@@ -1670,7 +1672,7 @@ check("every value it hands over is set from the secret of the same name",
       all(under == secret for under, secret in PASSED_ON))
 check("EVERY SECRET THE SELLER'S OWN FILE HANDS OVER IS ONE THE WORKFLOW "
       "DECLARES, AND EVERY ONE DECLARED IS HANDED OVER BY IT",
-      {secret for _, secret in PASSED_ON} == {name for name, _ in DECLARED})
+      {secret for _, secret in PASSED_ON} == {name for name, _ in DECLARED} - THE_UNREAD)
 check("and it passes the button on as well, or the seller has no button",
       "even_if_not_due:" in SAID_IN_THE_CALLER)
 
@@ -2365,9 +2367,9 @@ def run_the_gate(without=None, kartaans_own=False):
 whole = run_the_gate()
 check("the gate's own script can be found and run here (else every check below is meaningless)",
       whole is not None)
-check("with all ten set, it is ready and exits 0",
+check("with all seven set, it is ready and exits 0",
       whole is not None and whole[0] == 0 and "ready=true" in whole[2])
-check("and there are ten secrets to remove in turn", len(GATED_ON) == 10)
+check("and there are seven secrets to remove in turn", len(GATED_ON) == 7)
 
 for gone in GATED_ON:
     got = run_the_gate(without=gone)
@@ -2376,17 +2378,17 @@ for gone in GATED_ON:
     error_lines = [l for l in names_printed.splitlines() if l.startswith("::error::")]
     check(f"with only {gone} removed the job goes RED",
           got is not None and got[0] != 0 and "ready=false" in got[2])
-    check(f"and names {gone} and none of the other nine",
+    check(f"and names {gone} and none of the other six",
           got is not None and bool(error_lines)
           and any(re.search(rf"(?<![A-Z0-9_]){gone}(?![A-Z0-9_])", l) for l in error_lines)
           and not any(re.search(rf"(?<![A-Z0-9_]){n}(?![A-Z0-9_])", l)
                       for n in others for l in error_lines)
           and f"missing={gone}" in got[2])
 
-two = run_the_gate(without="AMAZON_CLIENT_ID")
+two = run_the_gate(without="DRIVE_FOLDER_ID")
 check("it says in plain words that a seller still connecting is expected to see this",
       two is not None and "still connecting" in two[1] and "turns green by itself" in two[1])
-own = run_the_gate(without="AMAZON_CLIENT_ID", kartaans_own=True)
+own = run_the_gate(without="DRIVE_FOLDER_ID", kartaans_own=True)
 check("Kartaan's own repository, which never has these secrets, stays green",
       own is not None and own[0] == 0 and "::error::" not in own[1])
 check("and nothing prints a secret's value (the script has no way to: it is only handed yes or no)",
@@ -2441,17 +2443,18 @@ check("the workflow's record step runs exactly the argument start.py dispatches 
 # ------------------------ job 25 (route (e), A69): THE VALUES THE RUN READS, FIXED BY THE SERVER'S SESSION
 # **THE TEN NAMES, TYPED OUT ONCE HERE AND HELD TO EVERY LIST ABOVE.** The server's
 # commit gate reads this workflow and wants exactly these, "and no others".
-THE_TEN = {
+THE_SEVEN = {
     "GOOGLE_DEVICE_CLIENT_ID", "GOOGLE_DEVICE_CLIENT_SECRET", "GOOGLE_DEVICE_REFRESH_TOKEN",
     "FIREBASE_API_KEY", "FIREBASE_REFRESH_TOKEN", "DRIVE_FOLDER_ID", "FIREBASE_PROJECT_ID",
-    "AMAZON_CLIENT_ID", "AMAZON_CLIENT_SECRET", "AMAZON_REFRESH_TOKEN",
 }
-check("the gate reads exactly the ten values the run needs, and no others", set(GATED_ON) == THE_TEN)
-check("the workflow declares exactly those ten as mandatory for a caller",
-      {n for n, must in DECLARED if must == "true"} == THE_TEN)
-check("start.py asks for exactly those ten", set(ASKED_FOR) == THE_TEN)
-check("and the seller's own file hands over those ten and nothing else but the optional pass",
-      {s for _, s in PASSED_ON} == THE_TEN | THE_OPTIONAL)
+check("the gate reads exactly the seven values the run needs, and no others", set(GATED_ON) == THE_SEVEN)
+check("D2372: no Amazon key is read anywhere: not by the workflow, not by start.py",
+      "secrets.AMAZON" not in SAID_IN_THE_WORKFLOW and "AMAZON_" not in _START_TEXT)
+check("the workflow declares exactly those seven as mandatory for a caller",
+      {n for n, must in DECLARED if must == "true"} == THE_SEVEN)
+check("start.py asks for exactly those seven", set(ASKED_FOR) == THE_SEVEN)
+check("and the seller's own file hands over those seven and nothing else but the optional pass",
+      {s for _, s in PASSED_ON} == THE_SEVEN | THE_OPTIONAL)
 
 # ------------------------ plan job 30: THE ELEVENTH NAME, THE RUN PASS, OPTIONAL, HELD IN EVERY DIRECTION
 # **THE PASS IS DECLARED, PASSED ON AND HANDED TO THE RUN -- AND IS NOT IN THE GATE.** The gate's loop makes every name in it
@@ -2463,7 +2466,7 @@ check("the pass is spelt the same in the module that sends it and in the workflo
       may_fetch.THE_SECRET == THE_PASS)
 check("the workflow declares the pass for a caller, and as OPTIONAL",
       dict(DECLARED).get(THE_PASS) == "false")
-check("and no other declared name is optional", [n for n, must in DECLARED if must != "true"] == [THE_PASS])
+check("and no other declared name is optional but the three unread Amazon names", {n for n, must in DECLARED if must != "true"} == {THE_PASS} | THE_UNREAD)
 check("the seller's own file passes the pass on, under its own name",
       (THE_PASS, THE_PASS) in PASSED_ON)
 check("and the fetching step is handed it, under its own name, exactly once",
@@ -2896,7 +2899,7 @@ with contextlib.redirect_stdout(_printed):
 check("a start that cannot be said is printed, the run still happens and it is not made a fault",
       _unsaid.ran and not _unsaid.our_faults and "had started could not be said (RuntimeError)" in _printed.getvalue())
 
-EXPECTED = 394 + 3 + 6 + 1 + 1 + 4 + 2 + 6 + 1 + 2 + 1 + 3 + 2 + 2
+EXPECTED = 394 + 3 + 6 + 1 + 1 + 4 + 2 + 6 + 1 + 2 + 1 + 3 + 2 + 2 - 5
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")

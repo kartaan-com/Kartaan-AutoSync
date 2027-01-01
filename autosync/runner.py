@@ -4,8 +4,8 @@ Phase 3. This is the piece that ties the spine to a door.
 
 **IT HOLDS NOTHING AND DECIDES NOTHING ON ITS OWN.** What is owed comes from
 `schedule.py`, what arrived comes from the folder, what a file is called comes
-from `landing.py`, what Amazon's answers mean comes from `amazon.py`. This file
-only puts them in order. That is deliberate: every rule this package has is
+from `landing.py`, what a door answered comes from the door. This file only puts
+them in order. That is deliberate: every rule this package has is
 checkable without a run happening, and a runner that started making its own
 decisions would take them back out of reach.
 

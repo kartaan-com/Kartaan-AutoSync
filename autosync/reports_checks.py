@@ -217,7 +217,7 @@ check("no report that has an API is on it", answered(lambda: not any(r.door == t
 # -- which D100 says is one word -- the copy nobody remembered goes on being
 # wrong.
 api = tool.on_the_api_door()
-check("some reports can be fetched with nobody present", answered(lambda: len(api) > 0))
+check("D2372: nothing is asked of an API any more", answered(lambda: api == ()))
 check("and it is exactly the ones whose door is an API",
       answered(lambda: set(api) == {r for r in tool.REPORTS if r.door == tool.API}))
 check("no report that needs a browser is on it",
@@ -227,19 +227,11 @@ check("no report that needs a browser is on it",
 check("every report is on one door or the other",
       answered(lambda: len(api) + len(browser) == len(tool.REPORTS)))
 check("and none is on both", answered(lambda: not set(api) & set(browser)))
-check("the Amazon reports on it are the nine on it: ads, account health, orders, settlements, returns and SAFE-T claims (N018), traffic, All Listings, Referral Fee Preview (lane 1 jobs 7 and 8)",
-      answered(lambda: [r.id for r in browser if r.platform == "amazon"] == ["az_settlements", "az_traffic", "az_claims", "az_health", "az_ads", "az_listings", "az_fee_preview"]))
-check("AS7b: the Amazon reports asked of the API first are orders, returns and suppressed listings; only suppressed is a snapshot",
-      answered(lambda: [r.id for r in api if r.platform == "amazon"] == ["az_orders", "az_returns", "az_suppressed"]
-               and [r.id for r in tool.REPORTS if r.snapshot] == ["az_suppressed"]))
+check("D2372: every Amazon report is walked in the browser: orders, settlements, returns, suppressed listings, traffic, SAFE-T claims, account health, ads, All Listings and the fee preview",
+      answered(lambda: [r.id for r in browser if r.platform == "amazon"] == ["az_orders", "az_settlements", "az_returns", "az_suppressed", "az_traffic", "az_claims", "az_health", "az_ads", "az_listings", "az_fee_preview"]))
 check(
     "every Meesho report is on the browser door, because Meesho has no API",
     answered(lambda: all(r.door == tool.BROWSER for r in tool.REPORTS if r.platform == "meesho")),
-)
-check(
-    "every Amazon report but the nine walked ones is on the API door until it is moved (his ruling D726 moves them one by one): the suppressed listings",
-    answered(lambda: all(r.door == tool.API for r in tool.REPORTS
-                         if r.platform == "amazon" and r.id not in ("az_orders", "az_settlements", "az_returns", "az_traffic", "az_claims", "az_health", "az_ads", "az_listings", "az_fee_preview"))),
 )
 check(
     "the Amazon listings and fee reports are text files Amazon builds on request, both snapshots of right now that cannot be fetched for a past day",
@@ -410,7 +402,7 @@ check("Amazon's SAFE-T claims report says in words why a day already gone cannot
 check(f"nothing above ended by throwing rather than by answering -- {THREW}", not THREW)
 
 
-EXPECTED = 98 + 1 + 1 + 1 # 88 on the base, lane 2 added 1, lane 1 added 5, AJ2 proving added 1, R1200 added 1
+EXPECTED = 98 + 1 + 1 + 1 - 2 # 88 on the base, lane 2 added 1, lane 1 added 5, AJ2 proving added 1, R1200 added 1
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")

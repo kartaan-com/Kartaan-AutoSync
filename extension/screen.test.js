@@ -1025,9 +1025,9 @@ check('the allowance is twenty, and it is a number a program can read',
     stands.platforms.filter((one) => one.id === 'amazon').length === 1
     && stands.platforms.some((one) => one.id === 'amazon' && one.throughTheBrowser === true
       && one.ready === false && one.lastRun === null));
-  check('and its walked reports, orders, settlements, returns, SAFE-T claims, account health, ads, traffic, All Listings and Referral Fee Preview, are fetchable and are in the list of reports walked in the browser',
-    stands.reports.filter((one) => one.platform === 'amazon').map((one) => one.id).sort().join() === 'az_ads,az_claims,az_fee_preview,az_health,az_listings,az_orders,az_returns,az_settlements,az_traffic'
-    && stands.reports.filter((one) => one.platform === 'amazon').every((one) => one.canBeFetched === true));
+  check('and its walked reports, orders, settlements, returns, SAFE-T claims, account health, ads, traffic, All Listings and Referral Fee Preview, are fetchable; suppressed listings is listed and not fetched yet (D2372)',
+    stands.reports.filter((one) => one.platform === 'amazon').map((one) => one.id).sort().join() === 'az_ads,az_claims,az_fee_preview,az_health,az_listings,az_orders,az_returns,az_settlements,az_suppressed,az_traffic'
+    && stands.reports.filter((one) => one.platform === 'amazon' && !one.canBeFetched).map((one) => one.id).join() === 'az_suppressed');
   check('nothing is set up yet, and both halves are named',
     stands.setUp.done === false && stands.setUp.panel === '' && stands.setUp.driveConnectedAt === 0);
   check('the whole twenty is left', stands.flipkart.leftToday === 20);
@@ -1035,15 +1035,15 @@ check('the allowance is twenty, and it is a number a program can read',
   /* **THE ONE THAT CANNOT BE FETCHED IS NAMED WITH ITS REASON.** They are
    * written down in `autosync/recipes.py` as `NOT_YET_A_RECIPE` and until now
    * reached nobody at all. */
-  /* **NONE SINCE 2026-09-15** -- the keywords were the last. */
-  check('every report this door cannot fetch is on the page, and there are none left',
-    stands.cannotBeFetched.length === 0);
+  /* **ONE SINCE D2372** -- Amazon's suppressed listings, whose page has not been read yet. */
+  check('every report this door cannot fetch is on the page: suppressed listings, the only one',
+    stands.cannotBeFetched.map((one) => one.id).join() === 'az_suppressed');
   check('and each one carries the reason written down in the Python',
     stands.cannotBeFetched.every((one) => one.why.length > 40));
   check('the reasons are the Python\'s own words, not words invented here',
     stands.cannotBeFetched.every((one) => one.why === BOOK.notYetARecipe[one.id]));
   check('so every report can be ticked but the one switched off (A84; fk_ads_kw back on, AS9 R238)',
-    stands.reports.filter((one) => !one.canBeFetched).map((one) => one.id).sort().join() === 'fk_keywords');
+    stands.reports.filter((one) => !one.canBeFetched).map((one) => one.id).sort().join() === 'az_suppressed,fk_keywords');
   /* **AND THE TWO THE ADS SWEEP BRINGS ARE TICKABLE AND SAY WHO BRINGS THEM.**
    * Listed as unfetchable, a seller would read "cannot be fetched" about two
    * files that arrive in their Drive every night. */
@@ -1054,7 +1054,7 @@ check('the allowance is twenty, and it is a number a program can read',
     bySweep.every((one) => one.fetchedBy.length > 40));
   check('and every report that is declared is on the page, fetchable or not',
     stands.reports.length
-      === BOOK.reports.filter((one) => THROUGH_THE_BROWSER.includes(one.platform) && !BOOK.onTheApiDoor.includes(one.id)).length);
+      === BOOK.reports.filter((one) => THROUGH_THE_BROWSER.includes(one.platform)).length);
   /* Two since 2026-09-14: returns left the Reports Centre. */
   check('the two that cost the seller something are marked as costing it',
     stands.reports.filter((one) => one.spends).map((one) => one.id).join(',')
@@ -1451,6 +1451,8 @@ check('AJ8: with nothing waiting the clock line on the screen says nothing about
   check('the box is off for exactly the reports that arrive with another',
     [...parts.boxes.entries()].filter(([, one]) => one.disabled).map(([id]) => id).join(',')
     === stands.reports.filter((one) => one.fetchedBy || !one.canBeFetched).map((one) => one.id).join(','));
+  parts.cannotRows = [];
+  parts.cannot.children.length = 0;
   showHowItStands(parts, { ...stands, cannotBeFetched: [{ id: 'fk_ads', name: 'Ads report', platform: 'flipkart', why: 'Flipkart gives no download for it.' }] });
   check('what cannot be fetched is at the end of its platform\'s list, its reason behind an i',
     parts.cannot.children.length === 1 && parts.cannot.children[0].textContent.includes('Ads report')
