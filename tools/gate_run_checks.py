@@ -42,8 +42,9 @@ workflow as written attributes nothing: the faults naming it are reported RED.
 made today is a descendant of every commit a marker could name, so `GATE_BORN`
 moved FORWARD can only be seen through a commit that was already in the history
 and carries no tag. The ERP has such commits -- twenty-five of them, measured
-2026-09-04, where this entry first said eleven. **This repository has none**
--- every commit the rule reaches carries the tag on a line of its own -- so there
+2026-09-04, where this entry first said eleven. **This repository has none but
+the merges `pm_check.yml` names by id in its accepted-merges list** -- every other
+commit the rule reaches carries the tag on a line of its own -- so there
 is nothing a marker moved forward could hide, and that is measured below rather
 than assumed: the whole history is walked and must pass. The day an untagged
 commit lands inside the rule's reach, that check goes red and this paragraph
@@ -52,9 +53,10 @@ stops being true.
 **AND WHERE THE STRICT RULE STARTS IS UNOBSERVABLE HERE FOR THE SAME REASON.**
 The Server has two commits that only MENTION the tag, so moving that marker back
 over them condemns work that was genuinely reviewed, and a run sees it happen.
-Nothing in this history mentions the tag without carrying it, so the strict and
-the loose question give the same answer about every commit here and the marker's
-exact value changes nothing a run can measure. Only an emptied or a deleted one
+One commit in this history mentions the tag without carrying it, the PR 36 merge
+(D2409), and it comes after the marker, so the strict and the loose question give
+the same answer about every commit before the marker and the marker's exact value
+changes nothing a run can measure. Only an emptied or a deleted one
 can be seen, and both are below. **That sentence is PINNED BY A CHECK at the foot
 of this file rather than believed** -- the Server's copy carried D164's withdrawn
 claim as prose for a day, written after the sweep that took it out of six other
@@ -118,8 +120,9 @@ ASKED = (
     "AND REFUSES ONE WHOSE MESSAGE ONLY MENTIONS THE TAG IN A SENTENCE -- the bug D164 "
     "caught in the act in Kartaan-Server, where two commits reached GitHub reviewed and "
     "untagged because the hook found its own name in the author's prose, decided the tag "
-    "was already there and appended nothing. Nothing here has ever been in that state, "
-    "and this is what keeps it that way",
+    "was already there and appended nothing. One commit here has been in that state, "
+    "the PR 36 merge (D2409, named by id at the foot of this file), and this is what "
+    "keeps it at one",
 
     "AND REFUSES AN UNREVIEWED MERGE WHOSE FILES MERGE CLEANLY -- without `-m` git shows "
     "a combined diff that omits every cleanly-merged file, so the merge hands the walk an "
@@ -158,17 +161,21 @@ ASKED = (
 # A commit whose message NAMES the tag without carrying it on a line of its own
 # is judged one way by the loose rule and the other way by the strict one, so
 # this list is exactly what makes where the strict rule starts matter. The
-# opening of this file says nothing here mentions the tag without carrying it --
-# **and that is the sentence a check now pins, rather than a reader believing
-# it.** The Server's copy of this file carried D164's WITHDRAWN claim as prose
+# opening of this file says which commits here mention the tag without carrying
+# it -- **and that is the sentence a check now pins, rather than a reader
+# believing it.** The Server's copy of this file carried D164's WITHDRAWN claim as prose
 # for a day, in a file written after the sweep that took it out of six others.
-ONLY_MENTION_THE_TAG = ()
+#
+# **ONE, BY HIS YES (D2409, 1 Jan 2027):** the GitHub merge of PR 36 carried the tag
+# inside its title line, not on a line of its own. The strict rule refuses it and
+# `pm_check.yml` names it in its accepted-merges list.
+ONLY_MENTION_THE_TAG = ("773211a56d853d88d598df73f1e01e5ae8d40d69",)
 
 WHOLE = (
     "AND THE COMMITS THE TWO RULES DISAGREE ABOUT ARE EXACTLY THE ONES NAMED IN THIS "
-    "FILE -- pinned by identity, never left to a sentence of prose. There are NONE "
-    "here, which is what makes where the strict rule starts unobservable to a run, so "
-    "the day one lands this goes red rather than the limit going unnoticed",
+    "FILE -- pinned by identity, never left to a sentence of prose. There is ONE, the "
+    "PR 36 merge (D2409), so the day another lands this goes red rather than the limit "
+    "going unnoticed",
 
     "AND THAT ANSWER CHANGES WHEN A COMMIT THAT ONLY MENTIONS THE TAG IS PUT IN FRONT "
     "OF IT -- the `mentions` commit this file already builds, walked instead. The "
