@@ -1,0 +1,33 @@
+{
+  "record": "security",
+  "commit": "5c27313",
+  "code_commit": "5c27313",
+  "run_at": "2027-01-01",
+  "product": "Kartaan-AutoSync",
+  "what_this_is": "Table plan step T0: tools/header_list.py and the header list it writes, tools/header_list.json.",
+  "tool": "cso skill, --diff, by a fresh Claude Opus sub-agent on the staged change (4 files); phase 14 report-writing left out (read-only); findings self-verified with made-up files, no separate verifier; the fix re-read by the same sub-agent",
+  "invoked_as": "Agent tool: Skill cso, args --diff, over git diff --cached on branch t0-headers",
+  "ran_by": "a fresh Claude Opus sub-agent that wrote none of the code",
+  "found": "PASS after a fix: 1 finding (MEDIUM, 9/10), now closed. The committed header_list.json itself is clean: every header, sheet name, count and list in it was read, and none holds a buyer, order, seller or secret value. No business name or seller id in the code. Nothing is sent. Zip members are read in memory and never written to disk; no outside command is run by the tool. The rounding block writes counts only. Informational, below the bar: the looks-like-data test only catches numbers, dates, e-mails, long digit runs and long text, so a title line of two or more plain-text cells on the expected header row would be written as headers (shown with a made-up file); the json should be read by eye after every re-run. Re-read after the second reader's fixes (classes, GST_Details header row, one-cell sheets listed, json regenerated): no new finding. The new headers are column names only; the two refused sheets are 'Summary of report' and '1791002986183_default', whose number reads as a time stamp (3 Oct 2026), not a seller code. Informational: nothing uses the classes yet, but the checks say buyer fields are to be blanked; Meesho 'Proof of Delivery' and Flipkart 'serial_no_imei' are classed 'other', and the reason columns moved from 'free text' to 'other' on the stated ground that they are fixed lists, which was not checked against his files. Settle these before the classes decide what is kept.",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "MEDIUM",
+      "confidence": 9,
+      "status": "CLOSED",
+      "category": "Information disclosure",
+      "file": "tools/header_list.py",
+      "line": 236,
+      "title": "A refused sheet is named with the seller's own code still in it",
+      "description": "Line 238 strips the 16-character seller code from a sheet's name, but only for accepted sheets. The refusal at line 235 uses the raw name, which goes to sheets_without_a_header in the json and to the console (line 252).",
+      "exploit_scenario": "The tool is re-run on a Flipkart listing file whose header row has moved or is empty; the sheet is refused, its full name with the seller code is written to header_list.json, committed, and copied into every seller's GitHub account.",
+      "verification": "Self-verified at the first read with a made-up workbook: a sheet named with a made-up 16-character code and then '-listing' came out whole in sheets_without_a_header. The json at that read had an empty list there, so nothing had leaked.",
+      "recommendation": "Work out sheet_id before the refusal and use it in the message; add a check with a refused sheet whose name carries a made-up code.",
+      "found_in": "the staged change as first read, which was never committed in that form",
+      "fixed_in": "75036f0, the first commit of this change; the fix was made and read before it was committed",
+      "closed_by": "sheet_id is now worked out before the refusal and used in its message. The made-up workbook that showed the fault now gives only 'listing'. A new check covers a refused sheet with a made-up code; 26 checks, 0 failed. Still in place in the files committed as 75036f0: 30 checks, 0 failed."
+    }
+  ],
+  "survivors": [],
+  "commit_note": "Read three times before it was committed: first the staged change as written, where the finding was made; then the fix (tools/header_list.py and header_list_checks.py only); then the staged change with the second reader's fixes. Since committed as 75036f0c01d274ccaf2b74669c042dfc60a1717e: its four files are byte for byte the ones in that third read (compared by git's own file ids), and it changes no other file. Its parent, main 6c249aa, also brings R1404's own changes (pm_check.yml, gate_run.py and its checks, release records), which were not read here; nothing under autosync/ differs from the tree read. Then 5c27313bee6a53a30236757820078ab5d1818bdd, on top of 75036f0, was read: it changes only tools/header_list_checks.py, so the tool and the json are still the ones read. Its new tests use made-up files only, its temp folders are siblings of a randomly named one and only those are removed, importing autosync/xls_checks.py runs none of its checks and writes nothing, and nothing is sent. No new finding; 39 checks, 0 failed."
+}

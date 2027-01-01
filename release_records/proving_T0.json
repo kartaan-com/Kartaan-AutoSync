@@ -1,0 +1,19 @@
+{
+  "record": "proving",
+  "commit": "5c27313bee6a53a30236757820078ab5d1818bdd",
+  "code_commit": "5c27313bee6a53a30236757820078ab5d1818bdd",
+  "run_at": "2027-01-01",
+  "product": "Kartaan-AutoSync",
+  "what_this_is": "Table plan step T0: tools/header_list.py. A Phase 0 tool; nothing is released.",
+  "tool": "D:/Control/tools/proving_gate.py here: python tools/proving.py --against v0.1.63 --fresh (Python 3.12, KARTAAN = the ERP clone at 48debeb)",
+  "invoked_as": "proving_gate.py here T0 D:/Kartaan/work/T0/build 75036f0+checks -- py -3.12 tools/proving.py --against v0.1.63 --fresh",
+  "ran_by": "T0 builder (claude-sonnet-5-6), on this computer, an LF clone",
+  "scope": "Every program line of tools/header_list.py (new since v0.1.63). Run on 75036f0 with tools/header_list_checks.py exactly as later committed in 5c27313 (same git blob a4a20c4).",
+  "found": [
+    "First run on 75036f0: 165 run, 52 caught, 98 crashed, 15 survived. Fixed in the checks file only (5c27313).",
+    "Second run: 231 changes, 165 run (66 would not parse), 165 caught (1 by hanging and being stopped), 0 crashed, 0 survived, exit 0.",
+    "Read the 0 crashed with care: the checks file now turns any crash into a failed check, so a change that only makes the tool fall over counts as caught. How many are caught only that way was not measured."
+  ],
+  "survivors": [],
+  "commit_note": "No program line changed between 75036f0 and 5c27313."
+}
