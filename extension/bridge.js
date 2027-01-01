@@ -9,6 +9,9 @@
  * D912: so a new build reaches a computer without Chrome being restarted; refused while a run or an ask is going). It cannot press anything
  * on a portal, change a setting, connect a Drive or stop a run.
  *
+ * **THE SAME PORT CARRIES EACH REPORT FILE TO THIS COMPUTER (D2370).** Once a file is in Drive, it is handed to the helper, which puts it in the
+ * locked Kartaan folder (`saveToThePc`). So copies are made while the switch is on; no AI call can ask for one.
+ *
  * **AN ASK GOES THROUGH THE SAME DOOR AS THE RUN NOW BUTTON** (`answerThePanelsQuestion` with `run-now`), so every rule that button has is
  * kept: Kartaan's yes or no, the Drive being connected, the Meesho panel name, one platform after another. Before it is kept at all, the
  * ask is refused in plain words if it names a report AutoSync cannot fetch, a day that is not over, a range longer than one press takes, a
@@ -63,6 +66,8 @@ export const MOST_WAITING = 5;
 export const KEEP_ASKS = 20;
 /** An ask that is running but whose run never began is given this long before it is called failed. */
 export const GIVE_UP_AFTER_MS = 10 * 60 * 1000;
+/** How long the helper is given to put one file in the folder. */
+export const SAVE_WAIT_MS = 2 * 60 * 1000;
 export const NEEDS_THE_SWITCH = 'AutoSync\'s "AI may run AutoSync" switch is off. Ask the seller to turn it on in the AutoSync panel.';
 
 const two = (n) => String(n).padStart(2, '0');
@@ -108,6 +113,14 @@ export async function processTheAsks(chrome, parts) {
   await inTurn(() => afterStarting(chrome, parts, going, said));
 }
 export const noteAFile = (chrome, fileName) => inTurn(() => noteInner(chrome, fileName));
+/** The copy for the locked Kartaan folder on this computer (D2370). It is made while the port is open, which is while the AI switch is on.
+ *  Never a reason to fail the landing (the file is in Drive already), never silent: a copy that did not happen is said under the switch. */
+export async function saveToThePc(chrome, parts, thePort, fileName, body) {
+  if (!(await aiIsOn(chrome))) return;
+  if (!thePort.isOpen()) thePort.open();
+  const said = await thePort.save(fileName, body);
+  if (!said.ok) await note(chrome, `${fileName} is in your Drive but not on this computer: ${said.error}`);
+}
 export const aiState = (chrome, parts) => inTurn(() => stateInner(chrome, parts));
 export const setTheSwitch = (chrome, parts, on) => inTurn(() => switchInner(chrome, parts, on));
 
@@ -496,6 +509,7 @@ async function switchInner(chrome, parts, on) {
 export function makeThePort(chrome, parts) {
   let port = null;
   let queue = Promise.resolve();
+  const saving = new Map(); // files handed to the helper that have not been answered yet
   const open = () => {
     if (port) return;
     let p;
@@ -507,6 +521,12 @@ export function makeThePort(chrome, parts) {
     }
     port = p;
     p.onMessage.addListener((msg) => {
+      /* A file's answer goes straight back: a tool call may be waiting behind it. */
+      if (msg && msg.file !== undefined) {
+        const answered = saving.get(msg.file);
+        if (answered) answered(msg);
+        return;
+      }
       queue = queue.then(async () => {
         const answered = await answerTheBridge(chrome, parts, { tool: msg && msg.tool, args: msg && msg.args });
         if (port === p) {
@@ -519,6 +539,7 @@ export function makeThePort(chrome, parts) {
     p.onDisconnect.addListener(async () => {
       if (port !== p) return;
       port = null;
+      for (const answered of [...saving.values()]) answered({ ok: false, error: 'the helper closed before it answered.' });
       const said = String((chrome.runtime.lastError && chrome.runtime.lastError.message) || '');
       if (/not found|forbidden|not allowed/i.test(said)) {
         /* No helper on this computer, or it does not list this extension: the switch cannot work, so it says so and goes off. */
@@ -534,7 +555,20 @@ export function makeThePort(chrome, parts) {
     port = null;
     try { if (p) p.disconnect(); } catch (ignored) { /* already closed */ }
   };
-  return { open, close, isOpen: () => Boolean(port) };
+  const save = async (fileName, body) => {
+    const sha256 = [...new Uint8Array(await crypto.subtle.digest('SHA-256', body))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    let text = '';
+    for (let at = 0; at < body.length; at += 32768) text += String.fromCharCode(...body.subarray(at, at + 32768));
+    return new Promise((done) => {
+      if (!port) { done({ ok: false, error: 'the helper could not be opened.' }); return; }
+      const id = crypto.randomUUID();
+      const answered = (msg) => { clearTimeout(timer); saving.delete(id); done({ ok: msg.ok === true, error: String(msg.error || 'no reason given') }); };
+      const timer = setTimeout(() => answered({ ok: false, error: 'the helper did not answer. Is Kartaan Bridge up to date?' }), SAVE_WAIT_MS);
+      saving.set(id, answered);
+      try { port.postMessage({ file: id, name: fileName, sha256, data: btoa(text) }); } catch (wrong) { answered({ ok: false, error: String(wrong.message || wrong) }); }
+    });
+  };
+  return { open, close, save, isOpen: () => Boolean(port) };
 }
 
 /** On every waking and every minute: open the port if the switch is on and it is closed, and move the asks on. */

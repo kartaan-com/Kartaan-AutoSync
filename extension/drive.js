@@ -703,12 +703,12 @@ export async function addARowTo(chrome, ask, { reportId, fileName, inside, heade
       body,
     });
     await answered(chrome, reply, `adding ${forTheDay} to ${fileName}`);
-    return { fileName, size: body.length, days: theDaysInTheList(whole) };
+    return { fileName, size: body.length, days: theDaysInTheList(whole), body };
   }
   await putTheFile(chrome, ask, {
     folderId, fileName, kind: kindOf(fileName), size: body.length, by: howToUpload(body.length),
   }, body);
-  return { fileName, size: body.length, days: theDaysInTheList(whole) };
+  return { fileName, size: body.length, days: theDaysInTheList(whole), body };
 }
 
 /**

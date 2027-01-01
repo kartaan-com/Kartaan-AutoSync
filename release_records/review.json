@@ -131,6 +131,11 @@
     ]
    },
    "reason": "proving_checks.py failed against a current ERP clone, so the commit gate refused every commit of the round and its tests could not run green"
+  },
+  {
+   "what": "AS-P0-A: each report file, after it is in Drive, is handed to the Bridge over the one port with its checksum, while the AI switch is on; a copy that was not kept is said under the switch",
+   "files": ["extension/bridge.js", "extension/worker.js", "extension/drive.js", "extension/bridge.test.js"],
+   "belongs_to": {"BRIEF_AS-P0-A-AUTOSYNC-PC-FOLDER.md": ["YES 2", "BUILD 2"]}
   }
  ],
  "reader": "R1404 second reader (claude-opus-5-5), fresh session, wrote none of the code; read every changed line 1 Jan 2027; changes list checked: the six rows cover every changed file and no extra was found inside a file",

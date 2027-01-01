@@ -12,8 +12,9 @@ import { deepStrictEqual } from 'node:assert';
 import { installFakeChrome } from '../test/fake-chrome.js';
 import {
   AI_ALARM, AI_ASKS, AI_NOTE, AI_SPENT, AI_SWITCH, BRIDGE_TOOLS, GIVE_UP_AFTER_MS, HOST, MOST_WAITING, NEEDS_THE_SWITCH, aiState, answerTheBridge,
-  keepWatching, makeThePort, noteAFile, processTheAsks, setTheSwitch, slimAsk, whyThisAskIsRefused,
+  keepWatching, makeThePort, noteAFile, processTheAsks, saveToThePc, setTheSwitch, slimAsk, whyThisAskIsRefused,
 } from './bridge.js';
+import { createHash } from 'node:crypto';
 import { IDLE_SECONDS } from './idle.js';
 import { LAST_LANDED, THE_NIGHT, theDay } from './nightly.js';
 import { THE_QUEUE } from './screen.js';
@@ -1021,6 +1022,38 @@ const refuses = async (name, args, words, setup = null) => {
   const bridge = readFileSync(new URL('bridge.js', here), 'utf8');
   check('the AI door goes through the Run now door and never calls a walk, a Drive or a portal itself', /panelAnswer\(\{ do: 'run-now'/.test(bridge) && !/tabs\.|scripting\.|fetch\(/.test(bridge));
   check('no key-looking text in the AI door', !/AIzaSy|ghp_|amzn1\./.test(bridge));
+}
+
+{
+  // The copy into the locked folder on this computer (D2370).
+  const r = rig();
+  let msg, gone, posted = [];
+  r.chrome.runtime.connectNative = () => ({ onMessage: { addListener: (f) => { msg = f; } }, onDisconnect: { addListener: (f) => { gone = f; } }, postMessage: (m) => posted.push(m), disconnect: () => {} });
+  const thePort = makeThePort(r.chrome, r.parts);
+  await saveToThePc(r.chrome, r.parts, thePort, 'meesho_me_orders_2026-10-14.csv', new Uint8Array([1, 2, 3]));
+  check('with the switch off no file goes to the computer', posted.length === 0 && !thePort.isOpen());
+  await r.chrome.storage.local.set({ [AI_SWITCH]: true });
+  const body = new Uint8Array(70000).map((_, i) => i % 256);
+  const one = saveToThePc(r.chrome, r.parts, thePort, 'meesho_me_orders_2026-10-14.csv', body);
+  await settle();
+  const sentFile = posted[0];
+  check('with it on the whole file goes over the port with its name and checksum', sentFile.name === 'meesho_me_orders_2026-10-14.csv'
+    && Buffer.from(sentFile.data, 'base64').equals(Buffer.from(body)) && sentFile.sha256 === createHash('sha256').update(body).digest('hex'));
+  msg({ file: sentFile.file, ok: true });
+  await one;
+  check('a file that arrived says nothing', (await aiState(r.chrome, r.parts)).note === '');
+  const two = saveToThePc(r.chrome, r.parts, thePort, 'x_y_2026-10-14.csv', body);
+  await settle();
+  msg({ file: posted[1].file, ok: false, error: 'the checksum does not match.' });
+  await two;
+  check('a file that was not kept is said under the switch, with why', /x_y_2026-10-14\.csv is in your Drive but not on this computer: the checksum does not match/.test((await aiState(r.chrome, r.parts)).note));
+  const three = saveToThePc(r.chrome, r.parts, thePort, 'x_y_2026-10-15.csv', body);
+  await settle();
+  await gone();
+  await three;
+  check('a helper that closes first is said too', /2026-10-15\.csv is in your Drive but not on this computer/.test((await aiState(r.chrome, r.parts)).note));
+  const worker = readFileSync(new URL('worker.js', new URL('.', import.meta.url)), 'utf8');
+  check('both ways a file reaches the Drive also hand it to the computer, after the Drive', /await landTheFile\([\s\S]{0,700}await saveToThePc\(/.test(worker) && /await addARowTo\([\s\S]{0,300}await saveToThePc\([^\n]*added\.body\)/.test(worker));
 }
 
 console.log(`\n${ran - failures} of ${ran} passed`);
