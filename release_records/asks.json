@@ -2,7 +2,7 @@
   "record": "asks",
   "product": "Kartaan AutoSync",
   "round": "R1404, v0.1.63",
-  "commit": "bd0aef8",
+  "commit": "76585b7",
   "run_at": "2027-01-01",
   "ran_by": "R1404 second reader (claude-opus-5-5)",
   "asks": [
@@ -60,5 +60,5 @@
       "seen_how": "a81_checks.py, two checks on the real header rows of the walk's orders (36 columns) and returns files from his Drive: read into an Amazon sale and an Amazon return with nothing unread. The suppressed-file test goes with R120 (0.1.64)."
     }
   ],
-  "commit_note": "Each ask was seen on 97bb0a7; since then only vendor/ (the ERP prover copy, 2eac34e) and records changed, no product line, so the asks stand for f3c36ad. bd0aef8 adds to the reviewed code only three lines in .github/workflows/pm_check.yml, naming the GitHub merge b5937a3 (same tree as d1688a1) in the accepted-merges list (his yes 1 Jan 2027). No product or extension line changes."
+  "commit_note": "Each ask was seen on 97bb0a7; since then only vendor/ (the ERP prover copy, 2eac34e) and records changed, no product line, so the asks stand for f3c36ad. bd0aef8 adds to the reviewed code only three lines in .github/workflows/pm_check.yml, naming the GitHub merge b5937a3 (same tree as d1688a1) in the accepted-merges list (his yes 1 Jan 2027). No product or extension line changes. 76585b7 adds only the PR 36 merge to that list."
 }
