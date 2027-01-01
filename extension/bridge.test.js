@@ -1053,7 +1053,18 @@ const refuses = async (name, args, words, setup = null) => {
   await postedAt(3);
   await gone();
   await three;
-  check('a helper that closes first is said too', /2026-10-15\.csv is in your Drive but not on this computer/.test((await aiState(r.chrome, r.parts)).note));
+  check('a helper that closes first is said too, as closed', /2026-10-15\.csv is in your Drive but not on this computer: the helper closed before it answered\./.test((await aiState(r.chrome, r.parts)).note));
+  const saidFor = async (name, port) => {
+    const was = r.chrome.runtime.connectNative;
+    r.chrome.runtime.connectNative = port;
+    await saveToThePc(r.chrome, r.parts, makeThePort(r.chrome, r.parts), name, body);
+    r.chrome.runtime.connectNative = was;
+    return (await aiState(r.chrome, r.parts)).note;
+  };
+  check('a helper that cannot be opened is said', /2026-10-21\.csv is in your Drive but not on this computer: the helper could not be opened\./.test(
+    await saidFor('x_y_2026-10-21.csv', () => { throw new Error('nope'); })));
+  check('a file the port will not take is said with why', /2026-10-22\.csv is in your Drive but not on this computer: boom$/.test(
+    await saidFor('x_y_2026-10-22.csv', () => ({ onMessage: { addListener: () => {} }, onDisconnect: { addListener: () => {} }, postMessage: () => { throw new Error('boom'); }, disconnect: () => {} }))));
   const sent = posted.length;
   await saveToThePc(r.chrome, r.parts, thePort, 'x_y_2026-10-16.csv', { length: MOST_TO_SAVE + 1 });
   check('a file too big for the helper is not sent, and is said', posted.length === sent && /2026-10-16\.csv is in your Drive but not on this computer: it is too big/.test((await aiState(r.chrome, r.parts)).note));
@@ -1064,6 +1075,7 @@ const refuses = async (name, args, words, setup = null) => {
   globalThis.setTimeout = (f) => wait(f, 0);
   try {
     await saveToThePc(r.chrome, r.parts, thePort, 'x_y_2026-10-18.csv', body);
+    check('a file the helper never answers is said', /2026-10-18\.csv is in your Drive but not on this computer: the helper did not answer/.test((await aiState(r.chrome, r.parts)).note));
     const after = posted.length;
     await saveToThePc(r.chrome, r.parts, thePort, 'x_y_2026-10-19.csv', body);
     check('a helper that let a file go unanswered is not made to keep every later file waiting', posted.length === after
