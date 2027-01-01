@@ -1,7 +1,7 @@
 {
  "record": "review",
  "what_this_is": "R1404 (D2372), v0.1.63: Amazon by the browser walk only; the API door, its keys and the AS7b skip removed.",
- "builder": "R1404 AutoSync builder (claude-sonnet-5-6)",
+ "builder": "AS-P0-A (Sonnet 5.6) the AS-P0-A lines, their review fixes by the AS-P0-A reviewer (Opus 5.5); R1404 AutoSync builder (claude-sonnet-5-6)",
  "changes": [
   {
    "what": "the pipeline's Amazon API fetch is gone: the API door, its past-days button and their checks are removed; start.py fetches from no platform",
@@ -135,6 +135,11 @@
   {
    "what": "AS-P0-A: each report file, after it is in Drive, is handed to the Bridge over the one port with its checksum, while the AI switch is on; a copy that was not kept is said under the switch",
    "files": ["extension/bridge.js", "extension/worker.js", "extension/drive.js", "extension/bridge.test.js"],
+   "belongs_to": {"BRIEF_AS-P0-A-AUTOSYNC-PC-FOLDER.md": ["YES 2", "BUILD 2"]}
+  },
+  {
+   "what": "AS-P0-A review fixes: a copy to the computer that breaks never fails the Drive landing; a file too big for the helper is not sent; a helper that lets a file go unanswered is not made to keep later files waiting; each said under the switch",
+   "files": ["extension/bridge.js", "extension/bridge.test.js"],
    "belongs_to": {"BRIEF_AS-P0-A-AUTOSYNC-PC-FOLDER.md": ["YES 2", "BUILD 2"]}
   }
  ],

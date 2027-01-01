@@ -68,6 +68,8 @@ export const KEEP_ASKS = 20;
 export const GIVE_UP_AFTER_MS = 10 * 60 * 1000;
 /** How long the helper is given to put one file in the folder. */
 export const SAVE_WAIT_MS = 2 * 60 * 1000;
+/** The biggest file handed over: its letters must stay under the 64 MB the helper takes in one message. */
+export const MOST_TO_SAVE = 40 * 1024 * 1024;
 export const NEEDS_THE_SWITCH = 'AutoSync\'s "AI may run AutoSync" switch is off. Ask the seller to turn it on in the AutoSync panel.';
 
 const two = (n) => String(n).padStart(2, '0');
@@ -116,10 +118,14 @@ export const noteAFile = (chrome, fileName) => inTurn(() => noteInner(chrome, fi
 /** The copy for the locked Kartaan folder on this computer (D2370). It is made while the port is open, which is while the AI switch is on.
  *  Never a reason to fail the landing (the file is in Drive already), never silent: a copy that did not happen is said under the switch. */
 export async function saveToThePc(chrome, parts, thePort, fileName, body) {
-  if (!(await aiIsOn(chrome))) return;
-  if (!thePort.isOpen()) thePort.open();
-  const said = await thePort.save(fileName, body);
-  if (!said.ok) await note(chrome, `${fileName} is in your Drive but not on this computer: ${said.error}`);
+  try {
+    if (!(await aiIsOn(chrome))) return;
+    if (!thePort.isOpen()) thePort.open();
+    const said = body.length > MOST_TO_SAVE ? { ok: false, error: 'it is too big to hand over.' } : await thePort.save(fileName, body);
+    if (!said.ok) await note(chrome, `${fileName} is in your Drive but not on this computer: ${said.error}`);
+  } catch (wrong) {
+    await note(chrome, `${fileName} is in your Drive but not on this computer: ${String((wrong && wrong.message) || wrong)}`).catch(() => {});
+  }
 }
 export const aiState = (chrome, parts) => inTurn(() => stateInner(chrome, parts));
 export const setTheSwitch = (chrome, parts, on) => inTurn(() => switchInner(chrome, parts, on));
@@ -510,6 +516,7 @@ export function makeThePort(chrome, parts) {
   let port = null;
   let queue = Promise.resolve();
   const saving = new Map(); // files handed to the helper that have not been answered yet
+  let silent = null; // the port whose helper let a file go unanswered: not asked again until a new port opens
   const open = () => {
     if (port) return;
     let p;
@@ -523,6 +530,7 @@ export function makeThePort(chrome, parts) {
     p.onMessage.addListener((msg) => {
       /* A file's answer goes straight back: a tool call may be waiting behind it. */
       if (msg && msg.file !== undefined) {
+        if (port === p) silent = null; // a late answer: the helper keeps files after all
         const answered = saving.get(msg.file);
         if (answered) answered(msg);
         return;
@@ -561,9 +569,11 @@ export function makeThePort(chrome, parts) {
     for (let at = 0; at < body.length; at += 32768) text += String.fromCharCode(...body.subarray(at, at + 32768));
     return new Promise((done) => {
       if (!port) { done({ ok: false, error: 'the helper could not be opened.' }); return; }
+      if (silent === port) { done({ ok: false, error: 'the helper did not answer. Is Kartaan Bridge up to date?' }); return; }
       const id = crypto.randomUUID();
       const answered = (msg) => { clearTimeout(timer); saving.delete(id); done({ ok: msg.ok === true, error: String(msg.error || 'no reason given') }); };
-      const timer = setTimeout(() => answered({ ok: false, error: 'the helper did not answer. Is Kartaan Bridge up to date?' }), SAVE_WAIT_MS);
+      const asked = port;
+      const timer = setTimeout(() => { silent = asked; answered({ ok: false, error: 'the helper did not answer. Is Kartaan Bridge up to date?' }); }, SAVE_WAIT_MS);
       saving.set(id, answered);
       try { port.postMessage({ file: id, name: fileName, sha256, data: btoa(text) }); } catch (wrong) { answered({ ok: false, error: String(wrong.message || wrong) }); }
     });
