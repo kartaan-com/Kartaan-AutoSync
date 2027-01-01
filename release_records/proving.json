@@ -1,7 +1,7 @@
 {
   "record": "proving",
-  "commit": "d8fe513",
-  "code_commit": "bd0aef8",
+  "commit": "d93b94a",
+  "code_commit": "76585b7",
   "run_at": "2027-01-01",
   "product": "Kartaan-AutoSync",
   "what_this_is": "R1404 (D2372), v0.1.63: Amazon by the browser walk only",
@@ -13,5 +13,5 @@
     "Run on 9e6c466 against v0.1.62: 26 deliberate changes across 14 files, 19 run (7 would not parse), 19 caught by a check (1 of them by hanging and being stopped), 0 crashed, 0 survived, exit 0. The deleted files (amazon.py, amazon_door.py, history.py and their checks) have no lines left to change."
   ],
   "survivors": [],
-  "commit_note": "Read or run on 9e6c466 (code 97bb0a7 + prover copy 2eac34e). bd0aef8 adds to the reviewed code only three lines in .github/workflows/pm_check.yml, naming the GitHub merge b5937a3 (same tree as d1688a1) in the accepted-merges list (his yes 1 Jan 2027). No product or extension line changes. It was read by a fresh sub-agent with no stake (no fault) and passed the commit gate. d8fe513 changes only the working and asks records."
+  "commit_note": "Read or run on 9e6c466 (code 97bb0a7 + prover copy 2eac34e). 76585b7 adds to the reviewed code only lines in .github/workflows/pm_check.yml, naming the GitHub merges b5937a3 (same tree as d1688a1) and 773211a (same tree as f9b3e34) in the accepted-merges list (his yes 1 Jan 2027, D2409). No product or extension line changes. Each list change was read by a fresh sub-agent with no stake (no fault) and passed the commit gate. d93b94a changes only the working and asks records."
 }
