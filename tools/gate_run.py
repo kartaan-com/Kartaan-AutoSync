@@ -607,12 +607,13 @@ class History:
         """`pr_tip` merged onto `onto` with the button's own untagged note."""
         self._must(["git", "checkout", "-q", "-B", "%s/%s" % (THE_PROBE, branch),
                     onto], self.where)
-        way = ["-s", "ours"] if drop_main else []
         self._must(["git", "-c", "user.name=probe", "-c", "user.email=probe@probe",
                     "-c", "core.hooksPath=%s" % str(self.nohooks).replace("\\", "/"),
-                    "merge", "--no-ff", "--no-commit", "-q"] + way + [self.pr_tip],
+                    "merge", "--no-ff", "--no-commit", "-q", self.pr_tip],
                    self.where)
         if drop_main:
+            # The branch's files, whole: main's changes are dropped from the result,
+            # though main's commit stays a parent.
             self._must(["git", "read-tree", "-u", "--reset", self.pr_tip], self.where)
         if extra:
             (self.where / ("%s-%s.js" % (THE_PROBE, extra))).write_text(
