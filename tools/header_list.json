@@ -1,0 +1,5668 @@
+{
+ "headers": [
+  {
+   "report_id": "fk_orders",
+   "sheet_id": "Orders",
+   "header_hash": "ac7eb71ba674d341c37c2d89ccd9a3f1028d6db2f93855569927072c89adfc46",
+   "columns": [
+    {
+     "header": "order_item_id",
+     "key": "order_item_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "order_id",
+     "key": "order_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "fulfilment_source",
+     "key": "fulfilment_source",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "fulfilment_type",
+     "key": "fulfilment_type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "order_date",
+     "key": "order_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "order_approval_date",
+     "key": "order_approval_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "order_item_status",
+     "key": "order_item_status",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "sku",
+     "key": "sku",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "fsn",
+     "key": "fsn",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "product_title",
+     "key": "product_title",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "quantity",
+     "key": "quantity",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "serial_no_imei",
+     "key": "serial_no_imei",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "delivery_logistics_partner",
+     "key": "delivery_logistics_partner",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "pickup_logistics_partner",
+     "key": "pickup_logistics_partner",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "delivery_tracking_id",
+     "key": "delivery_tracking_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "forward_logistics_form",
+     "key": "forward_logistics_form",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "forward_logistics_form_no",
+     "key": "forward_logistics_form_no",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "order_cancellation_date",
+     "key": "order_cancellation_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "cancellation_reason",
+     "key": "cancellation_reason",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "cancellation_sub_reason",
+     "key": "cancellation_sub_reason",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "order_return_approval_date",
+     "key": "order_return_approval_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "return_id",
+     "key": "return_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "return_reason",
+     "key": "return_reason",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "return_sub_reason",
+     "key": "return_sub_reason",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "procurement_dispatch_sla",
+     "key": "procurement_dispatch_sla",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "dispatch_after_date",
+     "key": "dispatch_after_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "dispatch_by_date",
+     "key": "dispatch_by_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "order_ready_for_dispatch_on_date",
+     "key": "order_ready_for_dispatch_on_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "dispatched_date",
+     "key": "dispatched_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "dispatch_sla_breached",
+     "key": "dispatch_sla_breached",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "seller_pickup_reattempts",
+     "key": "seller_pickup_reattempts",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "delivery_sla",
+     "key": "delivery_sla",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "deliver_by_date",
+     "key": "deliver_by_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "order_delivery_date",
+     "key": "order_delivery_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "delivery_sla_breached",
+     "key": "delivery_sla_breached",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "order_service_completion_date",
+     "key": "order_service_completion_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "service_by_date",
+     "key": "service_by_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "service_completion_sla",
+     "key": "service_completion_sla",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "service_sla_breached",
+     "key": "service_sla_breached",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_returns",
+   "sheet_id": "",
+   "header_hash": "f3e18fc5e913c41ac076d7ce6075728fb9c0911c0da1acd4248c1a9269ac7c56",
+   "columns": [
+    {
+     "header": "Location ID",
+     "key": "location_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Order ID",
+     "key": "order_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Order Item ID",
+     "key": "order_item_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Return ID",
+     "key": "return_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Tracking ID",
+     "key": "tracking_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Shipment ID",
+     "key": "shipment_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Replacement Order Item ID",
+     "key": "replacement_order_item_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "SKU",
+     "key": "sku",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "FSN",
+     "key": "fsn",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Product",
+     "key": "product",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Total Price",
+     "key": "total_price",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Quantity",
+     "key": "quantity",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "FF Type",
+     "key": "ff_type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Return Requested Date",
+     "key": "return_requested_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Return Approval Date",
+     "key": "return_approval_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Completed Date",
+     "key": "completed_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Out For Delivery Date",
+     "key": "out_for_delivery_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Return Delivery Promise Date",
+     "key": "return_delivery_promise_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Picked Up Date",
+     "key": "picked_up_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Shipment Type",
+     "key": "shipment_type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Return Status",
+     "key": "return_status",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Completion Status",
+     "key": "completion_status",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Return Type",
+     "key": "return_type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Return Reason",
+     "key": "return_reason",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Return Sub-reason",
+     "key": "return_sub_reason",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Comments",
+     "key": "comments",
+     "occurrence": 1,
+     "class": "free text"
+    },
+    {
+     "header": "Vendor Name",
+     "key": "vendor_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Location Name",
+     "key": "location_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Flyer Status",
+     "key": "flyer_status",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Flyer Captured",
+     "key": "flyer_captured",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Flyer Actual",
+     "key": "flyer_actual",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Delivery Proof Time",
+     "key": "delivery_proof_time",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "OBD Eligible",
+     "key": "obd_eligible",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "OBD Status",
+     "key": "obd_status",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "OBD Remarks",
+     "key": "obd_remarks",
+     "occurrence": 1,
+     "class": "free text"
+    },
+    {
+     "header": "Delivery Proof OTC",
+     "key": "delivery_proof_otc",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Bag Tracking ID",
+     "key": "bag_tracking_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Order Type",
+     "key": "order_type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Customer GSTIN",
+     "key": "customer_gstin",
+     "occurrence": 1,
+     "class": "buyer field"
+    },
+    {
+     "header": "Customer Company Name",
+     "key": "customer_company_name",
+     "occurrence": 1,
+     "class": "buyer field"
+    },
+    {
+     "header": "IRN Number",
+     "key": "irn_number",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Invoice Number",
+     "key": "invoice_number",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Invoice Date",
+     "key": "invoice_date",
+     "occurrence": 1,
+     "class": "tax field"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_payments",
+   "sheet_id": "Orders",
+   "header_hash": "a5d40482f40bfc16235ebea04f2cbe7ccc650a910231b3d1884f95d3f049bd18",
+   "columns": [
+    {
+     "header": "NEFT ID",
+     "key": "neft_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Neft Type",
+     "key": "neft_type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": " Payment Date",
+     "key": "payment_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Bank Settlement Value (Rs.) \n= SUM(J:R)",
+     "key": "bank_settlement_value_rs_sum_j_r",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Input GST + TCS Credits (Rs.)\n[GST+TCS]",
+     "key": "input_gst_tcs_credits_rs_gst_tcs",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Income Tax Credits (Rs.)\n[TDS]",
+     "key": "income_tax_credits_rs_tds",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Order ID",
+     "key": "order_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Order item ID",
+     "key": "order_item_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Sale Amount (Rs.)",
+     "key": "sale_amount_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Total Offer Amount (Rs.)",
+     "key": "total_offer_amount_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "My share (Rs.)",
+     "key": "my_share_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Customer Add-ons Amount (Rs.)",
+     "key": "customer_add_ons_amount_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Marketplace Fee (Rs.)\n= SUM (V:AI)",
+     "key": "marketplace_fee_rs_sum_v_ai",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Taxes (Rs.)",
+     "key": "taxes_rs",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Offer Adjustments (Rs.)",
+     "key": "offer_adjustments_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Protection Fund (Rs.)",
+     "key": "protection_fund_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Refund (Rs.)",
+     "key": "refund_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 2,
+     "class": "other"
+    },
+    {
+     "header": "Tier",
+     "key": "tier",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Commission Rate (%)",
+     "key": "commission_rate",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Commission (Rs.)",
+     "key": "commission_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Fixed Fee  (Rs.)",
+     "key": "fixed_fee_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Collection Fee (Rs.)",
+     "key": "collection_fee_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Pick And Pack Fee (Rs.)",
+     "key": "pick_and_pack_fee_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Shipping Fee (Rs.)",
+     "key": "shipping_fee_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Reverse Shipping Fee (Rs.)",
+     "key": "reverse_shipping_fee_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "No Cost Emi Fee Reimbursement(Rs.)",
+     "key": "no_cost_emi_fee_reimbursement_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Installation Fee (Rs.)",
+     "key": "installation_fee_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Tech Visit Fee (Rs.)",
+     "key": "tech_visit_fee_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Uninstallation & Packaging Fee (Rs.)",
+     "key": "uninstallation_packaging_fee_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Customer Add-ons Amount Recovery (Rs.)",
+     "key": "customer_add_ons_amount_recovery_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Franchise Fee (Rs.)",
+     "key": "franchise_fee_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Shopsy Marketing Fee (Rs.)",
+     "key": "shopsy_marketing_fee_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Product Cancellation Fee (Rs.)",
+     "key": "product_cancellation_fee_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 3,
+     "class": "other"
+    },
+    {
+     "header": "TCS (Rs.)",
+     "key": "tcs_rs",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "TDS (Rs.)",
+     "key": "tds_rs",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "GST on MP Fees (Rs.)",
+     "key": "gst_on_mp_fees_rs",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 4,
+     "class": "other"
+    },
+    {
+     "header": "Offer amount settled as Discount in MP Fee (Rs.)",
+     "key": "offer_amount_settled_as_discount_in_mp_fee_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Item GST Rate (%)",
+     "key": "item_gst_rate",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Discount in MP fees (Rs.) \n[AO/(1+AP/100)]",
+     "key": "discount_in_mp_fees_rs_ao_1_ap_100",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "GST on Discount (Rs.) \n[18%*AQ]",
+     "key": "gst_on_discount_rs_18_aq",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Total Discount in MP Fee (Rs.) \n[AQ + AR]",
+     "key": "total_discount_in_mp_fee_rs_aq_ar",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Offer Adjustment (Rs.) \n[AS+AO]",
+     "key": "offer_adjustment_rs_as_ao",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 5,
+     "class": "other"
+    },
+    {
+     "header": "Dead Weight (kgs)",
+     "key": "dead_weight_kgs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Length*Breadth*Height",
+     "key": "length_breadth_height",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Volumetric Weight (kgs)",
+     "key": "volumetric_weight_kgs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Chargeable Weight Source",
+     "key": "chargeable_weight_source",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Chargeable Weight Type",
+     "key": "chargeable_weight_type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Chargeable Wt. Slab (In Kgs)",
+     "key": "chargeable_wt_slab_in_kgs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Shipping Zone",
+     "key": "shipping_zone",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 6,
+     "class": "other"
+    },
+    {
+     "header": "Order Date",
+     "key": "order_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Dispatch Date",
+     "key": "dispatch_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Fulfilment Type",
+     "key": "fulfilment_type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Seller SKU",
+     "key": "seller_sku",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Quantity",
+     "key": "quantity",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Product Sub Category",
+     "key": "product_sub_category",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Additional Information",
+     "key": "additional_information",
+     "occurrence": 1,
+     "class": "free text"
+    },
+    {
+     "header": "Return Type",
+     "key": "return_type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Shopsy Order",
+     "key": "shopsy_order",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Item Return Status",
+     "key": "item_return_status",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 7,
+     "class": "other"
+    },
+    {
+     "header": "Invoice ID",
+     "key": "invoice_id",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Invoice Date",
+     "key": "invoice_date",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 8,
+     "class": "other"
+    },
+    {
+     "header": "Sale Amount",
+     "key": "sale_amount",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Total Offer Amount",
+     "key": "total_offer_amount",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 9,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 10,
+     "class": "other"
+    },
+    {
+     "header": "My Share",
+     "key": "my_share",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_payments",
+   "sheet_id": "MP Fee Rebate",
+   "header_hash": "ede133601158c0f3c5e86ea71c10df147246f0373acf91165dc50338e60f206a",
+   "columns": [
+    {
+     "header": "NEFT ID",
+     "key": "neft_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Neft Type",
+     "key": "neft_type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": " Payment Date",
+     "key": "payment_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Settlement Value (Rs.)",
+     "key": "settlement_value_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "SKU",
+     "key": "sku",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Order ID",
+     "key": "order_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Order item ID",
+     "key": "order_item_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Order Date",
+     "key": "order_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Rebate Processing Date",
+     "key": "rebate_processing_date",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_payments",
+   "sheet_id": "Non_Order_SPF",
+   "header_hash": "e8ed6b151074e991ad2b1c4f57f1a9bcc8c13a0f12a436de3e0dfce6c39573ff",
+   "columns": [
+    {
+     "header": "NEFT ID",
+     "key": "neft_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Payment Date",
+     "key": "payment_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Settlement Value (Rs.)",
+     "key": "settlement_value_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Claim ID",
+     "key": "claim_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Protection Reason",
+     "key": "protection_reason",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 2,
+     "class": "other"
+    },
+    {
+     "header": "Seller SKU",
+     "key": "seller_sku",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "FSN",
+     "key": "fsn",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Selling Price (Rs.)",
+     "key": "selling_price_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Warehouse ID",
+     "key": "warehouse_id",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_payments",
+   "sheet_id": "Storage_Recall",
+   "header_hash": "960a09f2371ed85f0f8a235ae239b274896117cac731b0223ec851327c0a1a95",
+   "columns": [
+    {
+     "header": "NEFT ID",
+     "key": "neft_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Payment Date",
+     "key": "payment_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Settlement Value(Rs.) \n= SUM(J:K)",
+     "key": "settlement_value_rs_sum_j_k",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Service Name",
+     "key": "service_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Listing ID ",
+     "key": "listing_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Recall ID",
+     "key": "recall_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": " WareHouse State Code",
+     "key": "warehouse_state_code",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "FSN",
+     "key": "fsn",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "MarketPlaceFees(Rs.)",
+     "key": "marketplacefees_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "GST on Storage & Recall Fees(Rs.)",
+     "key": "gst_on_storage_recall_fees_rs",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 2,
+     "class": "other"
+    },
+    {
+     "header": "Removal Fee Units",
+     "key": "removal_fee_units",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Removal Fee",
+     "key": "removal_fee",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Storage Fee Units",
+     "key": "storage_fee_units",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Storage Fee (upto Jun 30, 2016)",
+     "key": "storage_fee_upto_jun_30_2016",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Sellable Regular Storage Units",
+     "key": "sellable_regular_storage_units",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Sellable Regular Storage",
+     "key": "sellable_regular_storage",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Unsellable Regular Storage Units",
+     "key": "unsellable_regular_storage_units",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Unsellable Regular Storage",
+     "key": "unsellable_regular_storage",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 3,
+     "class": "other"
+    },
+    {
+     "header": "Product Sub Category",
+     "key": "product_sub_category",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Dead Weight (In Kgs)",
+     "key": "dead_weight_in_kgs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Length*Breadth*Height",
+     "key": "length_breadth_height",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Volumetric Weight(In Kgs)",
+     "key": "volumetric_weight_in_kgs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Chargeable Wt. Slab (In Kgs)",
+     "key": "chargeable_wt_slab_in_kgs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Chargeable Weight Type",
+     "key": "chargeable_weight_type",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_payments",
+   "sheet_id": "Value Added Services",
+   "header_hash": "d95a6f5eb68f37761386c8f552d8f300dae88c35917c7003bfaab34c42f57849",
+   "columns": [
+    {
+     "header": "NEFT ID",
+     "key": "neft_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Payment Date",
+     "key": "payment_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Settlement Value(Rs.) ",
+     "key": "settlement_value_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Service Name",
+     "key": "service_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Service Details",
+     "key": "service_details",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Service Order ID",
+     "key": "service_order_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Purchase Date",
+     "key": "purchase_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Total Amount (Rs.)",
+     "key": "total_amount_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 2,
+     "class": "other"
+    },
+    {
+     "header": "Service Amount (Rs.)",
+     "key": "service_amount_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "GST on Service Amount (Rs.)",
+     "key": "gst_on_service_amount_rs",
+     "occurrence": 1,
+     "class": "tax field"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_payments",
+   "sheet_id": "Support Services Services",
+   "header_hash": "d95a6f5eb68f37761386c8f552d8f300dae88c35917c7003bfaab34c42f57849",
+   "columns": [
+    {
+     "header": "NEFT ID",
+     "key": "neft_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Payment Date",
+     "key": "payment_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Settlement Value(Rs.) ",
+     "key": "settlement_value_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Service Name",
+     "key": "service_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Service Details",
+     "key": "service_details",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Service Order ID",
+     "key": "service_order_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Purchase Date",
+     "key": "purchase_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Total Amount (Rs.)",
+     "key": "total_amount_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 2,
+     "class": "other"
+    },
+    {
+     "header": "Service Amount (Rs.)",
+     "key": "service_amount_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "GST on Service Amount (Rs.)",
+     "key": "gst_on_service_amount_rs",
+     "occurrence": 1,
+     "class": "tax field"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_payments",
+   "sheet_id": "Fines",
+   "header_hash": "8a388d07692add75d637fbe0b7be6d1da7953031f829b77b1dc90e07ded1928c",
+   "columns": [
+    {
+     "header": "NEFT ID",
+     "key": "neft_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Payment Date",
+     "key": "payment_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Settlement Value(Rs.) ",
+     "key": "settlement_value_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Transaction Name",
+     "key": "transaction_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Transaction Details",
+     "key": "transaction_details",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Transaction ID",
+     "key": "transaction_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Transaction Date",
+     "key": "transaction_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Total Amount (Rs.)",
+     "key": "total_amount_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 2,
+     "class": "other"
+    },
+    {
+     "header": "Amount (Rs.)",
+     "key": "amount_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "GST on Amount (Rs.)",
+     "key": "gst_on_amount_rs",
+     "occurrence": 1,
+     "class": "tax field"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_payments",
+   "sheet_id": "Google Ads Services",
+   "header_hash": "d95a6f5eb68f37761386c8f552d8f300dae88c35917c7003bfaab34c42f57849",
+   "columns": [
+    {
+     "header": "NEFT ID",
+     "key": "neft_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Payment Date",
+     "key": "payment_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Settlement Value(Rs.) ",
+     "key": "settlement_value_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Service Name",
+     "key": "service_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Service Details",
+     "key": "service_details",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Service Order ID",
+     "key": "service_order_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Purchase Date",
+     "key": "purchase_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Total Amount (Rs.)",
+     "key": "total_amount_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 2,
+     "class": "other"
+    },
+    {
+     "header": "Service Amount (Rs.)",
+     "key": "service_amount_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "GST on Service Amount (Rs.)",
+     "key": "gst_on_service_amount_rs",
+     "occurrence": 1,
+     "class": "tax field"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_payments",
+   "sheet_id": "Review Accelerator Services",
+   "header_hash": "d95a6f5eb68f37761386c8f552d8f300dae88c35917c7003bfaab34c42f57849",
+   "columns": [
+    {
+     "header": "NEFT ID",
+     "key": "neft_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Payment Date",
+     "key": "payment_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Settlement Value(Rs.) ",
+     "key": "settlement_value_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Service Name",
+     "key": "service_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Service Details",
+     "key": "service_details",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Service Order ID",
+     "key": "service_order_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Purchase Date",
+     "key": "purchase_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Total Amount (Rs.)",
+     "key": "total_amount_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 2,
+     "class": "other"
+    },
+    {
+     "header": "Service Amount (Rs.)",
+     "key": "service_amount_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "GST on Service Amount (Rs.)",
+     "key": "gst_on_service_amount_rs",
+     "occurrence": 1,
+     "class": "tax field"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_payments",
+   "sheet_id": "Insight Subscription Services",
+   "header_hash": "d95a6f5eb68f37761386c8f552d8f300dae88c35917c7003bfaab34c42f57849",
+   "columns": [
+    {
+     "header": "NEFT ID",
+     "key": "neft_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Payment Date",
+     "key": "payment_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Settlement Value(Rs.) ",
+     "key": "settlement_value_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Service Name",
+     "key": "service_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Service Details",
+     "key": "service_details",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Service Order ID",
+     "key": "service_order_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Purchase Date",
+     "key": "purchase_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Total Amount (Rs.)",
+     "key": "total_amount_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 2,
+     "class": "other"
+    },
+    {
+     "header": "Service Amount (Rs.)",
+     "key": "service_amount_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "GST on Service Amount (Rs.)",
+     "key": "gst_on_service_amount_rs",
+     "occurrence": 1,
+     "class": "tax field"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_payments",
+   "sheet_id": "Ads",
+   "header_hash": "269789b2c80174d6a7499c12847bf35f8e77c705a20d4496b383ff2472b7f5fb",
+   "columns": [
+    {
+     "header": "NEFT ID",
+     "key": "neft_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Payment Date",
+     "key": "payment_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Settlement Value (Rs.) = SUM(G:K)",
+     "key": "settlement_value_rs_sum_g_k",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Type",
+     "key": "type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Campaign / Transaction ID",
+     "key": "campaign_transaction_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Wallet Redeem (Rs.)",
+     "key": "wallet_redeem_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Wallet Redeem Reversal (Rs.)",
+     "key": "wallet_redeem_reversal_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Wallet Topup (Rs.)",
+     "key": "wallet_topup_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Wallet Refund (Rs.)",
+     "key": "wallet_refund_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "GST on Ads Fees (Rs.)",
+     "key": "gst_on_ads_fees_rs",
+     "occurrence": 1,
+     "class": "tax field"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_payments",
+   "sheet_id": "TCS_Recovery",
+   "header_hash": "168fdff5517836c8643aaf2d149bd729323aaf40cf424733b0d47de9951a542f",
+   "columns": [
+    {
+     "header": "NEFT ID",
+     "key": "neft_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Settlement Type",
+     "key": "settlement_type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Settlement Value (Rs.)",
+     "key": "settlement_value_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Service Order ID",
+     "key": "service_order_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Purchase Date",
+     "key": "purchase_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Recovery Month",
+     "key": "recovery_month",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_payments",
+   "sheet_id": "TDS",
+   "header_hash": "d2b54a94af3403da8a423eaeecacec3791ea5a3109841fa40b162420c5da77ca",
+   "columns": [
+    {
+     "header": "NEFT ID",
+     "key": "neft_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Payment Date",
+     "key": "payment_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Settlement Value (Rs.)",
+     "key": "settlement_value_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "ID",
+     "key": "id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Claim Date",
+     "key": "claim_date",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_payments",
+   "sheet_id": "GST_Details",
+   "header_hash": "bf1bce19271af532734481a02de2b089a644f8cb7d3626a5f54ce26432d03e98",
+   "columns": [
+    {
+     "header": "Service Type",
+     "key": "service_type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Neft Id",
+     "key": "neft_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Order Item ID/ Listing ID/ Campaign ID/Transaction ID/ Service Order ID",
+     "key": "order_item_id_listing_id_campaign_id_transaction_id_service_order_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Recall ID",
+     "key": "recall_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Warehouse State Code",
+     "key": "warehouse_state_code",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Fee Name",
+     "key": "fee_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Fee Amount (Rs.)",
+     "key": "fee_amount_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Fee Waiver (Rs.)",
+     "key": "fee_waiver_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "CGST Rate",
+     "key": "cgst_rate",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "SGST/UTGST Rate",
+     "key": "sgst_utgst_rate",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "IGST Rate",
+     "key": "igst_rate",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "CGST Amount",
+     "key": "cgst_amount",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "SGST/UTGST Amount",
+     "key": "sgst_utgst_amount",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "IGST Amount",
+     "key": "igst_amount",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "",
+     "key": "blank",
+     "occurrence": 2,
+     "class": "other"
+    },
+    {
+     "header": "Amount (Rs.)",
+     "key": "amount_rs",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_claims",
+   "sheet_id": "Seller Claims",
+   "header_hash": "61ff487cb18af9885b988f5715d0609b72cbb0268a5b7f021f6c185080a93174",
+   "columns": [
+    {
+     "header": "S.No.",
+     "key": "s_no",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Claim ID ",
+     "key": "claim_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Incident Id",
+     "key": "incident_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Order Id",
+     "key": "order_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Order Item ID",
+     "key": "order_item_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Created At",
+     "key": "created_at",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Updated at",
+     "key": "updated_at",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Claim Status",
+     "key": "claim_status",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Approved Amount",
+     "key": "approved_amount",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Not Approved Reason",
+     "key": "not_approved_reason",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_claims",
+   "sheet_id": "Auto-Approved Claims",
+   "header_hash": "03d87a875c2e531accb7a50d5dcc34e0b1dfa2cf1eefd162d0527f7b2f126c38",
+   "columns": [
+    {
+     "header": "S.No.",
+     "key": "s_no",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Auto-Claim Reason",
+     "key": "auto_claim_reason",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Claim ID ",
+     "key": "claim_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Order Id",
+     "key": "order_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Order Item ID",
+     "key": "order_item_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Claim Processing Date",
+     "key": "claim_processing_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Claim Status",
+     "key": "claim_status",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Approved Amount",
+     "key": "approved_amount",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Pay/Recovery",
+     "key": "pay_recovery",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_views",
+   "sheet_id": "Search Traffic Report",
+   "header_hash": "32166839c56046f526f4143fdc3b3302e9eefc647ef8244e5cbec4ff45c34f88",
+   "columns": [
+    {
+     "header": "Listing Id",
+     "key": "listing_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "SKU Id",
+     "key": "sku_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Product Title",
+     "key": "product_title",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Category",
+     "key": "category",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Brand",
+     "key": "brand",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Vertical",
+     "key": "vertical",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Impression Date",
+     "key": "impression_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Revenue",
+     "key": "revenue",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Product Views",
+     "key": "product_views",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Product Clicks",
+     "key": "product_clicks",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Sales",
+     "key": "sales",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Click Through Rate",
+     "key": "click_through_rate",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Conversion Rate",
+     "key": "conversion_rate",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Average Selling Price",
+     "key": "average_selling_price",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_quality_insights",
+   "sheet_id": "Customer Return Insight Report",
+   "header_hash": "aa567ae077fe6345bccc7358521c40effa28d4dc78c78530e832f0fcd4116f6e",
+   "columns": [
+    {
+     "header": "Category",
+     "key": "category",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Vertical",
+     "key": "vertical",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Item Id",
+     "key": "item_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "FSN",
+     "key": "fsn",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Listing Id",
+     "key": "listing_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "SKU Id",
+     "key": "sku_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Product Title",
+     "key": "product_title",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Listing Quality Grade",
+     "key": "listing_quality_grade",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "F-Assured Status",
+     "key": "f_assured_status",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Customer Reviews & Comments",
+     "key": "customer_reviews_comments",
+     "occurrence": 1,
+     "class": "free text"
+    },
+    {
+     "header": "Listings At Risk?",
+     "key": "listings_at_risk",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "GMV Loss",
+     "key": "gmv_loss",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Units Sold & Delivered to Customers",
+     "key": "units_sold_delivered_to_customers",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Quality Returned Units (RVP)",
+     "key": "quality_returned_units_rvp",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Avg. Quality Returns % (RVP%)",
+     "key": "avg_quality_returns_rvp",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Avg. DDMM Returns % (damaged, defective, missing, misshipments returns%)",
+     "key": "avg_ddmm_returns_damaged_defective_missing_misshipments_returns",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Quality RVP% Threshold",
+     "key": "quality_rvp_threshold",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "DDMM RVP % Threshold",
+     "key": "ddmm_rvp_threshold",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Last 1 Month Number of Returned Units",
+     "key": "last_1_month_number_of_returned_units",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Last 1 Month Avg. Returns % (RVP%)",
+     "key": "last_1_month_avg_returns_rvp",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Last 3 Months Number of Returned Units",
+     "key": "last_3_months_number_of_returned_units",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Last 3 Months Avg. Returns % (RVP%)",
+     "key": "last_3_months_avg_returns_rvp",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Last 6 Months Number of Returned Units",
+     "key": "last_6_months_number_of_returned_units",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Last 6 Months Avg. Returns % (RVP%)",
+     "key": "last_6_months_avg_returns_rvp",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Total Number of Ratings Received",
+     "key": "total_number_of_ratings_received",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Average Product Rating",
+     "key": "average_product_rating",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Suppression Threshold for Ratings",
+     "key": "suppression_threshold_for_ratings",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Deactivation Threshold for Ratings",
+     "key": "deactivation_threshold_for_ratings",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Last 1 Month Number of Ratings Received",
+     "key": "last_1_month_number_of_ratings_received",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Last 1 Month Avg. Rating",
+     "key": "last_1_month_avg_rating",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Last 3 Months Number of Ratings Received",
+     "key": "last_3_months_number_of_ratings_received",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Last 3 Months Avg. Rating",
+     "key": "last_3_months_avg_rating",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Last 6 Months Number of Ratings Received",
+     "key": "last_6_months_number_of_ratings_received",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Last 6 Months Avg. Rating",
+     "key": "last_6_months_avg_rating",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Last 12 Months Number of Ratings Received",
+     "key": "last_12_months_number_of_ratings_received",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Last 12 Months Avg. Rating",
+     "key": "last_12_months_avg_rating",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_listings",
+   "sheet_id": "listing-ui-gro",
+   "header_hash": "a8270c776f900bcc3306506805019c3500df3fffd46a57bb62d5caafde681312",
+   "columns": [
+    {
+     "header": "Product Title",
+     "key": "product_title",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Seller SKU Id",
+     "key": "seller_sku_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Processing errors (if any)",
+     "key": "processing_errors_if_any",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Sub-category",
+     "key": "sub_category",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Flipkart Serial Number",
+     "key": "flipkart_serial_number",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Listing ID",
+     "key": "listing_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Listing Status",
+     "key": "listing_status",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Inactive Reason",
+     "key": "inactive_reason",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "MRP",
+     "key": "mrp",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Bank Settlement",
+     "key": "bank_settlement",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Your Selling Price",
+     "key": "your_selling_price",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Minimum Order Quantity",
+     "key": "minimum_order_quantity",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Benchmark Price",
+     "key": "benchmark_price",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Fulfillment By",
+     "key": "fulfillment_by",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "System Stock count",
+     "key": "system_stock_count",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Your Stock Count",
+     "key": "your_stock_count",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Procurement SLA",
+     "key": "procurement_sla",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Procurement Type",
+     "key": "procurement_type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Package Length - Length of the package in cms",
+     "key": "package_length_length_of_the_package_in_cms",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Package Breadth - Breadth of the package in cms",
+     "key": "package_breadth_breadth_of_the_package_in_cms",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Package Height - Height of the package in cms",
+     "key": "package_height_height_of_the_package_in_cms",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Package Weight - Weight of the package in Kgs",
+     "key": "package_weight_weight_of_the_package_in_kgs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Local Delivery Charge to Customer (per qty)",
+     "key": "local_delivery_charge_to_customer_per_qty",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Zonal Delivery Charge to Customer (per qty)",
+     "key": "zonal_delivery_charge_to_customer_per_qty",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "National Delivery Charge to Customer (per qty)",
+     "key": "national_delivery_charge_to_customer_per_qty",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Harmonized System Nomenclature - HSN",
+     "key": "harmonized_system_nomenclature_hsn",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Tax Code",
+     "key": "tax_code",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Luxury Cess Tax Rate",
+     "key": "luxury_cess_tax_rate",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Country of Origin ISO code",
+     "key": "country_of_origin_iso_code",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Manufacturer Details",
+     "key": "manufacturer_details",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Importer Details",
+     "key": "importer_details",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Packer Details",
+     "key": "packer_details",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Date of Manufacture in dd/MM/yyyy",
+     "key": "date_of_manufacture_in_dd_mm_yyyy",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Shelf Life in Months",
+     "key": "shelf_life_in_months",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Ignore warnings",
+     "key": "ignore_warnings",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Listing Archival",
+     "key": "listing_archival",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_ads_daily",
+   "sheet_id": "",
+   "header_hash": "76b472e10f410adcbaba7adb4a36191f40d02a845984d15a81114075f790738f",
+   "columns": [
+    {
+     "header": "Campaign ID",
+     "key": "campaign_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Campaign Name",
+     "key": "campaign_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Date",
+     "key": "date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Ad Spend",
+     "key": "ad_spend",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Views",
+     "key": "views",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Clicks",
+     "key": "clicks",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Total converted units",
+     "key": "total_converted_units",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Total Revenue (Rs.)",
+     "key": "total_revenue_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "ROI",
+     "key": "roi",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_ads_placements",
+   "sheet_id": "",
+   "header_hash": "943e16d8e999a8e7000f422f7f8510c6d3def73251716f50efb590e695378d97",
+   "columns": [
+    {
+     "header": "Campaign ID",
+     "key": "campaign_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Campaign Name",
+     "key": "campaign_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "AdGroup Name",
+     "key": "adgroup_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Placement Type",
+     "key": "placement_type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Views",
+     "key": "views",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Clicks",
+     "key": "clicks",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Click Through Rate in %",
+     "key": "click_through_rate_in",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Average CPC",
+     "key": "average_cpc",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Conversion Rate",
+     "key": "conversion_rate",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Ad Spend",
+     "key": "ad_spend",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Direct Units Sold",
+     "key": "direct_units_sold",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Indirect Units Sold",
+     "key": "indirect_units_sold",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Direct Revenue",
+     "key": "direct_revenue",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Indirect Revenue",
+     "key": "indirect_revenue",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "ROI",
+     "key": "roi",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_ads_overall",
+   "sheet_id": "",
+   "header_hash": "d45adc1bb9eeed681b2f3996560c77d990ae598b649e6698894523ff1abc199f",
+   "columns": [
+    {
+     "header": "Campaign ID",
+     "key": "campaign_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "AdGroup Name",
+     "key": "adgroup_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Listing ID",
+     "key": "listing_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Product Name",
+     "key": "product_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Sku Id",
+     "key": "sku_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "AdGroup CPC",
+     "key": "adgroup_cpc",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Views",
+     "key": "views",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Clicks",
+     "key": "clicks",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Click Through Rate in %",
+     "key": "click_through_rate_in",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Total converted units",
+     "key": "total_converted_units",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Ad Spend",
+     "key": "ad_spend",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Total Revenue (Rs.)",
+     "key": "total_revenue_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Direct Units Sold",
+     "key": "direct_units_sold",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Direct Revenue",
+     "key": "direct_revenue",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Indirect Units Sold",
+     "key": "indirect_units_sold",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Indirect Revenue",
+     "key": "indirect_revenue",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "ROI",
+     "key": "roi",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_ads_search",
+   "sheet_id": "",
+   "header_hash": "f04ef3e9abe7d19b4d65b1c6d9ac0b4209f4863a262ba7c66e756a3bee5c6bcd",
+   "columns": [
+    {
+     "header": "AdGroup ID",
+     "key": "adgroup_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "AdGroup Name",
+     "key": "adgroup_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Campaign ID",
+     "key": "campaign_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Campaign Name",
+     "key": "campaign_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Query",
+     "key": "query",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Views",
+     "key": "views",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Clicks",
+     "key": "clicks",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Average CPC",
+     "key": "average_cpc",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Click Through Rate in %",
+     "key": "click_through_rate_in",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": " Direct Units Sold",
+     "key": "direct_units_sold",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Indirect Units Sold",
+     "key": "indirect_units_sold",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Direct Conversion Rate in %",
+     "key": "direct_conversion_rate_in",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Indirect Conversion Rate in %",
+     "key": "indirect_conversion_rate_in",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Direct Revenue",
+     "key": "direct_revenue",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Indirect Revenue",
+     "key": "indirect_revenue",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "ROI",
+     "key": "roi",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "SUM(cost)",
+     "key": "sum_cost",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "fk_ads_orders",
+   "sheet_id": "",
+   "header_hash": "eecf454a6b1363701076c29bde4d786ac61c05aa1a6d6b0b6453ec8ad2560102",
+   "columns": [
+    {
+     "header": "Campaign ID",
+     "key": "campaign_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "AdGroup Name",
+     "key": "adgroup_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Listing ID",
+     "key": "listing_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Product Name",
+     "key": "product_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Advertised FSN ID",
+     "key": "advertised_fsn_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Date",
+     "key": "date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "order_id",
+     "key": "order_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "AdGroup CPC",
+     "key": "adgroup_cpc",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Expected ROI",
+     "key": "expected_roi",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Purchased FSN ID",
+     "key": "purchased_fsn_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Total Revenue (Rs.)",
+     "key": "total_revenue_rs",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Direct Units Sold",
+     "key": "direct_units_sold",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Indirect Units Sold",
+     "key": "indirect_units_sold",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "me_orders",
+   "sheet_id": "",
+   "header_hash": "779ed50128648c7235f84ab672e979c2ea3ab356a0156c04a86284bfe27ec118",
+   "columns": [
+    {
+     "header": "Reason for Credit Entry",
+     "key": "reason_for_credit_entry",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Sub Order No",
+     "key": "sub_order_no",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Catalog ID",
+     "key": "catalog_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Order Date",
+     "key": "order_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Order source",
+     "key": "order_source",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Customer State",
+     "key": "customer_state",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Product Name",
+     "key": "product_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "SKU",
+     "key": "sku",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Size",
+     "key": "size",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Quantity",
+     "key": "quantity",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Supplier Listed Price (Incl. GST + Commission)",
+     "key": "supplier_listed_price_incl_gst_commission",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Supplier Discounted Price (Incl GST and Commision)",
+     "key": "supplier_discounted_price_incl_gst_and_commision",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Packet Id",
+     "key": "packet_id",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "me_returns",
+   "sheet_id": "",
+   "header_hash": "64dd3fb3264e9384834b00a691a738e2c8069b7d4ec8f80a850f629fb890a6ac",
+   "columns": [
+    {
+     "header": "S No",
+     "key": "s_no",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Product Name",
+     "key": "product_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "SKU",
+     "key": "sku",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Variation",
+     "key": "variation",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Meesho PID",
+     "key": "meesho_pid",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Category",
+     "key": "category",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Qty",
+     "key": "qty",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Order Number",
+     "key": "order_number",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Suborder Number",
+     "key": "suborder_number",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Dispatch Date",
+     "key": "dispatch_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Return Created Date",
+     "key": "return_created_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Type of Return",
+     "key": "type_of_return",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Sub Type",
+     "key": "sub_type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Delivered Date",
+     "key": "delivered_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Courier Partner",
+     "key": "courier_partner",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "AWB Number",
+     "key": "awb_number",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Tracking Link",
+     "key": "tracking_link",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Proof of Delivery",
+     "key": "proof_of_delivery",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Return Price Type",
+     "key": "return_price_type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Return Reason",
+     "key": "return_reason",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Detailed Return Reason",
+     "key": "detailed_return_reason",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "OTP verified at",
+     "key": "otp_verified_at",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "me_payments",
+   "sheet_id": "Order Payments",
+   "header_hash": "dbaf94f4c40ce7b2df473cfa2f50c6e1a9c067bd952db74dbc057ff306574e3e",
+   "columns": [
+    {
+     "header": "Sub Order No",
+     "key": "sub_order_no",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Order Date",
+     "key": "order_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Dispatch Date",
+     "key": "dispatch_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Product Name",
+     "key": "product_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Supplier SKU",
+     "key": "supplier_sku",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Catalog ID",
+     "key": "catalog_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Order source",
+     "key": "order_source",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Live Order Status",
+     "key": "live_order_status",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Product GST %",
+     "key": "product_gst",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Listing Price (Incl. taxes)",
+     "key": "listing_price_incl_taxes",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Quantity",
+     "key": "quantity",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Transaction ID",
+     "key": "transaction_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Payment Date",
+     "key": "payment_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Final Settlement Amount",
+     "key": "final_settlement_amount",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Price Type",
+     "key": "price_type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Total Sale Amount (Incl. Shipping & GST)",
+     "key": "total_sale_amount_incl_shipping_gst",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Total Sale Return Amount (Incl. Shipping & GST)",
+     "key": "total_sale_return_amount_incl_shipping_gst",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Fixed Fee (Incl. GST)",
+     "key": "fixed_fee_incl_gst",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Warehousing fee (inc Gst)",
+     "key": "warehousing_fee_inc_gst",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Return premium (incl GST)",
+     "key": "return_premium_incl_gst",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Return premium (incl GST) of Return",
+     "key": "return_premium_incl_gst_of_return",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Meesho Commission Percentage",
+     "key": "meesho_commission_percentage",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Meesho Commission (Incl. GST)",
+     "key": "meesho_commission_incl_gst",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Meesho gold platform fee (Incl. GST)",
+     "key": "meesho_gold_platform_fee_incl_gst",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Meesho mall platform fee (Incl. GST)",
+     "key": "meesho_mall_platform_fee_incl_gst",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Fixed Fee (Incl. GST)",
+     "key": "fixed_fee_incl_gst",
+     "occurrence": 2,
+     "class": "tax field"
+    },
+    {
+     "header": "Warehousing fee (Incl. GST)",
+     "key": "warehousing_fee_incl_gst",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Return Shipping Charge (Incl. GST)",
+     "key": "return_shipping_charge_incl_gst",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "GST Compensation (PRP Shipping)",
+     "key": "gst_compensation_prp_shipping",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Shipping Charge (Incl. GST)",
+     "key": "shipping_charge_incl_gst",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Other Support Service Charges (Excl. GST)",
+     "key": "other_support_service_charges_excl_gst",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Waivers (Excl. GST)",
+     "key": "waivers_excl_gst",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Net Other Support Service Charges (Excl. GST)",
+     "key": "net_other_support_service_charges_excl_gst",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "GST on Net Other Support Service Charges",
+     "key": "gst_on_net_other_support_service_charges",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "TCS",
+     "key": "tcs",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "TDS Rate %",
+     "key": "tds_rate",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "TDS",
+     "key": "tds",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Compensation",
+     "key": "compensation",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Claims",
+     "key": "claims",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Recovery",
+     "key": "recovery",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Compensation Reason",
+     "key": "compensation_reason",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Claims Reason",
+     "key": "claims_reason",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Recovery Reason",
+     "key": "recovery_reason",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "me_payments",
+   "sheet_id": "Ads Cost",
+   "header_hash": "fe32639312a8b1d8c702e7fb125f02ad6a3e98495c3e29fee1c75636207dc254",
+   "columns": [
+    {
+     "header": "Deduction Duration",
+     "key": "deduction_duration",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Deduction Date",
+     "key": "deduction_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Campaign ID",
+     "key": "campaign_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Ad Cost",
+     "key": "ad_cost",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Credits / Waivers / Discounts",
+     "key": "credits_waivers_discounts",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Ad Cost incl. Credits/Waivers/Discounts",
+     "key": "ad_cost_incl_credits_waivers_discounts",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "GST",
+     "key": "gst",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Total Ads Cost",
+     "key": "total_ads_cost",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "me_payments",
+   "sheet_id": "Referral Payments",
+   "header_hash": "1b20ba3ed899bad850d7ace29c3411a38ac35af6d59dd85f0661f3c7d85092ab",
+   "columns": [
+    {
+     "header": "Reward Id",
+     "key": "reward_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Payment Date",
+     "key": "payment_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Store Name",
+     "key": "store_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Reason",
+     "key": "reason",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Net Referral Amount",
+     "key": "net_referral_amount",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Taxes (GST/TDS)",
+     "key": "taxes_gst_tds",
+     "occurrence": 1,
+     "class": "tax field"
+    }
+   ]
+  },
+  {
+   "report_id": "me_payments",
+   "sheet_id": "Compensation and Recovery",
+   "header_hash": "2106eb405cfb1d982a3bbffc9508228bd76dea74c0813fae606db67551cf793d",
+   "columns": [
+    {
+     "header": "Date",
+     "key": "date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Program Name",
+     "key": "program_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Reason",
+     "key": "reason",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Amount (inc GST) INR",
+     "key": "amount_inc_gst_inr",
+     "occurrence": 1,
+     "class": "tax field"
+    }
+   ]
+  },
+  {
+   "report_id": "me_catalog",
+   "sheet_id": "Inventory-Update-Data-Fill This",
+   "header_hash": "fa2c84251f865f11cb1b4e255e079ca608763e8646e1285b226e6be9bd057ae5",
+   "columns": [
+    {
+     "header": "SERIAL NO",
+     "key": "serial_no",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "CATALOG NAME",
+     "key": "catalog_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "CATALOG ID",
+     "key": "catalog_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "PRODUCT NAME",
+     "key": "product_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "PRODUCT ID",
+     "key": "product_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "STYLE ID",
+     "key": "style_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "VARIATION ID",
+     "key": "variation_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "VARIATION",
+     "key": "variation",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "STOCK",
+     "key": "stock",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "SYSTEM STOCK COUNT",
+     "key": "system_stock_count",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "YOUR STOCK COUNT",
+     "key": "your_stock_count",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "me_views",
+   "sheet_id": "",
+   "header_hash": "0e2c31b2567f882d31c84dd96d3a49372f2798442baff693f8bd06bbfcca93aa",
+   "columns": [
+    {
+     "header": "Catalog name",
+     "key": "catalog_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Catalog ID",
+     "key": "catalog_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Orders (last 30 days)",
+     "key": "orders_last_30_days",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Return % (last 30 days)",
+     "key": "return_last_30_days",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Rating",
+     "key": "rating",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Number of ratings",
+     "key": "number_of_ratings",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "1-2 star ratings",
+     "key": "1_2_star_ratings",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "1-2 star % of all ratings",
+     "key": "1_2_star_of_all_ratings",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Insight",
+     "key": "insight",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Action",
+     "key": "action",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "me_quality",
+   "sheet_id": "",
+   "header_hash": "9fa5975f36a32a8e83e20c6472c72f2cfbc14ebb487a3cbea474ab5d1609ee41",
+   "columns": [
+    {
+     "header": "Catalog name",
+     "key": "catalog_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Catalog ID",
+     "key": "catalog_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Product ID",
+     "key": "product_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "SKU (Style ID)",
+     "key": "sku_style_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Product name",
+     "key": "product_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Variation",
+     "key": "variation",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Stock",
+     "key": "stock",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Orders (last 30 days)",
+     "key": "orders_last_30_days",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Return % (last 30 days)",
+     "key": "return_last_30_days",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Rating",
+     "key": "rating",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Number of ratings",
+     "key": "number_of_ratings",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "1-2 star ratings",
+     "key": "1_2_star_ratings",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "1-2 star % of all ratings",
+     "key": "1_2_star_of_all_ratings",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Insight",
+     "key": "insight",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Action",
+     "key": "action",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "me_ads",
+   "sheet_id": "",
+   "header_hash": "ded8a56126fad9d9b10c3f81b1020fecefdda6b6d1d6fe507df8a0071f6d3c0e",
+   "columns": [
+    {
+     "header": "Date",
+     "key": "date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Campaign ID",
+     "key": "campaign_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Campaign Name",
+     "key": "campaign_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Catalog ID",
+     "key": "catalog_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Category",
+     "key": "category",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Catalog Status",
+     "key": "catalog_status",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Spend",
+     "key": "spend",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Revenue",
+     "key": "revenue",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Orders",
+     "key": "orders",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Views",
+     "key": "views",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Clicks",
+     "key": "clicks",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "CPC",
+     "key": "cpc",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Conversion %",
+     "key": "conversion",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Delivered ROI",
+     "key": "delivered_roi",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Ad Spend Per Order",
+     "key": "ad_spend_per_order",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Current Performance",
+     "key": "current_performance",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Avg Rating",
+     "key": "avg_rating",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Selected Min ROI",
+     "key": "selected_min_roi",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "me_ads_summary",
+   "sheet_id": "",
+   "header_hash": "d417a9a0db4a03e2b62bd69dffba539499fade7dc041beeb5b4d649629b33ecb",
+   "columns": [
+    {
+     "header": "Date",
+     "key": "date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Campaign ID",
+     "key": "campaign_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Campaign Name",
+     "key": "campaign_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Ad Spend",
+     "key": "ad_spend",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Revenue",
+     "key": "revenue",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "ROI",
+     "key": "roi",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Ad Spend Per Order",
+     "key": "ad_spend_per_order",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Views",
+     "key": "views",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Clicks",
+     "key": "clicks",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Orders",
+     "key": "orders",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Conversion %",
+     "key": "conversion",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Avg Order Value",
+     "key": "avg_order_value",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "me_ads_catalog",
+   "sheet_id": "",
+   "header_hash": "ded8a56126fad9d9b10c3f81b1020fecefdda6b6d1d6fe507df8a0071f6d3c0e",
+   "columns": [
+    {
+     "header": "Date",
+     "key": "date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Campaign ID",
+     "key": "campaign_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Campaign Name",
+     "key": "campaign_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Catalog ID",
+     "key": "catalog_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Category",
+     "key": "category",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Catalog Status",
+     "key": "catalog_status",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Spend",
+     "key": "spend",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Revenue",
+     "key": "revenue",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Orders",
+     "key": "orders",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Views",
+     "key": "views",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Clicks",
+     "key": "clicks",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "CPC",
+     "key": "cpc",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Conversion %",
+     "key": "conversion",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Delivered ROI",
+     "key": "delivered_roi",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Ad Spend Per Order",
+     "key": "ad_spend_per_order",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Current Performance",
+     "key": "current_performance",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Avg Rating",
+     "key": "avg_rating",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Selected Min ROI",
+     "key": "selected_min_roi",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "az_orders",
+   "sheet_id": "",
+   "header_hash": "74fce2d84379e92a9bf52e56eaf24d636abbe063e10c8817df923a836e5362e8",
+   "columns": [
+    {
+     "header": "amazon-order-id",
+     "key": "amazon_order_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "merchant-order-id",
+     "key": "merchant_order_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "purchase-date",
+     "key": "purchase_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "last-updated-date",
+     "key": "last_updated_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "order-status",
+     "key": "order_status",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "fulfillment-channel",
+     "key": "fulfillment_channel",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "sales-channel",
+     "key": "sales_channel",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "order-channel",
+     "key": "order_channel",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "url",
+     "key": "url",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "ship-service-level",
+     "key": "ship_service_level",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "product-name",
+     "key": "product_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "sku",
+     "key": "sku",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "asin",
+     "key": "asin",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "item-status",
+     "key": "item_status",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "quantity",
+     "key": "quantity",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "currency",
+     "key": "currency",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "item-price",
+     "key": "item_price",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "item-tax",
+     "key": "item_tax",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "shipping-price",
+     "key": "shipping_price",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "shipping-tax",
+     "key": "shipping_tax",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "gift-wrap-price",
+     "key": "gift_wrap_price",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "gift-wrap-tax",
+     "key": "gift_wrap_tax",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "item-promotion-discount",
+     "key": "item_promotion_discount",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "ship-promotion-discount",
+     "key": "ship_promotion_discount",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "ship-city",
+     "key": "ship_city",
+     "occurrence": 1,
+     "class": "buyer field"
+    },
+    {
+     "header": "ship-state",
+     "key": "ship_state",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "ship-postal-code",
+     "key": "ship_postal_code",
+     "occurrence": 1,
+     "class": "buyer field"
+    },
+    {
+     "header": "ship-country",
+     "key": "ship_country",
+     "occurrence": 1,
+     "class": "buyer field"
+    },
+    {
+     "header": "promotion-ids",
+     "key": "promotion_ids",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "is-business-order",
+     "key": "is_business_order",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "purchase-order-number",
+     "key": "purchase_order_number",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "price-designation",
+     "key": "price_designation",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "is-iba ",
+     "key": "is_iba",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "az_settlements",
+   "sheet_id": "",
+   "header_hash": "943f67b7c342643db8f9c9731c3ffbdc15b8fae02efd25d1b88ce73e50708c68",
+   "columns": [
+    {
+     "header": "settlement-id",
+     "key": "settlement_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "settlement-start-date",
+     "key": "settlement_start_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "settlement-end-date",
+     "key": "settlement_end_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "deposit-date",
+     "key": "deposit_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "total-amount",
+     "key": "total_amount",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "currency",
+     "key": "currency",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "transaction-type",
+     "key": "transaction_type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "order-id",
+     "key": "order_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "merchant-order-id",
+     "key": "merchant_order_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "adjustment-id",
+     "key": "adjustment_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "shipment-id",
+     "key": "shipment_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "marketplace-name",
+     "key": "marketplace_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "amount-type",
+     "key": "amount_type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "amount-description",
+     "key": "amount_description",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "amount",
+     "key": "amount",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "fulfillment-id",
+     "key": "fulfillment_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "posted-date",
+     "key": "posted_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "posted-date-time",
+     "key": "posted_date_time",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "order-item-code",
+     "key": "order_item_code",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "merchant-order-item-id",
+     "key": "merchant_order_item_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "merchant-adjustment-item-id",
+     "key": "merchant_adjustment_item_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "sku",
+     "key": "sku",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "quantity-purchased",
+     "key": "quantity_purchased",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "promotion-id",
+     "key": "promotion_id",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "az_returns",
+   "sheet_id": "",
+   "header_hash": "806ca2c1a3cce0ebdad90b1a36c431aabb058f20345ba42f74b6e30204fa2980",
+   "columns": [
+    {
+     "header": "Order ID",
+     "key": "order_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Order date",
+     "key": "order_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Return request date",
+     "key": "return_request_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Return request status",
+     "key": "return_request_status",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Amazon RMA ID",
+     "key": "amazon_rma_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Merchant RMA ID",
+     "key": "merchant_rma_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Label type",
+     "key": "label_type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Label cost",
+     "key": "label_cost",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Currency code",
+     "key": "currency_code",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Return carrier",
+     "key": "return_carrier",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Tracking ID",
+     "key": "tracking_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Label to be paid by",
+     "key": "label_to_be_paid_by",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "A-to-Z Claim",
+     "key": "a_to_z_claim",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Is prime",
+     "key": "is_prime",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "ASIN",
+     "key": "asin",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Merchant SKU",
+     "key": "merchant_sku",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Item Name",
+     "key": "item_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Return quantity",
+     "key": "return_quantity",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Return Reason",
+     "key": "return_reason",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "In policy",
+     "key": "in_policy",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Return type",
+     "key": "return_type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Resolution",
+     "key": "resolution",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Invoice number",
+     "key": "invoice_number",
+     "occurrence": 1,
+     "class": "tax field"
+    },
+    {
+     "header": "Return delivery date",
+     "key": "return_delivery_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Order Amount",
+     "key": "order_amount",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Order quantity",
+     "key": "order_quantity",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "SafeT Action reason",
+     "key": "safet_action_reason",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "SafeT claim id",
+     "key": "safet_claim_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "SafeT claim state",
+     "key": "safet_claim_state",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "SafeT claim creation time",
+     "key": "safet_claim_creation_time",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "SafeT claim reimbursement amount",
+     "key": "safet_claim_reimbursement_amount",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Refunded Amount",
+     "key": "refunded_amount",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Category",
+     "key": "category",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Order Item ID",
+     "key": "order_item_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    }
+   ]
+  },
+  {
+   "report_id": "az_suppressed",
+   "sheet_id": "",
+   "header_hash": "b2f5fe193ac3712ea13d2ea4e03594d859035c550618090d56ec1bf40aad6a5a",
+   "columns": [
+    {
+     "header": "Product name",
+     "key": "product_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "ASIN",
+     "key": "asin",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "SKU",
+     "key": "sku",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Condition",
+     "key": "condition",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Fulfilled by",
+     "key": "fulfilled_by",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "NCX rate",
+     "key": "ncx_rate",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "NCX orders",
+     "key": "ncx_orders",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Total orders",
+     "key": "total_orders",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Star rating",
+     "key": "star_rating",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Return rate",
+     "key": "return_rate",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Top NCX reason",
+     "key": "top_ncx_reason",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Last updated",
+     "key": "last_updated",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Status",
+     "key": "status",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Return Badge Displayed",
+     "key": "return_badge_displayed",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "az_traffic",
+   "sheet_id": "",
+   "header_hash": "dd0c487fca64b25ec4a66bae15817aba22d223e479f19b648cab4f7c8afeab21",
+   "columns": [
+    {
+     "header": "(Parent) ASIN",
+     "key": "parent_asin",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "(Child) ASIN",
+     "key": "child_asin",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Title",
+     "key": "title",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Sessions - Mobile App",
+     "key": "sessions_mobile_app",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Sessions - Mobile APP - B2B",
+     "key": "sessions_mobile_app_b2b",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Sessions - Browser",
+     "key": "sessions_browser",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Sessions - Browser - B2B",
+     "key": "sessions_browser_b2b",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Sessions - Total",
+     "key": "sessions_total",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Sessions - Total - B2B",
+     "key": "sessions_total_b2b",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Session Percentage - Mobile App",
+     "key": "session_percentage_mobile_app",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Session Percentage - Mobile APP - B2B",
+     "key": "session_percentage_mobile_app_b2b",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Session Percentage - Browser",
+     "key": "session_percentage_browser",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Session Percentage - Browser - B2B",
+     "key": "session_percentage_browser_b2b",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Session Percentage - Total",
+     "key": "session_percentage_total",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Session Percentage - Total - B2B",
+     "key": "session_percentage_total_b2b",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Page Views - Mobile App",
+     "key": "page_views_mobile_app",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Page Views - Mobile APP - B2B",
+     "key": "page_views_mobile_app_b2b",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Page Views - Browser",
+     "key": "page_views_browser",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Page Views - Browser - B2B",
+     "key": "page_views_browser_b2b",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Page Views - Total",
+     "key": "page_views_total",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Page Views - Total - B2B",
+     "key": "page_views_total_b2b",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Page Views Percentage - Mobile App",
+     "key": "page_views_percentage_mobile_app",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Page Views Percentage - Mobile App - B2B",
+     "key": "page_views_percentage_mobile_app_b2b",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "az_claims",
+   "sheet_id": "",
+   "header_hash": "d7c27dc1939504297da58d6c8ba4a9c7520659b8642f9233d01aa830861807b4",
+   "columns": [
+    {
+     "header": "Order Date",
+     "key": "order_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Order ID",
+     "key": "order_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "ASIN",
+     "key": "asin",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Item name",
+     "key": "item_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Fulfillment Channel",
+     "key": "fulfillment_channel",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Return Tracking ID",
+     "key": "return_tracking_id",
+     "occurrence": 1,
+     "class": "order identifier"
+    },
+    {
+     "header": "Return Status",
+     "key": "return_status",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Return Delivery Date",
+     "key": "return_delivery_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "SAFE-T Claim ID",
+     "key": "safe_t_claim_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Claim Date",
+     "key": "claim_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Claim Filing Reason",
+     "key": "claim_filing_reason",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Quantity In Claim",
+     "key": "quantity_in_claim",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Currency",
+     "key": "currency",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Claim amount",
+     "key": "claim_amount",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "SAFE-T claim state",
+     "key": "safe_t_claim_state",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Appeal by/ Respond by date",
+     "key": "appeal_by_respond_by_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Reimbursement amount (Product value)",
+     "key": "reimbursement_amount_product_value",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Reimbursement amount (Others)",
+     "key": "reimbursement_amount_others",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Total Reimbursement amount",
+     "key": "total_reimbursement_amount",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Date of reimbursement",
+     "key": "date_of_reimbursement",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "az_ads",
+   "sheet_id": "",
+   "header_hash": "e534fc8f1c1b04393734838ac805baeb341738a6af35774398add933ec733c7c",
+   "columns": [
+    {
+     "header": "Ad product",
+     "key": "ad_product",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Campaign ID",
+     "key": "campaign_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Campaign name",
+     "key": "campaign_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Global Campaign ID",
+     "key": "global_campaign_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Budget currency",
+     "key": "budget_currency",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Date",
+     "key": "date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Impressions",
+     "key": "impressions",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Viewable impressions",
+     "key": "viewable_impressions",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Clicks",
+     "key": "clicks",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "CTR",
+     "key": "ctr",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Viewable CTR (vCTR)",
+     "key": "viewable_ctr_vctr",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Total cost",
+     "key": "total_cost",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Purchases",
+     "key": "purchases",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Purchases (new to brand)",
+     "key": "purchases_new_to_brand",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Cost per purchase",
+     "key": "cost_per_purchase",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Cost per purchase (new to brand)",
+     "key": "cost_per_purchase_new_to_brand",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Sales",
+     "key": "sales",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Long-term sales",
+     "key": "long_term_sales",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "ROAS",
+     "key": "roas",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "Long-term ROAS",
+     "key": "long_term_roas",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "az_listings",
+   "sheet_id": "",
+   "header_hash": "3c5df5a24878c3b9c4435407375a239ff7dce846ca76000aabe9bb661c6f6093",
+   "columns": [
+    {
+     "header": "item-name",
+     "key": "item_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "item-description",
+     "key": "item_description",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "listing-id",
+     "key": "listing_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "seller-sku",
+     "key": "seller_sku",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "price",
+     "key": "price",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "quantity",
+     "key": "quantity",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "open-date",
+     "key": "open_date",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "image-url",
+     "key": "image_url",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "item-is-marketplace",
+     "key": "item_is_marketplace",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "product-id-type",
+     "key": "product_id_type",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "zshop-shipping-fee",
+     "key": "zshop_shipping_fee",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "item-note",
+     "key": "item_note",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "item-condition",
+     "key": "item_condition",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "zshop-category1",
+     "key": "zshop_category1",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "zshop-browse-path",
+     "key": "zshop_browse_path",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "zshop-storefront-feature",
+     "key": "zshop_storefront_feature",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "asin1",
+     "key": "asin1",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "asin2",
+     "key": "asin2",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "asin3",
+     "key": "asin3",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "will-ship-internationally",
+     "key": "will_ship_internationally",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "expedited-shipping",
+     "key": "expedited_shipping",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "zshop-boldface",
+     "key": "zshop_boldface",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "product-id",
+     "key": "product_id",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "bid-for-featured-placement",
+     "key": "bid_for_featured_placement",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "add-delete",
+     "key": "add_delete",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "pending-quantity",
+     "key": "pending_quantity",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "fulfillment-channel",
+     "key": "fulfillment_channel",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "optional-payment-type-exclusion",
+     "key": "optional_payment_type_exclusion",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "status",
+     "key": "status",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "maximum-retail-price",
+     "key": "maximum_retail_price",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  },
+  {
+   "report_id": "az_fee_preview",
+   "sheet_id": "",
+   "header_hash": "7b1c411ec1077a6605fac3f00f7213091af86187f7d3fe2bc074e9430dd4fddf",
+   "columns": [
+    {
+     "header": "seller-sku",
+     "key": "seller_sku",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "asin",
+     "key": "asin",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "item-name",
+     "key": "item_name",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "price",
+     "key": "price",
+     "occurrence": 1,
+     "class": "other"
+    },
+    {
+     "header": "estimated-referral-fee-per-item",
+     "key": "estimated_referral_fee_per_item",
+     "occurrence": 1,
+     "class": "other"
+    }
+   ]
+  }
+ ],
+ "payment_keys": {
+  "fk_payments": {
+   "columns": [
+    "NEFT ID"
+   ],
+   "all_present": true
+  },
+  "me_payments": {
+   "columns": [
+    "Payment Date"
+   ],
+   "all_present": true
+  },
+  "az_settlements": {
+   "columns": [
+    "settlement-id"
+   ],
+   "all_present": true
+  }
+ },
+ "rounding": [
+  {
+   "report_id": "fk_payments",
+   "sheet_id": "Orders",
+   "figure": "GST on MP Fees",
+   "lines": 11,
+   "finer": 0,
+   "half": 0,
+   "half_up": 9,
+   "half_even": 9,
+   "cut_off": 7
+  },
+  {
+   "report_id": "fk_payments",
+   "sheet_id": "Orders",
+   "figure": "Discount in MP fees",
+   "lines": 0,
+   "finer": 0,
+   "half": 0,
+   "half_up": 0,
+   "half_even": 0,
+   "cut_off": 0
+  },
+  {
+   "report_id": "fk_payments",
+   "sheet_id": "Orders",
+   "figure": "GST on Discount",
+   "lines": 0,
+   "finer": 0,
+   "half": 0,
+   "half_up": 0,
+   "half_even": 0,
+   "cut_off": 0
+  },
+  {
+   "report_id": "me_payments",
+   "sheet_id": "Order Payments",
+   "figure": "GST on Net Other Support",
+   "lines": 0,
+   "finer": 0,
+   "half": 0,
+   "half_up": 0,
+   "half_even": 0,
+   "cut_off": 0
+  }
+ ],
+ "missing_reports": [
+  "fk_keywords",
+  "fk_ads_fsn",
+  "fk_ads_kw",
+  "me_claims",
+  "me_product_performance",
+  "me_pricing",
+  "az_health"
+ ],
+ "sheets_without_a_header": [
+  "fk_payments sheet 'Summary of report': no header line on the expected row",
+  "fk_listings sheet '1791002986183_default': no header line on the expected row"
+ ]
+}
