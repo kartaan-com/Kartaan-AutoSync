@@ -2089,6 +2089,17 @@
         "tools/dry_run.py",
         "tools/dry_run_checks.py"
       ]
+    },
+    {
+      "id": "header-list",
+      "name": "The header list of the real report files, for the database tables (table plan step T0)",
+      "what": "tools/header_list.py reads only the header line of one file of each report and sheet from folders on this PC and writes tools/header_list.json: each column's exact text, safe key, occurrence number and class, the payment-key columns per platform, and how each platform rounds, from the money columns of a few payment lines. No data value is written.",
+      "rests_on": [],
+      "files": [
+        "tools/header_list.py",
+        "tools/header_list_checks.py",
+        "tools/header_list.json"
+      ]
     }
   ]
 }

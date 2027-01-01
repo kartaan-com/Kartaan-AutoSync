@@ -1,0 +1,65 @@
+{
+  "record": "review",
+  "what_this_is": "Table plan step T0: tools/header_list.py and the header list it writes, tools/header_list.json. A Phase 0 tool; nothing is released.",
+  "builder": "T0 builder (claude-sonnet-5-6)",
+  "changes": [
+    {
+      "what": "a tool that reads only the header line of one file of each report and sheet on this PC: exact column text, safe key, occurrence number, class and header hash for header_registry, the payment key columns per platform, and how each platform rounds, from the money columns of a few payment lines",
+      "files": [
+        "tools/header_list.py"
+      ],
+      "belongs_to": {
+        "BRIEF_T0-HEADER-LIST.md": [
+          "YES 1",
+          "BUILD 1",
+          "BUILD 2",
+          "BUILD 3"
+        ]
+      }
+    },
+    {
+      "what": "the header list that tool wrote from his real files: column names, classes and counts only",
+      "files": [
+        "tools/header_list.json"
+      ],
+      "belongs_to": {
+        "BRIEF_T0-HEADER-LIST.md": [
+          "YES 1",
+          "BUILD 4"
+        ]
+      }
+    },
+    {
+      "what": "the tool's checks, all on made-up files",
+      "files": [
+        "tools/header_list_checks.py"
+      ],
+      "belongs_to": {
+        "BRIEF_T0-HEADER-LIST.md": [
+          "BUILD 2"
+        ]
+      }
+    },
+    {
+      "what": "the work register names the new tool and its files",
+      "files": [
+        "tools/work.json"
+      ],
+      "needed_by": {
+        "BRIEF_T0-HEADER-LIST.md": [
+          "BUILD 2"
+        ]
+      },
+      "reason": "this repository's work register lists each piece of work with its files"
+    }
+  ],
+  "reader": "T0 second reader (claude-opus), fresh sub-agent, wrote none of the code; changes list checked: the four rows cover every changed file and no extra was found inside a file",
+  "commit": "5c27313bee6a53a30236757820078ab5d1818bdd",
+  "code_commit": "5c27313bee6a53a30236757820078ab5d1818bdd",
+  "run_at": "2027-01-01",
+  "tool": "line-by-line read of git diff --cached against the brief and the table plan, plus two runs of the tool on the real folders",
+  "invoked_as": "Agent tool: fresh sub-agent, T0 second reader",
+  "ran_by": "T0 second reader (claude-opus)",
+  "found": "PASS on the second read. The first read FAILED with six faults, all fixed: Flipkart GST_Details was read from its band row; ship-country was not a buyer field; amount-description and Reason for Credit Entry were classed free text and would have been blanked; order-item-code was not an order identifier; no check covered the buyer class; a one-cell sheet was dropped without a word. 30 checks pass; a re-run on the real folders gave header_list.json byte for byte; every header and sheet name in it was read and none is a buyer, order or seller value. Limits: rounding does not settle half up against half to even (11 distinct Flipkart fee lines needed rounding, none an exact half, two of them 1 paisa above half up; the other three figures are zero on every line; no Amazon figure is tested). Seven reports have no file on this PC. All reason columns are classed other: a choice for Control.",
+  "commit_note": "The tool, its json and the register were read before they were committed as 75036f0. 5c27313 adds only lines in tools/header_list_checks.py (no program line), read by the same reader: 39 checks pass, nine of them new. Its two except Exception blocks report any exception as a failed check, so the prover's '0 crashed' includes changes that only make the tool fall over; the proving run itself was not repeated by this reader. The '30 checks' in found is the count at 75036f0. Both commit gates ran against ERP commit 48debeb2; ERP master had moved to c5f76947 by then."
+}
