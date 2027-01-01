@@ -1,0 +1,52 @@
+{
+  "code": "AS-P0-A",
+  "try": 1,
+  "when": "2027-01-01 15:45-16:45 IST",
+  "where": "this Dell, Chrome profile \"AutoSync Try\" signed into the test business (never his own profile or business Drive), D2417 + D2419",
+  "autosync_commit": "b405e1d (test copy autosync-try\\extension, version 0.1.63.1, bumped to 0.1.63.2 for the self-reload check)",
+  "bridge_commit": "112bfd0 (try-bridge\\kartaan-bridge.exe + database service KartaanBridgeDb from bridge\\dist)",
+  "driven_by": "Claude Code through the Kartaan Bridge MCP tools (autosync_status, autosync_run, autosync_result, autosync_reload, bridge_status)",
+  "checks": [
+    {
+      "what": "AutoSync connects to the Bridge once its AI switch is on",
+      "result": "PASS",
+      "seen": "bridge_status: AutoSync connected, connection e4ca6c77. On the first switch-on the panel first said \"Chrome would not open the helper: chrome.runtime.connectNative is not a function\"; within a minute it connected by itself (the minute alarm opens the port again in a fresh worker). That code path is unchanged from live d1688a1 / 0.1.62: not this round; a separate row for it."
+    },
+    {
+      "what": "One Meesho report lands in Drive and its copy lands in C:\\ProgramData\\Kartaan\\AutoSync",
+      "result": "PASS (PC side); Drive side byte check open",
+      "seen": "Meesho views for 2026-12-31 landed (status last_landed_day 2026-12-31). pc-hashes.txt (admin read, 16:28): meesho_me_views_2026-12-31.csv, 32 bytes, SHA-256 2dc7fa01014d82f8618c2445fa9d181f89f41d0cf25afa0401148fb738e7154b, written 16:13:58. The extension hands over the same bytes it gave Drive (worker.js addOneRow -> saveToThePc added.body) and the service checks the SHA-256 the extension sent. The Drive file's own SHA-256 is not yet read."
+    },
+    {
+      "what": "Nothing new in Downloads",
+      "result": "PASS",
+      "seen": "Downloads held 1124 items before the runs and 1124 after; newest items are older label PDFs."
+    },
+    {
+      "what": "His own Windows user cannot open the folder",
+      "result": "PASS",
+      "seen": "As his user: ls and icacls on C:\\ProgramData\\Kartaan\\AutoSync -> Permission denied / Access is denied. Folder rights (admin read): NT SERVICE\\KartaanBridgeDb (M), Administrators (F), SYSTEM (F) only."
+    },
+    {
+      "what": "Self-reload picks up a new build, AI switch still on",
+      "result": "PASS",
+      "seen": "manifest bumped 0.1.63.1 -> 0.1.63.2, autosync_reload; 75 s later bridge_status shows AutoSync connected again (new connection 3ffd6822) and autosync_status build.version 0.1.63.2; no press by anybody."
+    },
+    {
+      "what": "A synced folder is refused",
+      "result": "PASS",
+      "seen": "Bridge test tests/files.test.js \"a synced folder is refused and no Kartaan folder is made\" run here at 112bfd0: pass."
+    }
+  ],
+  "not_this_round": [
+    "Meesho orders (2026-12-31) failed, its words: 'waiting for the orders page to finish drawing: could not find \"the download menu\". It is not on the page at all. Either the platform renamed it, or the page had not finished drawing. Tried on 1 of 3 days. It is tried again on the next sync.' The page, not this round: the round changed only bridge.js, drive.js (4 lines) and worker.js (6 lines) against d1688a1; the page steps (driver.js, recipes.json) are untouched.",
+    "Meesho catalogue and stock failed: the inventory page had no bulk stock button, in the test business's Meesho panel.",
+    "Flipkart orders, Flipkart views and Amazon fee preview in the 16:00 timed run landed nothing (none in the locked folder); 1 of the test business's 20 Flipkart requests used."
+  ],
+  "cases": [
+    "Timed run (the panel's 16:00 evening run, Control 1 Jan): its one landed file, Meesho views 2026-12-31, is the only file in the locked folder; nothing in Downloads. Drive side not yet read.",
+    "Asked over MCP (autosync_run): Meesho orders and Meesho catalogue both started and ran, then failed on the Meesho pages (see not_this_round), so no MCP-asked file has landed yet."
+  ],
+  "code_changed_by_the_try": false,
+  "verdict": "PASS on every check but the Drive-side byte comparison, which is still open"
+}
