@@ -133,25 +133,26 @@
       "reason": "proving_checks.py failed against a current ERP clone, so the commit gate refused every commit of the round and its tests could not run green"
     },
     {
-      "what": "main check list: the GitHub merge of PR 35 (b5937a3) is listed by name, as 0.1.55 and 0.1.57 did",
+      "what": "main check list: the GitHub merges of PR 35 (b5937a3) and PR 36 (773211a) are listed by name, as 0.1.55 and 0.1.57 did",
       "files": [
-        ".github/workflows/pm_check.yml"
+        ".github/workflows/pm_check.yml",
+        "tools/gate_run_checks.py"
       ],
       "needed_by": {
         "BRIEF_R1404-AUTOSYNC-AMAZON-WALK.md": [
           "BUILD 1"
         ]
       },
-      "reason": "his yes 1 Jan 2027 in the R1404 session: the merge was made with the button's note, without the review tag, so main stayed red without it"
+      "reason": "his yes 1 Jan 2027 in the R1404 session (D2409): both merges were made without the review tag on a line of its own, so main stayed red without them"
     }
   ],
   "reader": "R1404 second reader (claude-opus-5-5), fresh session, wrote none of the code; read every changed line 1 Jan 2027; changes list checked: the six rows cover every changed file and no extra was found inside a file",
-  "commit": "d8fe513",
+  "commit": "d93b94a",
   "run_at": "2027-01-01",
   "tool": "line-by-line read of git diff --cached, against the brief R1404 and D2372",
   "invoked_as": "Claude Code session C AutoSync Amazon walk, Opus 5.5",
   "ran_by": "R1404 second reader (claude-opus-5-5)",
   "found": "PASS for the code: no wrong behaviour found. Kept with reason at the spot: drive_door.a_door, Report.snapshot, the runner API path (Flipkart Seller API pending, D100). One wording item: proven_survivors reports.py entry still names snapshot=True on az_suppressed. The prover-copy sync 2eac34e (one ERP test-map line in vendor/, plus its hash) was read by the same reader: no AutoSync behaviour changes.",
-  "code_commit": "bd0aef8",
-  "commit_note": "Read or run on 9e6c466 (code 97bb0a7 + prover copy 2eac34e). bd0aef8 adds to the reviewed code only three lines in .github/workflows/pm_check.yml, naming the GitHub merge b5937a3 (same tree as d1688a1) in the accepted-merges list (his yes 1 Jan 2027). No product or extension line changes. It was read by a fresh sub-agent with no stake (no fault) and passed the commit gate. d8fe513 changes only the working and asks records."
+  "code_commit": "76585b7",
+  "commit_note": "Read or run on 9e6c466 (code 97bb0a7 + prover copy 2eac34e). 76585b7 adds to the reviewed code only lines in .github/workflows/pm_check.yml, naming the GitHub merges b5937a3 (same tree as d1688a1) and 773211a (same tree as f9b3e34) in the accepted-merges list (his yes 1 Jan 2027, D2409). No product or extension line changes. Each list change was read by a fresh sub-agent with no stake (no fault) and passed the commit gate. d93b94a changes only the working and asks records."
 }
