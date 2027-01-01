@@ -1,5 +1,5 @@
 {
-  "version": "0.1.62",
+  "version": "0.1.63",
   "url": "https://github.com/kartaan-com/Kartaan-AutoSync/releases/latest/download/kartaan-autosync-extension.zip",
-  "notes": "A detail a platform never gives now says \"not for this platform\" in your sales sheet"
+  "notes": "Amazon orders and returns now come from Seller Central in your Chrome every day. AutoSync needs no Amazon keys."
 }
