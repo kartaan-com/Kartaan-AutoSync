@@ -1,0 +1,19 @@
+{
+  "record": "proving",
+  "commit": "da81880",
+  "code_commit": "46b504d",
+  "run_at": "2027-01-02",
+  "product": "Kartaan-AutoSync",
+  "what_this_is": "Table plan step T1 part 1, AutoSync side: autosync/raw_rows.py (new since aa622e9). Nothing is released.",
+  "tool": "D:/Control/tools/proving_gate.py here: python tools/proving.py --against aa622e9 --fresh (Python 3.15.2, KARTAAN = the ERP clone at c5f7694)",
+  "invoked_as": "proving_gate.py here T1 kartaan-autosync 46b504d --folder D:/Kartaan/work/T1/prove-as -- bash -c \"KARTAAN=D:/Kartaan/work/T1/Kartaan-ERP timeout 3500 python tools/proving.py --against aa622e9 --fresh --json D:/Kartaan/work/T1/prove-as.json\"",
+  "ran_by": "T1 builder 6 (claude-opus-5-5), on this computer, detached copy at da81880",
+  "scope": "Every program line of autosync/raw_rows.py, proved with the checks of da81880 (autosync/raw_rows_checks.py and tools/proven_survivors.json). No program line changed between 46b504d and da81880.",
+  "found": [
+    "First run on 46b504d: 190 tried, 48 caught, 14 survived, 72 crashed, 56 would not parse, 1 hung. Fixed in the checks only (da81880).",
+    "Run on da81880: 190 changes, 134 run (56 would not parse), 129 caught by a check, 7 of them by hanging and being stopped, 5 ended in a crash, 0 survived, exit 0, 17 minutes.",
+    "The 5 crashes are the import lines of autosync/raw_rows.py: a broken import stops the checks file from loading, which is noticed but is not a check catching it; they are listed in tools/proven_survivors.json cannot_load with that reason."
+  ],
+  "survivors": [],
+  "commit_note": "The brief's command passed --record and --ran-by, which tools/proving.py does not take (it stopped at once); the run was made with --json and this record written from its result."
+}

@@ -31,7 +31,7 @@ def check(name, passed):
 # Every function and value of proving.py this file uses by name, asked for first: one the prover took out (its line deleted) must print a FAIL
 # line here, not make this file fall over, which the prover counts as a crash and not a check going red (proving run 47527283869).
 _gone = [name for name in ("also_proved_by", "_diff_args", "set_up", "a_check_went_red", "the_part_asked_for", "_changed_lines",
-                           "always_fresh") if not callable(getattr(pc, name, None))] + ([] if hasattr(pc, "NAME") else ["NAME"])
+                           "always_fresh", "give_the_history") if not callable(getattr(pc, name, None))] + ([] if hasattr(pc, "NAME") else ["NAME"])
 if _gone:
     print(f"FAIL  proving.py no longer has {', '.join(_gone)}")
     sys.exit(1)
@@ -139,6 +139,61 @@ check("A CHECKS FILE THAT FELL OVER (failed with no FAIL line) CATCHES NOTHING; 
       pc.a_check_went_red(1, b"PASS  a\nFAIL  b\n") and not pc.a_check_went_red(1, b"Traceback (most recent call last):\n")
       and not pc.a_check_went_red(0, b"FAIL  printed but passed\n") and not pc.a_check_went_red(1, b"PASS  FAIL in the middle\n"))
 
+# The prover's copy gets the real history (R1404-G): a `git init` copy has no commits, and the gate's own checks walk them.
+_env = away_from_the_real_repository()
+_ask = lambda at, *a: subprocess.run(["git", *a], cwd=at, env=_env, capture_output=True, text=True).stdout.strip()
+# The real folder records one file as runnable, as AutoSync records its two commit hooks.
+_ask(where, "update-index", "--chmod=+x", "real.py")
+_ask(where, "-c", "user.name=x", "-c", "user.email=x@x", "commit", "-qm", "three")
+
+
+def a_copy_as_the_prover_makes_it(name):
+    """`git init` and `git add -A`, on a system that keeps no runnable mark on a file; one file changed since the commit."""
+    at = where / name
+    at.mkdir()
+    _ask(at, "init", "-q")
+    _ask(at, "config", "core.filemode", "false")
+    (at / "endings.py").write_bytes((where / "endings.py").read_bytes())
+    (at / "real.py").write_bytes(b"a = 1\nb = 4\n")
+    _ask(at, "add", "-A")
+    return at
+
+
+def history_given(tree, source, env):
+    """Whether it ran to the end: a raise is a check going red here, never this file falling over."""
+    try:
+        pc.give_the_history(tree, source, env)
+        return True
+    except Exception:
+        return False
+
+
+_plain = a_copy_as_the_prover_makes_it("a-copy")
+_gave = history_given(_plain, where, _env)
+check("the copy's HEAD is the real HEAD, and the real commits before it can be walked there",
+      _gave and _ask(_plain, "rev-parse", "HEAD") == _ask(where, "rev-parse", "HEAD") and _ask(_plain, "rev-list", "--count", "HEAD") == "3")
+check("A FILE THE REAL FOLDER RECORDS AS RUNNABLE IS RECORDED SO IN THE COPY, and the copy holds the file as it stands there",
+      _ask(_plain, "ls-files", "-s", "real.py").split()[:2] == ["100755", _ask(_plain, "hash-object", "real.py")])
+_not_git = Path(tempfile.mkdtemp(prefix="prove-checks-checks-"))
+_bare_copy = a_copy_as_the_prover_makes_it("a-second-copy")
+_gave = history_given(_bare_copy, _not_git, {**_env, "GIT_CEILING_DIRECTORIES": str(_not_git.parent)})
+check("a folder that is not a git folder gives no history, and nothing is raised",
+      _gave and not (_bare_copy / ".git" / "objects" / "info" / "alternates").exists())
+shutil.rmtree(_not_git)
+_broken = where / "a-copy-git-will-not-take"
+(_broken / ".git" / "objects" / "info").mkdir(parents=True)
+check("A GIT STEP THAT FAILS IN THE COPY IS RAISED, never passed over",
+      not history_given(_broken, where, {**_env, "GIT_CEILING_DIRECTORIES": str(where)}))
+# Through the whole wrapper: the copy the prover makes (every worker's and the first run's) really has it.
+_made = subprocess.run(
+    [sys.executable, "-c",
+     "import subprocess, proving; p = proving.set_up(proving.the_erps_prover()); t = p._make_tree(proving.HERE, 'kartaan-prove-checks-'); "
+     "print(subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=str(t), env=p.away_from_the_real_repository(), capture_output=True, text=True).stdout.strip()); p.scrub(t)"],
+    capture_output=True, text=True, cwd=str(Path(__file__).resolve().parent),
+    env={**{k: v for k, v in _env.items() if k != "PROVING_CODE"}, "KARTAAN": str(pc.HERE / "vendor" / "kartaan-erp")}).stdout.strip()
+check("the copy the prover makes through this wrapper has the real HEAD",
+      len(_made) == 40 and _made == _ask(Path(__file__).resolve().parent.parent, "rev-parse", "HEAD"))
+
 # The scratch repository is taken away again, read-only object files included (git marks them so on Windows; the ERP prover's `scrub`).
 shutil.rmtree(where, onerror=lambda remove, name, _: (os.chmod(name, stat.S_IWRITE), remove(name)))
 check("and the scratch repository is gone again", not where.exists())
@@ -204,7 +259,7 @@ check("the prover always runs without saved results, once, whatever it was asked
 check("and the wrapper's run really hands the prover those arguments",
       "sys.argv[1:] = always_fresh(sys.argv[1:])" in (Path(__file__).resolve().parent / "proving.py").read_text(encoding="utf-8"))
 
-EXPECTED = 14 + 4 + 4 + 2 + 1 + 3 + (2 if _erp else 0)
+EXPECTED = 14 + 4 + 5 + 2 + 1 + 3 + 4 + (2 if _erp else 0)
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")

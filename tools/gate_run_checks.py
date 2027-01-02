@@ -66,8 +66,10 @@ places (D169, amended).
 **AND THAT IS WHY THE FIFTH QUESTION HERE ASKS FOR A PASS WHERE THE ERP'S ASKS FOR
 A REFUSAL. IT IS NOT A WEAKER CHECK AND IT IS NOT A BUG.** The ERP walks one real
 untagged commit and requires the gate to refuse it, because it HAS them to walk.
-Here there are none, so a refusal is not available to ask for -- and the same fact
-from the other side is that the whole history must PASS. Both questions fail the
+Here the only untagged commits it reaches are the ones the gate accepts (named in
+`pm_check.yml`'s accepted-merges list, or button merges, D2409), so a refusal is not
+available to ask for -- and the same fact from the other side is that the whole history
+must PASS. Both questions fail the
 moment the marker stops covering what it should: there, by a commit stopping being
 refused; here, by one starting to be. The question differs because the histories
 differ, not because the gate does.
@@ -75,6 +77,7 @@ differ, not because the gate does.
 Run: python tools/gate_run_checks.py
 """
 
+import os
 import re
 import shutil
 import subprocess
@@ -139,7 +142,7 @@ ASKED = (
     "FIRST PUSH, where GitHub sends no previous commit at all and the workflow answers a "
     "row of noughts with the empty tree and a range of HEAD alone. That is what makes a "
     "marker moved forward unable to hide anything HERE: there is nothing behind it to "
-    "exempt. Measured rather than assumed, so the day an untagged commit lands inside the "
+    "exempt but the merges the workflow accepts by name and the button merges (D2409). Measured rather than assumed, so the day an untagged commit lands inside the "
     "reach this goes red rather than the limit going unnoticed",
     "AND A BRANCH THAT STARTED BEFORE THE ANCHOR IS NOT CONDEMNED FOR IT, WHILE STILL "
     "BEING ASKED -- each COMMIT is asked the question that applied to it, never the "
@@ -733,13 +736,26 @@ _ANCHOR_IN_THE_FILE = re.search(r"TAG_ANCHORED_FROM=([0-9a-f]{40})",
 
 _WENT = None
 _holder = None
+_home_was = os.environ.get("HOME")
 try:
     _holder = Path(tempfile.mkdtemp(prefix=gate_run.TEMP_PREFIX))
+    # **MADE ON A MACHINE WHOSE OWN SETTING POINTS AT A HOOK THAT REFUSES EVERY COMMIT**, so a probe commit that lets the machine's hooks in fails here.
+    _hooks = _holder / "machine" / "hooks"
+    _hooks.mkdir(parents=True)
+    (_hooks / "pre-commit").write_text("#!/bin/sh\nexit 1\n", encoding="utf-8", newline="\n")
+    os.chmod(_hooks / "pre-commit", 0o755)
+    (_holder / "machine" / ".gitconfig").write_text(
+        "[core]\n\thooksPath = \"%s\"\n[safe]\n\tdirectory = *\n" % _hooks.as_posix(), encoding="utf-8", newline="\n")
+    os.environ["HOME"] = str(_holder / "machine")
     history = gate_run.History(
         _holder, anchor=_ANCHOR_IN_THE_FILE and _ANCHOR_IN_THE_FILE.group(1))
 except Exception as could_not:
     history = None
     print("the history could not be made: %s" % could_not)
+finally:
+    os.environ.pop("HOME", None)
+    if _home_was is not None:
+        os.environ["HOME"] = _home_was
 
 if history is None:
     for _name in ASKED + tuple(one[0] for one in BREAKINGS) + WHOLE:
@@ -810,6 +826,8 @@ else:
         _with_one_in_front = _only_mention_the_tag(history.where, history.mentions)
         check(WHOLE[1], _with_one_in_front is not None
               and history.mentions in _with_one_in_front)
+    except Exception as broke:  # a history built wrongly is a red check, never this file falling over
+        check("the questions could be asked of the history: %r" % broke, False)
     finally:
         _WENT = gate_run.take_it_away(_holder)
 
