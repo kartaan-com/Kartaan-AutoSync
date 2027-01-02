@@ -9,6 +9,20 @@
   ],
   "accepted": [
     {
+      "file": "tools/gate_run.py",
+      "operator": "boolean",
+      "line": "def _button_merge(self, branch, onto, extra=None, drop_main=False):",
+      "occurrence": 0,
+      "why": "The two callers that leave drop_main at its default merge the reviewed branch onto the very commit it was cut from, where taking the branch's files whole gives the same tree the merge gives; the third caller passes drop_main itself. The probe history is the same either way (R1404-G)."
+    },
+    {
+      "file": "tools/gate_run.py",
+      "operator": "line",
+      "line": "\"-c\", \"core.hooksPath=%s\" % str(self.nohooks).replace(\"\\\\\", \"/\"),",
+      "occurrence": 1,
+      "why": "This is the setting on the button merge, made with --no-commit: git runs no commit hook there, and the only hooks a machine could fire from it also fire on the checkout lines beside it, which carry no such setting. The setting on the commit that follows is proved by a check, with a machine hook that refuses every commit (R1404-G)."
+    },
+    {
       "file": "autosync/reading.py",
       "operator": "logic",
       "line": "rates=listings.flipkart_tax_rates(body, one.name or one.which))",
@@ -531,7 +545,7 @@
     "autosync/orders.py": "Deleting the Mapping class's `order_item` field line leaves FROM_FLIPKART, built at module level with order_item=, unable to be made; deleting the one return line of `needs` leaves it answering nothing, so reading a file throws before the first check that reads one can answer. Noticed by the load or the throw, not by a red check. Read off the Dell proving run of R891 (8 Dec, his yes).",
     "autosync/sales.py": "Deleting the typing import, one of the column lists (ORDER_ITEM_COLUMNS, COLUMNS_BEFORE_ORDER_ITEM, COLUMNS), the Sale field order_item_id or its FROM_FIELD entry leaves a name, an attribute or a key missing, either at import or where sales_checks makes its first row (KeyError 'orderItemId' seen by hand), so the checks file stops. Noticed by the load, not by a red check. Read off the Dell proving run of R891 (8 Dec, his yes).",
     "autosync/manifest.py": "Deleting a name from the import lines (`replace` from dataclasses, `file_name_for` from landing, `report` from reports) leaves a name undefined where it is used at module level or in the code every check calls, so manifest.py does not import and manifest_checks.py cannot load. Noticed by the load, not by a red check. Read off the local Dell proving run of AS7d (5 Nov, 37 changes, 24 caught, 8 would not parse); every other changed line of manifest.py went red by name.",
-    "autosync/reports.py": "Deleting the line `snapshot: bool = False` from the Report class leaves the module-level report az_suppressed, which is built with snapshot=True, unable to be made (an unexpected keyword), so reports.py does not import and reports_checks.py cannot load. Noticed by the load, not by a red check. Read off GitHub Proving run 41868827006 at AS8 (5 Nov, 1 change); every other changed line of reports.py went red by name.",
+    "autosync/reports.py": "Deleting the line `snapshot: bool = False` from the Report class changes nothing reports.py builds (no report in REPORTS sets it today, and reports_checks.py passes), but runner_checks.py builds its two stand-in snapshot reports with snapshot=True and stops at that line (an unexpected keyword). Noticed by the load of runner_checks.py, not by a red check. Tried on a scratch copy at R1404-G (2 Jan 2027, 1 change).",
     "autosync/runner.py": "Deleting the import line from reports (API, ONLY_WHEN_ASKED, Report) stops runner.py importing at all (Report is used at module level), so runner_checks.py cannot load. Tried on a scratch copy at AS4 (4 Nov) by AS4 and by an independent reviewer; every other changed line of runner.py now goes red by name (GitHub Proving run on 5ed853f had 4 survivors and 14 crashes; the runs in runner_checks.py and the calls in amazon_door_checks.py were wrapped so a throwing run turns a check red).",
     "extension/bridge.js": "Deleting an import line or an exported name that bridge.test.js imports by name (the imports from idle, screen and nightly; HOST, AI_SWITCH, AI_ASKS, AI_NOTE, AI_ALARM, AI_SPENT, BRIDGE_TOOLS, MOST_WAITING, GIVE_UP_AFTER_MS; noteAFile, aiState, setTheSwitch) stops the checks file importing at all. Noticed by the load, not by a red check. Read off the prover's verdicts at BR1 (12 changes).",
     "extension/idle.js": "Deleting IDLE_SECONDS, IDLE_ALARM, WAITING or ASK_AGAIN_MINUTES, which idle.js exports and idle.test.js imports by name, stops the checks file importing at all. Noticed by the load, not by a red check. Read off the prover's verdicts at AJ8 (4 changes).",

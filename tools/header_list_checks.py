@@ -227,11 +227,12 @@ try:
 
     # The newest payment file's lines are counted first. Its 60 fees give exact halves, the older file's 60 give none.
     books = folder.parent / (folder.name + "-books")
-    books.mkdir()
-    for name, start, age in (("flipkart_payments_1.xlsx", 1035, 100), ("zzzz-aaaa-bbbb-cccc-dddd_1.xlsx", 1025, 0)):
-        (books / name).write_bytes(payments_book([pay_line(f"{(start + 50 * n) / 100:.2f}", "1.00") for n in range(60)]))
-        os.utime(books / name, (1_700_000_000 - age, 1_700_000_000 - age))
-    newest = next(r for r in h.build([books])["rounding"] if r["figure"] == "GST on MP Fees")
+    # The older file is in the folder listed first, so the order the files are found in is not the order they are read in, on any system.
+    for folder_of, name, start, age in (("a", "flipkart_payments_1.xlsx", 1035, 100), ("b", "zzzz-aaaa-bbbb-cccc-dddd_1.xlsx", 1025, 0)):
+        (books / folder_of).mkdir(parents=True)
+        (books / folder_of / name).write_bytes(payments_book([pay_line(f"{(start + 50 * n) / 100:.2f}", "1.00") for n in range(60)]))
+        os.utime(books / folder_of / name, (1_700_000_000 - age, 1_700_000_000 - age))
+    newest = next(r for r in h.build([books / "a", books / "b"])["rounding"] if r["figure"] == "GST on MP Fees")
     check("rounding takes the newest payment file first", (newest["lines"], newest["half"]) == (50, 50))
 
     put("BusinessReport-1.csv", "Quantité,Sessions\n")
