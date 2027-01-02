@@ -1,0 +1,12 @@
+{
+ "record": "working",
+ "code": "T1",
+ "commit": "227918e",
+ "run_at": "2027-01-02",
+ "ran_by": "T1 builder 4 (claude-sonnet-5-6)",
+ "tried": "2 Jan 2027, this computer (Windows), AutoSync 227918e + Bridge e69b66f: copies of the local report files through the real reader, keepRaw and the real store (RawStore.cs compiled, locked scratch database, removed after): 30 reports, all complete, rows stored, the same file again known and not stored twice; a made-up 50,000 row report stored in 14.5 s; files split into the 2025-26 and 2026-27 year files.",
+ "platforms": {
+  "windows": "PASS"
+ },
+ "result": "PASS"
+}
