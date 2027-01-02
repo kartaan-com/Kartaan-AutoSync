@@ -142,9 +142,11 @@ def read(report, path):
     day = landing.data_date_in(path.name)
     said["report_day"] = int(day.isoformat().replace("-", "")) if day else 0
     try:
+        data = path.read_bytes()
+        said["sha256"] = hashlib.sha256(data).hexdigest()   # the store keeps these rows only under this very file
         if not day:
             raise table.CannotRead("no day in the file's name")
-        _, body, _ = landing.the_file_that_matters(path.name, path.read_bytes())
+        _, body, _ = landing.the_file_that_matters(path.name, data)
         needed = main_sheets(report)
         for name, at, rows in sheets(report, body):
             if name.lower() in header_list.NOT_A_REPORT + NOT_ROWS:

@@ -3,6 +3,7 @@
 Made-up files only, written to a temporary folder. Run: python autosync/raw_rows_checks.py
 """
 
+import hashlib
 import io
 import sys
 import tempfile
@@ -62,6 +63,7 @@ check("a whole file is complete and says its report day", (said["completeness"],
 check("every cell is kept exactly as sent and a blank line is not a row",
       one.get("rows") == [["2027-03-31 23:00:00", "A,1", "  kept ", ""], ["2027-04-01", "B", "₹", "two"], ["", "C", "", "x"]])
 check("a repeated column gets its own key", one.get("keys") == ["order_date", "sku", "note", "note_2"])
+check("what was read is named by its digest", said["sha256"] == hashlib.sha256(GOOD).hexdigest())
 check("each row has its own day, and the file's where it has none", one.get("days") == [20270331, 20270401, 20270402])
 check("the exact header is handed over", one.get("header") == ["Order Date", "SKU", "Note", "Note"] and len(one.get("header_hash", "")) == 64)
 
@@ -70,6 +72,8 @@ check("a file cut inside its last line is refused, with no row",
 cut = read("me_orders", NAME, b'Order Date,SKU\n2027-04-01,"A\n2027-04-01,B\n')
 check("a file cut inside a quoted cell is refused", cut["completeness"] != "ok" and cut["sheets"] == [])
 check("a file with no header line is refused", read("me_orders", NAME, b"just one word\n")["completeness"] == "no header line")
+check("a file refused for its name is still named by its digest",
+      read("me_orders", "orders.csv", GOOD).get("sha256") == hashlib.sha256(GOOD).hexdigest())
 check("a file with no day in its name is refused", read("me_orders", "orders.csv", GOOD)["completeness"] == "no day in the file's name")
 check("a sign-in page is refused", read("me_orders", NAME, b"<!DOCTYPE html><html></html>")["sheets"] == [])
 
@@ -173,7 +177,7 @@ late = only(read("az_settlements", "amazon_az_settlements_2027-04-02.csv",
                  b"settlement-id\tposted-date\tposted-date-time\n1\t31.03.2027\t31.03.2027 23:30:00 UTC\n"))
 check("a settlement line goes by its posted time, not its posted day alone", late.get("days") == [20270401])
 
-EXPECTED = 42
+EXPECTED = 44
 if ran != EXPECTED:
     print(f"FAIL  checks went missing or were added -- {ran} ran, {EXPECTED} expected")
     failures.append("count")
