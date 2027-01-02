@@ -1,0 +1,14 @@
+{
+  "record": "security",
+  "commit": "PENDING",
+  "code_commit": "PENDING",
+  "run_at": "2027-01-02",
+  "product": "Kartaan-AutoSync",
+  "what_this_is": "R1404-G (D2436): the proving copy borrows the real folder's git history. Proving tool, its checks and two record texts; nothing that ships to a seller.",
+  "tool": "cso skill, --diff, its method applied by hand to the 4 changed files; its set-up steps (telemetry, settings) and its report file were left out, and findings were self-verified, no separate verifier",
+  "invoked_as": "Skill cso, args --diff, inside an Agent tool sub-agent, over the uncommitted git diff on branch r1404-g",
+  "ran_by": "R1404-G second reader and security reader (claude-opus-5-6), a fresh sub-agent that wrote none of the code",
+  "found": "PASS: no security finding. No secret, network call, new package, workflow or sign-in change in the diff. Commands are argument lists, never a shell; the only values passed are a commit id and a folder path that git itself gives. Every git call in give_the_history runs with git's pointers stripped; tried with them handed down from this worktree, the real refs, config, HEAD and index did not change. The copy's objects, HEAD and index are its own; commit, gc --prune=now and prune in a copy removed nothing from the real store. If git init fails, writing the alternates file raises before update-ref runs, so HEAD of a folder above cannot be moved. Informational: checks code run in a copy can now read the whole local history, which that same code, run by the same user, could already read. Re-read after the fixes: read-tree and add -A act only on the copy's own index with git's pointers stripped; tried again with them handed down, the real repository did not change. Still no finding.",
+  "findings": [],
+  "survivors": []
+}

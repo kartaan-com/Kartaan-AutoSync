@@ -66,8 +66,10 @@ places (D169, amended).
 **AND THAT IS WHY THE FIFTH QUESTION HERE ASKS FOR A PASS WHERE THE ERP'S ASKS FOR
 A REFUSAL. IT IS NOT A WEAKER CHECK AND IT IS NOT A BUG.** The ERP walks one real
 untagged commit and requires the gate to refuse it, because it HAS them to walk.
-Here there are none, so a refusal is not available to ask for -- and the same fact
-from the other side is that the whole history must PASS. Both questions fail the
+Here the only untagged commits it reaches are the ones the gate accepts (named in
+`pm_check.yml`'s accepted-merges list, or button merges, D2409), so a refusal is not
+available to ask for -- and the same fact from the other side is that the whole history
+must PASS. Both questions fail the
 moment the marker stops covering what it should: there, by a commit stopping being
 refused; here, by one starting to be. The question differs because the histories
 differ, not because the gate does.
@@ -139,7 +141,7 @@ ASKED = (
     "FIRST PUSH, where GitHub sends no previous commit at all and the workflow answers a "
     "row of noughts with the empty tree and a range of HEAD alone. That is what makes a "
     "marker moved forward unable to hide anything HERE: there is nothing behind it to "
-    "exempt. Measured rather than assumed, so the day an untagged commit lands inside the "
+    "exempt but the merges the workflow accepts by name and the button merges (D2409). Measured rather than assumed, so the day an untagged commit lands inside the "
     "reach this goes red rather than the limit going unnoticed",
     "AND A BRANCH THAT STARTED BEFORE THE ANCHOR IS NOT CONDEMNED FOR IT, WHILE STILL "
     "BEING ASKED -- each COMMIT is asked the question that applied to it, never the "
