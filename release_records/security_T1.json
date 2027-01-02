@@ -1,7 +1,7 @@
 {
   "record": "security",
-  "commit": "aa622e967fb21e34d54ae42a33d00b004af6ef69",
-  "code_commit": "aa622e967fb21e34d54ae42a33d00b004af6ef69",
+  "commit": "227918e",
+  "code_commit": "227918e",
   "run_at": "2027-01-02",
   "product": "Kartaan-AutoSync",
   "what_this_is": "Table plan step T1 part 1, AutoSync side: autosync/raw_rows.py, its checks, and the work register's entry.",
