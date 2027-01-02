@@ -28,8 +28,9 @@ import {
 import {
   aDriveToken, aWayOfAsking, addARowTo, landTheFile, recordWhatLanded, theKartaanFolder, theKartaanFolderIfThere, whatIsHeldFor,
 } from './drive.js';
+import { theSpreadsheetInside } from './unzip.js';
 import { tellFinishedAndAlert } from './kartaan.js';
-import { AI_ALARM, aiState, keepWatching, makeThePort, noteAFile, setTheSwitch } from './bridge.js';
+import { AI_ALARM, aiState, keepWatching, makeThePort, noteAFile, saveToThePc, setTheSwitch } from './bridge.js';
 import { VERSION_URL } from './update.js';
 import { aFreshInstallId, theLinesFor, theRecordNameFor } from './record.js';
 import {
@@ -290,6 +291,8 @@ const putOneFileAway = async ({ reportId, fileName, body }) => {
   const landed = await landTheFile(chrome, ask, { reportId, fileName, inside, body, layout });
   /* **WRITTEN DOWN IN THE EXTENSION'S OWN RECORD (job 38)** -- only for a report, never for the night log. */
   if (reportId !== THE_NIGHT_LOG) {
+    /* The same bytes Drive got (a zip with one spreadsheet is opened first, as `landTheFile` does). */
+    await saveToThePc(chrome, theBridgeParts, thePort, fileName, landed.keptTheBigger ? null : await theSpreadsheetInside(fileName, body));
     /* AD1: the file's name is kept against the AI's ask that is running, if any, so the AI can read back what landed. */
     await noteAFile(chrome, landed.name || fileName);
     await writeItDown(ask, layout, inside, theLinesFor({
@@ -343,6 +346,7 @@ const addOneRow = async ({ reportId, fileName, header, row, forTheDay }) => {
   const added = await addARowTo(chrome, ask, { reportId, fileName, inside, header, row, forTheDay, layout });
   /* R162: the day's file is kept against the AI's ask that is running, as a landed file is, so its result can say the report landed. */
   await noteAFile(chrome, fileName);
+  await saveToThePc(chrome, theBridgeParts, thePort, fileName, added.body, true);
   /* PS1 item 11: the days the file now holds are remembered as landed, as `afterALanding` does for a fetched file, or status says "never landed" (az_health, me_views on the HP 4 Nov). One at a time: see `afterALanding`. */
   try {
     // eslint-disable-next-line no-await-in-loop

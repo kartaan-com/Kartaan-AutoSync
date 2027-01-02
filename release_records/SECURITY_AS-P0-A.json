@@ -1,0 +1,11 @@
+{
+ "record": "security",
+ "commit": "b405e1d",
+ "run_at": "2027-01-01",
+ "product": "Kartaan-AutoSync",
+ "what_this_is": "AS-P0-A (D2370, plan D2382): each report, once in Drive, is also handed over the existing com.kartaan.bridge port to the locked Kartaan folder on this PC.",
+ "ran_by": "AS-P0-A third session (Claude Opus 5.5), which wrote none of 055e15f or b405e1d",
+ "tool": "cso skill lens applied by hand to the changed lines (data sent, who may receive it, what is logged or kept, what goes back to the page); no outside code installed",
+ "invoked_as": "read of git diff d1688a1..b405e1d -- extension/ in full, plus the callers of addARowTo/addOneRow (background.js 1252-1268) and landTheFile's theSpreadsheetInside (drive.js 592)",
+ "found": "PASS, 0 High, 0 Medium, 0 Low. (1) A file body leaves the extension only through chrome.runtime.connectNative to the one named helper, only while the AI switch is on (aiIsOn checked first; tested off = nothing posted); no new network address, no new permission (nativeMessaging was already optional; manifest unchanged). (2) The bytes are the same Drive got: a zip is opened by theSpreadsheetInside as landTheFile does; the night log is never sent (reportId !== THE_NIGHT_LOG). (3) A SHA-256 is worked out in the extension and sent with the file, so the Bridge can refuse a file that does not match. (4) Nothing of the file is logged or kept: the only note is '<file name> is in your Drive but not on this computer: <fixed reason or the helper's error>'; file names are platform_report_date, no buyer detail. (5) addARowTo now returns body, but addOneRow's caller (background.js 1258-1264) passes only size and days back to the page, so no file content reaches a portal page. (6) A reply on the port with a 'file' field only settles an outstanding random-UUID save; only the helper can post on that port. (7) Over 40 MB is not sent (base64 stays under Chrome's 64 MiB to-host message limit); an unanswered helper is not asked again until it answers or a new port opens. No key added, no secret in code. Tests use made-up bytes only."
+}
