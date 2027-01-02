@@ -4,8 +4,21 @@
  "round": "T1 part 1 (no release)",
  "commit": "46b504d",
  "run_at": "2027-01-02",
- "ran_by": "T1 builder 4 (claude-sonnet-5-6)",
+ "ran_by": "T1 builder 4 (claude-sonnet-5-6); earlier rounds' asks kept from origin/main: R1404-G builder (claude-sonnet-5-6)",
  "asks": [
+  {
+   "ask": "AutoSync's gate checks read the real folder history inside the proving copy, so proving can break each check line on purpose and see it caught",
+   "covers": {
+    "BRIEF_R1404-G-AUTOSYNC-CHECK-TOOL.md": [
+     "YES 1"
+    ]
+   },
+   "platforms": [
+    "windows"
+   ],
+   "status": "works",
+   "seen_how": "2 Jan 2027, code 390d32f: the commit gate passed 57 Python and 18 JavaScript check files on this Windows computer. GitHub proving run 53263042889 (Linux, code bae5a30) ran the checks inside the prover's copies: 310 changes tried, 200 of 214 run were caught, 7 not noticed and 7 crashed the check file; 390d32f adds checks or a written reason for each. The proving run on 390d32f has not been run yet."
+  },
   {
    "ask": "A kept report is recorded in files with the completeness check, its columns in header_registry, every row kept as sent in its raw table in that financial year's file; the same file again is known by its digest",
    "covers": {

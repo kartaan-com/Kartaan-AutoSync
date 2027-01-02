@@ -1,0 +1,28 @@
+{
+  "record": "proving",
+  "commit": "c6f66af",
+  "code_commit": "390d32f",
+  "run_at": "2027-01-02",
+  "product": "Kartaan-AutoSync",
+  "what_this_is": "R1404-G (D2436): the proving copy gets the real folder history, so AutoSync's own gate checks run inside it. Check files and the proving tool only; no new version.",
+  "tool": "GitHub Proving workflow (proving.yml of branch r1404-g), 8 parts, started through D:/Control/tools/proving_gate.py github",
+  "invoked_as": "proving_gate.py github R1404-G Kartaan-AutoSync proving.yml c6f66af --ref r1404-g, against 53112cd (v0.1.62); run 53278840460",
+  "ran_by": "GitHub Actions, started by the R1404-G builder (claude-sonnet-5-6)",
+  "scope": "Every changed program line between v0.1.62 and c6f66af, the 0.1.63 gate lines that were proved by hand included.",
+  "found": [
+    "Run 53278840460: 309 deliberate changes, 213 run (96 would not parse), 211 caught by a check (2 of them by hanging and being stopped), 0 ended in a crash, 2 survived and both have a written reason.",
+    "The run before it (53263042889, code 2027b2f) left 7 unnoticed and 7 that crashed the check file; 390d32f added the checks and reasons."
+  ],
+  "survivors": [
+    {
+      "file": "tools/gate_run.py",
+      "line": "def _button_merge(self, branch, onto, extra=None, drop_main=False):",
+      "why": "The two callers that leave drop_main at its default merge the reviewed branch onto the very commit it was cut from, where taking the branch's files whole gives the same tree the merge gives; the third caller passes drop_main itself."
+    },
+    {
+      "file": "tools/gate_run.py",
+      "line": "the core.hooksPath setting on the button merge made with --no-commit",
+      "why": "git runs no commit hook there, and the only hooks a machine could fire from it also fire on the checkout beside it. The setting on the commit that follows is proved by a check."
+    }
+  ]
+}

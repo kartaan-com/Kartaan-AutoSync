@@ -15,6 +15,7 @@ either changed, so this file loads it from the ERP checkout named by `KARTAAN` a
     77705cd --against 49d8deb tried every line of walk.js, screen.js, background.js, drive.js and xls.py, because
     those files changed from one line ending to the other between the two commits, and reported 1485 survivors --
     most of them lines nobody touched. `--ignore-cr-at-eol` asks git for the lines that really changed.
+  - **THE PROVER'S COPY GETS THE REAL HISTORY** (`give_the_history`): the gate's own checks walk commits, and a copy with none fails them all.
 
 Run (from a clone with Unix line endings, which the checks expect):
 
@@ -41,7 +42,7 @@ NAME = "kartaan_erp_prove_checks"
 # Every name of the ERP's prover this file replaces or calls. **A NAME THE ERP RENAMES MUST STOP THIS IN WORDS** (AP11 review): assigning over
 # a name the module no longer has adds an attribute nothing reads, and the run would quietly measure the ERP's own files its own way.
 THE_ERPS_NAMES = ("ROOT", "SURVIVORS_FILE", "COVERED_BY", "NOT_PROVEN", "sources", "_diff_args", "_try_one", "baseline_passes", "stage",
-                  "runner_for", "away_from_the_real_repository", "TIMEOUT_SECONDS", "changed_lines", "main")
+                  "runner_for", "away_from_the_real_repository", "TIMEOUT_SECONDS", "changed_lines", "main", "_make_tree")
 # (which share, of how many) when the run was asked for one share of the changes; None for the whole run.
 PART = None
 
@@ -230,6 +231,28 @@ def a_check_went_red(returncode: int, said: bytes) -> bool:
     return returncode != 0 and re.search(rb"^FAIL", said, re.M) is not None
 
 
+def give_the_history(tree, source_root, env):
+    """The prover's copy borrows the real folder's history, and its HEAD is the real HEAD (R1404-G, D2436).
+
+    **THE COPY IS `git init` AND `git add`, SO IT HAS NO COMMITS** -- and the gate's own checks walk commits: they went red or fell over before a
+    single change was tried, so the gate's lines could only be proved by hand. The commits are READ from the real folder (git's `alternates`) and
+    no content is written there. **THE INDEX STARTS FROM HEAD, THEN TAKES THE FILES AS THEY STAND:** Windows keeps no "runnable" mark on a file, so
+    an index made without HEAD records the commit hooks as plain files and `gate_checks.py` goes red. A folder that is not a git folder, or has
+    no commit, gets none.
+    """
+    def ask(where, *argv, check=True):
+        return subprocess.run(["git", *argv], cwd=str(where), env=env, capture_output=True, encoding="utf-8", check=check)
+
+    head = ask(source_root, "rev-parse", "--verify", "--quiet", "HEAD^{commit}", check=False)
+    if head.returncode:
+        return
+    objects = ask(source_root, "rev-parse", "--path-format=absolute", "--git-path", "objects").stdout.strip()
+    (Path(tree) / ".git" / "objects" / "info" / "alternates").write_text(objects + "\n", encoding="utf-8", newline="\n")
+    ask(tree, "update-ref", "--no-deref", "HEAD", head.stdout.strip())
+    ask(tree, "read-tree", "HEAD")
+    ask(tree, "add", "-A")
+
+
 def set_up(prover):
     """Point the ERP's prover at this repository. Answers the same module, changed. Stops in words if the ERP's prover lacks a name this replaces or calls."""
     missing = [name for name in THE_ERPS_NAMES if not hasattr(prover, name)]
@@ -256,6 +279,15 @@ def set_up(prover):
             return the_erps_baseline(source_root, sorted(named | others))
 
         prover.baseline_passes = baseline_passes
+        the_erps_make_tree = prover._make_tree
+
+        # Every copy, the one that must pass with nothing changed and each worker's own, is made here.
+        def _make_tree(source_root, prefix):
+            tree = the_erps_make_tree(source_root, prefix)
+            give_the_history(tree, source_root, prover.away_from_the_real_repository())
+            return tree
+
+        prover._make_tree = _make_tree
     return prover
 
 

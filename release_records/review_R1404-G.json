@@ -1,0 +1,118 @@
+{
+  "record": "review",
+  "what_this_is": "R1404-G (D2436): the proving copy gets the real folder history, so AutoSync's own gate checks run inside it. Check files and the proving tool only; nothing is released.",
+  "builder": "R1404-G builder (claude-sonnet-5-6); DeepSeek not used (balance 0.00)",
+  "changes": [
+    {
+      "what": "the prover's copy borrows the real folder's commits (read only) and has its HEAD, through a wrapper around the ERP prover's copy maker; the copy's index starts from HEAD, then takes the files as they stand, so the hooks stay runnable",
+      "files": [
+        "tools/proving.py"
+      ],
+      "belongs_to": {
+        "BRIEF_R1404-G-AUTOSYNC-CHECK-TOOL.md": [
+          "YES 1",
+          "BUILD 2"
+        ]
+      }
+    },
+    {
+      "what": "four checks for that: the real HEAD and commits in the copy, a runnable file stays runnable and holds the file as it stands, nothing for a folder that is not a git folder, and the same through the whole wrapper",
+      "files": [
+        "tools/proving_checks.py"
+      ],
+      "belongs_to": {
+        "BRIEF_R1404-G-AUTOSYNC-CHECK-TOOL.md": [
+          "YES 1",
+          "BUILD 2"
+        ]
+      }
+    },
+    {
+      "what": "the two sentences that said this history has no untagged commit now name the accepted merges",
+      "files": [
+        "tools/gate_run_checks.py"
+      ],
+      "belongs_to": {
+        "BRIEF_R1404-G-AUTOSYNC-CHECK-TOOL.md": [
+          "BUILD 2"
+        ]
+      }
+    },
+    {
+      "what": "the written reason for the one reports.py survivor says what happens today",
+      "files": [
+        "tools/proven_survivors.json"
+      ],
+      "belongs_to": {
+        "BRIEF_R1404-G-AUTOSYNC-CHECK-TOOL.md": [
+          "BUILD 3"
+        ]
+      }
+    },
+    {
+      "what": "after GitHub proving run 53263042889: checks for the changes it did not notice or noticed only by a crash, one argument that did nothing removed (text=True), and two written reasons for changes no check can notice",
+      "files": [
+        "tools/gate_run_checks.py",
+        "tools/header_list_checks.py",
+        "tools/proving.py",
+        "tools/proving_checks.py",
+        "tools/proven_survivors.json"
+      ],
+      "belongs_to": {
+        "BRIEF_R1404-G-AUTOSYNC-CHECK-TOOL.md": [
+          "YES 1",
+          "BUILD 2",
+          "BUILD 3"
+        ]
+      }
+    }
+  ],
+  "reader": "R1404-G second reader and security reader (claude-opus-5-6), a fresh sub-agent that wrote none of the code; changes list checked: the four rows cover the four changed files, nothing missing, no extra found inside a file; the survivor fix (390d32f): R1404-G survivor-fix reviewer and security reader (claude-opus-5-6), a fresh sub-agent that wrote none of the code",
+  "run_at": "2027-01-02",
+  "product": "Kartaan-AutoSync",
+  "tool": "line-by-line read of the uncommitted git diff against the brief, the what-if list and the vendored ERP prover, plus runs in scratch copies",
+  "invoked_as": "Agent tool, over git diff on branch r1404-g",
+  "ran_by": "R1404-G second reader and security reader (claude-opus-5-6), a fresh sub-agent that wrote none of the code",
+  "found": "PASS on the second read. The first read did NOT pass (1 HIGH, 1 LOW, 1 INFO); all three are fixed and closed. Second read, fixes only: proving_checks.py 34 of 34, plain in a copy and with git's pointers handed down from this worktree (the real refs, config, HEAD and index unchanged); each of these taken out alone prints FAIL: read-tree, add -A, update-ref, alternates, the early return, the call in the wrapper, the wrapper's assignment. Still by reading only: gate_run_checks.py in the copy was not run by this reader (the builder's full copy-check run covers it). First read: Read: the diff, prove_checks.py's copy, stage and baseline code, gate_run.py's clone, gate_checks.py's git reads. Seen: proving_checks.py 33 of 33, plain and with GIT_DIR, GIT_INDEX_FILE and GIT_WORK_TREE handed down from this worktree; the real repository's refs, config, HEAD and index the same before and after; a commit, gc --prune=now and prune in a copy left the real store's 1130 files in place; history readable through four levels of shared clones plus gate_run's own clone; a folder with no commit gets none. Each of the three new checks can go red (not wired, not assigned, no update-ref: FAIL printed; no early return: falls over). False catch: harmless staged edits to gate.py, gate_run.py, proving.py and reports.py turned nothing red in the_look_checks and proving_checks, and only the hook-mode check of finding 1 in gate_checks; gate_run_checks under a harmless edit was judged by reading only (it takes the history from HEAD and the workflow from disk, and compares neither with the other). The reports.py reason is true: reports_checks passes, runner_checks stops at its first stand-in. Both reworded gate_run_checks sentences are true. No dead code. Deleting only --no-deref turns nothing red; HEAD ends at the same commit either way. SURVIVOR FIX, read by a second fresh reader: PASS, no high or medium finding. Each proving.py and header_list.py break turns a named check red in a scratch copy; removing the hook setting on the probe commits stops the probe history being built (Windows and Ubuntu); both new accepted reasons tried and true; the HOME swap is restored and writes only in the temporary folder. Low, left open: the hook setting on the older plain merge line is not proved (the pretend machine has only a pre-commit hook), and the new 'a git step that fails is raised' check would also pass on an unrelated error. Low, fixed after the read: the hooks path is quoted.",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "HIGH",
+      "confidence": 10,
+      "status": "CLOSED",
+      "file": "tools/proving.py",
+      "where": "give_the_history",
+      "title": "On Windows gate_checks.py is still red in the copy with nothing changed, so tools/gate.py still cannot be proved",
+      "description": "The copy's index is made by `git add -A` before it has a HEAD, and core.filemode is false on Windows, so both .githooks files are recorded 100644 (the real index says 100755). gate_checks.py's 'GIT RECORDS BOTH HOOKS EXECUTABLE AT STAGE 0' goes red in every copy: the first run refuses (baseline), and if it did not, every change to gate.py would be a false catch. Seen: ls-files -s in an unchanged copy; gate_checks.py in the copy 132 PASS, 1 FAIL.",
+      "fix": "After update-ref, run `read-tree HEAD` then `add -A` in the copy (same stripped env), and add a check that the copy's index keeps a 100755 file at 100755. Tried in scratch: index then differs from HEAD only by the round's own files, and gate_checks.py gives 133 PASS, 0 FAIL with a harmless edit to gate.py staged.",
+      "closed_how": "read-tree HEAD and add -A now follow update-ref; gate_checks.py in a fresh copy with harmless edits to gate.py and proving.py staged: 133 PASS, 0 FAIL. A new check goes red when either line is taken out."
+    },
+    {
+      "id": 2,
+      "severity": "LOW",
+      "confidence": 10,
+      "status": "CLOSED",
+      "file": "tools/proving_checks.py",
+      "where": "the new block and _gone",
+      "title": "Two deleted lines of give_the_history make the checks file fall over instead of printing FAIL",
+      "description": "Taking out the alternates line, or the `if head.returncode: return` pair, raises CalledProcessError at the unwrapped calls: no FAIL line, which the prover counts as a crash needing a written reason (no entry exists for proving.py). The second check says 'nothing is raised' but cannot report a raise. `give_the_history` is also missing from the `_gone` list, whose comment says every name this file uses is asked for first, so that sentence is now untrue.",
+      "fix": "Wrap the two calls so a raise turns the check red, and add give_the_history to _gone.",
+      "closed_how": "The calls are wrapped and give_the_history is in _gone; taking out the alternates line or the early return now prints FAIL."
+    },
+    {
+      "id": 3,
+      "severity": "INFO",
+      "confidence": 9,
+      "status": "CLOSED",
+      "file": "tools/proving.py",
+      "where": "give_the_history docstring",
+      "title": "'they all went red' is not exact",
+      "description": "Without history gate_run_checks.py went red (54 of 55) but gate_checks.py fell over after 88 passes with no FAIL line. Also git may refresh the time stamp of an existing object file in the real store when the same content is added in the copy; no content is written there.",
+      "fix": "Say 'went red or fell over'.",
+      "closed_how": "The docstring says 'went red or fell over' and 'no content is written there'."
+    }
+  ],
+  "survivors": [],
+  "commit": "390d32f",
+  "code_commit": "390d32f"
+}
