@@ -1,7 +1,7 @@
 {
   "record": "security",
-  "commit": "PENDING",
-  "code_commit": "PENDING",
+  "commit": "2027b2f",
+  "code_commit": "2027b2f",
   "run_at": "2027-01-02",
   "product": "Kartaan-AutoSync",
   "what_this_is": "R1404-G (D2436): the proving copy borrows the real folder's git history. Proving tool, its checks and two record texts; nothing that ships to a seller.",
