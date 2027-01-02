@@ -1,0 +1,17 @@
+{
+ "record": "proving",
+ "commit": "643fb2c",
+ "code_commit": "b405e1d",
+ "run_at": "2027-01-01",
+ "product": "Kartaan-AutoSync",
+ "what_this_is": "AS-P0-A (D2370, D2382): each downloaded report also handed to the Bridge for the locked Kartaan folder",
+ "tool": "D:/Control/tools/proving_gate.py here: python tools/proving.py --against d1688a1 --fresh (KARTAAN = work/as-p0-a/Kartaan-ERP)",
+ "invoked_as": "proving_gate.py here AS-P0-A kartaan-com/Kartaan-AutoSync 643fb2c -- python tools/proving.py --against d1688a1 --fresh",
+ "ran_by": "AS-P0-A builder, seventh start (claude-sonnet-5-6), on this Dell, slot 1, 5 minutes",
+ "scope": "Every changed program line between d1688a1 and 643fb2c in 2 files.",
+ "found": [
+  "First run, at b405e1d: 7 changed lines unnoticed by any check; checks added in bridge.test.js and drive.test.js (643fb2c), read CLEAN by a fresh Opus reader.",
+  "Run at 643fb2c: 57 deliberate changes across 2 files, 46 run (11 would not parse), 45 caught by a check, 1 ended in a crash, 2 hung and were stopped (counted as caught), 0 survived, exit 0."
+ ],
+ "survivors": []
+}

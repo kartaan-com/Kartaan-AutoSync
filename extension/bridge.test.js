@@ -12,8 +12,9 @@ import { deepStrictEqual } from 'node:assert';
 import { installFakeChrome } from '../test/fake-chrome.js';
 import {
   AI_ALARM, AI_ASKS, AI_NOTE, AI_SPENT, AI_SWITCH, BRIDGE_TOOLS, GIVE_UP_AFTER_MS, HOST, MOST_WAITING, NEEDS_THE_SWITCH, aiState, answerTheBridge,
-  keepWatching, makeThePort, noteAFile, processTheAsks, setTheSwitch, slimAsk, whyThisAskIsRefused,
+  keepWatching, MOST_TO_SAVE, makeThePort, noteAFile, processTheAsks, saveToThePc, setTheSwitch, slimAsk, whyThisAskIsRefused,
 } from './bridge.js';
+import { createHash } from 'node:crypto';
 import { IDLE_SECONDS } from './idle.js';
 import { LAST_LANDED, THE_NIGHT, theDay } from './nightly.js';
 import { THE_QUEUE } from './screen.js';
@@ -1021,6 +1022,84 @@ const refuses = async (name, args, words, setup = null) => {
   const bridge = readFileSync(new URL('bridge.js', here), 'utf8');
   check('the AI door goes through the Run now door and never calls a walk, a Drive or a portal itself', /panelAnswer\(\{ do: 'run-now'/.test(bridge) && !/tabs\.|scripting\.|fetch\(/.test(bridge));
   check('no key-looking text in the AI door', !/AIzaSy|ghp_|amzn1\./.test(bridge));
+}
+
+{
+  // The copy into the locked folder on this computer (D2370).
+  const r = rig();
+  /* The digest is worked out before a file is posted: wait for the post itself, not a fixed pause. */
+  const postedAt = async (n) => { for (let i = 0; i < 2000 && posted.length < n; i++) await new Promise((go) => setImmediate(go)); };
+  let msg, gone, posted = [];
+  r.chrome.runtime.connectNative = () => ({ onMessage: { addListener: (f) => { msg = f; } }, onDisconnect: { addListener: (f) => { gone = f; } }, postMessage: (m) => posted.push(m), disconnect: () => {} });
+  const thePort = makeThePort(r.chrome, r.parts);
+  await saveToThePc(r.chrome, r.parts, thePort, 'meesho_me_orders_2026-10-14.csv', new Uint8Array([1, 2, 3]));
+  check('with the switch off no file goes to the computer', posted.length === 0 && !thePort.isOpen());
+  await r.chrome.storage.local.set({ [AI_SWITCH]: true });
+  const body = new Uint8Array(70000).map((_, i) => i % 256);
+  const one = saveToThePc(r.chrome, r.parts, thePort, 'meesho_me_orders_2026-10-14.csv', body);
+  await postedAt(1);
+  const sentFile = posted[0];
+  check('with it on the whole file goes over the port with its name and checksum', sentFile.name === 'meesho_me_orders_2026-10-14.csv'
+    && Buffer.from(sentFile.data, 'base64').equals(Buffer.from(body)) && sentFile.sha256 === createHash('sha256').update(body).digest('hex'));
+  msg({ file: sentFile.file, ok: true });
+  await one;
+  check('a file that arrived says nothing', (await aiState(r.chrome, r.parts)).note === '');
+  const two = saveToThePc(r.chrome, r.parts, thePort, 'x_y_2026-10-14.csv', body);
+  await postedAt(2);
+  msg({ file: posted[1].file, ok: false, error: 'the checksum does not match.' });
+  await two;
+  check('a file that was not kept is said under the switch, with why', /x_y_2026-10-14\.csv is in your Drive but not on this computer: the checksum does not match/.test((await aiState(r.chrome, r.parts)).note));
+  const three = saveToThePc(r.chrome, r.parts, thePort, 'x_y_2026-10-15.csv', body);
+  await postedAt(3);
+  await gone();
+  await three;
+  check('a helper that closes first is said too, as closed', /2026-10-15\.csv is in your Drive but not on this computer: the helper closed before it answered\./.test((await aiState(r.chrome, r.parts)).note));
+  const saidFor = async (name, port) => {
+    const was = r.chrome.runtime.connectNative;
+    r.chrome.runtime.connectNative = port;
+    await saveToThePc(r.chrome, r.parts, makeThePort(r.chrome, r.parts), name, body);
+    r.chrome.runtime.connectNative = was;
+    return (await aiState(r.chrome, r.parts)).note;
+  };
+  check('a helper that cannot be opened is said', /2026-10-21\.csv is in your Drive but not on this computer: the helper could not be opened\./.test(
+    await saidFor('x_y_2026-10-21.csv', () => { throw new Error('nope'); })));
+  check('a file the port will not take is said with why', /2026-10-22\.csv is in your Drive but not on this computer: boom$/.test(
+    await saidFor('x_y_2026-10-22.csv', () => ({ onMessage: { addListener: () => {} }, onDisconnect: { addListener: () => {} }, postMessage: () => { throw new Error('boom'); }, disconnect: () => {} }))));
+  const sent = posted.length;
+  await saveToThePc(r.chrome, r.parts, thePort, 'x_y_2026-10-16.csv', { length: MOST_TO_SAVE + 1 });
+  check('a file too big for the helper is not sent, and is said', posted.length === sent && /2026-10-16\.csv is in your Drive but not on this computer: it is too big/.test((await aiState(r.chrome, r.parts)).note));
+  let threw = false;
+  await saveToThePc(r.chrome, r.parts, { isOpen: () => true, save: async () => { throw new Error('out of memory'); } }, 'x_y_2026-10-17.csv', body).catch(() => { threw = true; });
+  check('a copy that breaks never fails the landing (the file is in Drive), and is said', !threw && /2026-10-17\.csv is in your Drive but not on this computer: out of memory/.test((await aiState(r.chrome, r.parts)).note));
+  const wait = globalThis.setTimeout;
+  globalThis.setTimeout = (f) => wait(f, 0);
+  try {
+    await saveToThePc(r.chrome, r.parts, thePort, 'x_y_2026-10-18.csv', body);
+    check('a file the helper never answers is said', /2026-10-18\.csv is in your Drive but not on this computer: the helper did not answer/.test((await aiState(r.chrome, r.parts)).note));
+    const after = posted.length;
+    await saveToThePc(r.chrome, r.parts, thePort, 'x_y_2026-10-19.csv', body);
+    check('a helper that let a file go unanswered is not made to keep every later file waiting', posted.length === after
+      && /2026-10-19\.csv is in your Drive but not on this computer: the helper did not answer/.test((await aiState(r.chrome, r.parts)).note));
+    msg({ file: posted[after - 1].file, ok: true });
+    const four = saveToThePc(r.chrome, r.parts, thePort, 'x_y_2026-10-20.csv', body);
+    await postedAt(after + 1);
+    check('a late answer from that helper lets the next file go again', posted.length === after + 1);
+    msg({ file: posted[after].file, ok: true });
+    await four;
+  } finally { globalThis.setTimeout = wait; }
+  check('an ordinary file does not ask the helper to replace', !('replace' in sentFile));
+  const before = posted.length;
+  const row = saveToThePc(r.chrome, r.parts, thePort, 'meesho_me_views_2026-10-14.csv', new Uint8Array([9]), true);
+  await postedAt(before + 1);
+  check('a day-row file asks the helper to replace even a bigger copy', posted[before].replace === true);
+  msg({ file: posted[before].file, ok: true });
+  await row;
+  await saveToThePc(r.chrome, r.parts, thePort, 'x_y_2026-10-23.csv', null);
+  check('a file Drive did not take, keeping its bigger one, is not sent to the computer, and is said', posted.length === before + 1
+    && /x_y_2026-10-23\.csv was not copied to this computer: your Drive kept its bigger file/.test((await aiState(r.chrome, r.parts)).note));
+  const worker = readFileSync(new URL('worker.js', new URL('.', import.meta.url)), 'utf8');
+  check('both ways a file reaches the Drive also hand it to the computer, after the Drive', /await landTheFile\([\s\S]{0,700}await saveToThePc\(/.test(worker) && /await addARowTo\([\s\S]{0,300}await saveToThePc\([^\n]*added\.body, true\)/.test(worker));
+  check('when Drive keeps its bigger file the smaller one is not handed over', /saveToThePc\([^\n]*landed\.keptTheBigger \? null :/.test(worker));
 }
 
 console.log(`\n${ran - failures} of ${ran} passed`);

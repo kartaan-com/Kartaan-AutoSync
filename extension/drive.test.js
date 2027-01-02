@@ -816,6 +816,7 @@ check('the same day written again replaces its row, never adds a second (R20 pro
   });
   check('a day file written AGAIN is replaced in place and still says its day (R20 proving)',
     JSON.stringify(again.days) === '["2026-10-14"]' && there.contents === 'Date,Views,Orders\n2026-10-14,9,2');
+  check('and hands back the same bytes for the copy on this computer (D2370)', new TextDecoder().decode(again.body) === there.contents && drive.put.length === 1);
 }
 
 /* --------------------------------------------- N018: WHICH FILE NAMES A REPORT'S FOLDER ALREADY HOLDS
@@ -886,7 +887,7 @@ check('the same day written again replaces its row, never adds a second (R20 pro
 }
 
 
-const EXPECTED = 88 + 4 + 2 + 3 + 3 + 5;
+const EXPECTED = 88 + 4 + 2 + 3 + 3 + 5 + 1;
 if (ran !== EXPECTED) {
   console.log(`FAIL  checks went missing -- ${ran} ran, ${EXPECTED} expected`);
   failures++;
