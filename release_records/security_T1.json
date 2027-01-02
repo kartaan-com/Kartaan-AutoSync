@@ -1,0 +1,15 @@
+{
+  "record": "security",
+  "commit": "aa622e967fb21e34d54ae42a33d00b004af6ef69",
+  "code_commit": "aa622e967fb21e34d54ae42a33d00b004af6ef69",
+  "run_at": "2027-01-02",
+  "product": "Kartaan-AutoSync",
+  "what_this_is": "Table plan step T1 part 1, AutoSync side: autosync/raw_rows.py, its checks, and the work register's entry.",
+  "tool": "security read by hand of the whole change against origin/main (3 files), plus about 2,900 damaged made-up workbooks given to the reader; the cso skill was not run",
+  "invoked_as": "Agent tool: fresh sub-agent, over git diff origin/main in the T1 working folder",
+  "ran_by": "T1 second reader (claude-opus-5-6), a sub-agent that wrote none of the code",
+  "found": "PASS: no security finding. No secret, business name, seller id or real row is in the three files; the checks use made-up files only, in a temporary folder that is removed. Nothing is sent, no outside command is run, no setting or key is read. The report is opened in memory and nothing is written to disk. The 16-character seller code is taken off a sheet's name before it is handed over. A damaged file is refused with a reason and no row. Informational: run directly, the reader prints every row, buyer cells included, to its output, which is how the Bridge is to take it; no .py, .yml or .json file calls it today. It must never be run in a GitHub job, whose log would then hold buyer details. Informational: a refusal reason can carry a sheet name from the file, so it should stay on the PC and not go into a run report (D123).",
+  "findings": [],
+  "survivors": [],
+  "commit_note": "The code was NOT yet committed when it was read: commit names the HEAD it sits on, and both fields must be set to the new commit once it is made, after checking that the three files are unchanged. The damaged-workbook run was made before the last two fixes; the crash it found (a plain ValueError) is now caught and has its own check, and the run was not repeated. The Bridge side (db/RawStore.cs) was read for behaviour only and is not covered by this record."
+}

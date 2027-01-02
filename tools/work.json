@@ -2100,6 +2100,16 @@
         "tools/header_list_checks.py",
         "tools/header_list.json"
       ]
+    },
+    {
+      "id": "raw-rows",
+      "name": "The raw store's reader (table plan step T1)",
+      "what": "autosync/raw_rows.py reads one kept report file and hands over each sheet's header, every row as sent and each row's own day, or why the file is not complete, for the Bridge's raw store.",
+      "rests_on": ["header-list"],
+      "files": [
+        "autosync/raw_rows.py",
+        "autosync/raw_rows_checks.py"
+      ]
     }
   ]
 }

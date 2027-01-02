@@ -1,0 +1,53 @@
+{
+ "record": "review",
+ "what_this_is": "Table plan step T1 part 1, AutoSync side: the reader that hands a kept report to the Bridge's raw store. Nothing is released.",
+ "builder": "T1 builders 1-3 (claude-sonnet-5-6)",
+ "changes": [
+  {
+   "what": "reader of a kept report: header, every cell as sent, each row's own day, completeness check (with the nine faults of the first independent read fixed)",
+   "files": [
+    "autosync/raw_rows.py"
+   ],
+   "belongs_to": {
+    "BRIEF_T1-RAW-TABLES.md": [
+     "YES 1",
+     "BUILD 1"
+    ]
+   }
+  },
+  {
+   "what": "the reader's checks, all on made-up files",
+   "files": [
+    "autosync/raw_rows_checks.py"
+   ],
+   "belongs_to": {
+    "BRIEF_T1-RAW-TABLES.md": [
+     "YES 1",
+     "BUILD 1"
+    ]
+   }
+  },
+  {
+   "what": "the work register names the new files",
+   "files": [
+    "tools/work.json"
+   ],
+   "needed_by": {
+    "BRIEF_T1-RAW-TABLES.md": [
+     "YES 1",
+     "BUILD 1"
+    ]
+   }
+  }
+ ],
+ "reader": "T1 second reader (claude-opus-5-6), fresh sub-agent, wrote none of the code; changes list checked: the three rows cover every changed file and no extra was found inside a file",
+ "commit": "aa622e967fb21e34d54ae42a33d00b004af6ef69",
+ "code_commit": "aa622e967fb21e34d54ae42a33d00b004af6ef69",
+ "run_at": "2027-01-02",
+ "tool": "line-by-line read of the change against the brief and the table plan, runs on made-up files, and the 42 checks",
+ "invoked_as": "Agent tool: fresh sub-agent, T1 second reader, three reads",
+ "ran_by": "T1 second reader (claude-opus-5-6)",
+ "found": "Three faults in two reads, all fixed: a workbook with bytes missing from its middle crashed instead of being refused; a cell of spaces past the named columns was kept or dropped depending on the other lines, so a re-sent row could be stored twice; Amazon settlement times in UTC were filed under the UTC day, against D182. The third read found no fault. 42 checks pass, run by this reader. Not repeated by this reader: the Bridge tests and the builder's run over 30 real reports. Not looked at: how real posted-date-time cells are written.",
+ "result": "PASS",
+ "commit_note": "The code was NOT yet committed when it was read: commit names the HEAD it sits on. Set commit and code_commit to the new commit once it is made, after checking that the three files are unchanged."
+}
