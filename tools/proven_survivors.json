@@ -9,6 +9,20 @@
   ],
   "accepted": [
     {
+      "file": "tools/gate_run.py",
+      "operator": "boolean",
+      "line": "def _button_merge(self, branch, onto, extra=None, drop_main=False):",
+      "occurrence": 0,
+      "why": "The two callers that leave drop_main at its default merge the reviewed branch onto the very commit it was cut from, where taking the branch's files whole gives the same tree the merge gives; the third caller passes drop_main itself. The probe history is the same either way (R1404-G)."
+    },
+    {
+      "file": "tools/gate_run.py",
+      "operator": "line",
+      "line": "\"-c\", \"core.hooksPath=%s\" % str(self.nohooks).replace(\"\\\\\", \"/\"),",
+      "occurrence": 1,
+      "why": "This is the setting on the button merge, made with --no-commit: git runs no commit hook there, and the only hooks a machine could fire from it also fire on the checkout lines beside it, which carry no such setting. The setting on the commit that follows is proved by a check, with a machine hook that refuses every commit (R1404-G)."
+    },
+    {
       "file": "autosync/reading.py",
       "operator": "logic",
       "line": "rates=listings.flipkart_tax_rates(body, one.name or one.which))",

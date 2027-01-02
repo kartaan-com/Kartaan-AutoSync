@@ -241,7 +241,7 @@ def give_the_history(tree, source_root, env):
     no commit, gets none.
     """
     def ask(where, *argv, check=True):
-        return subprocess.run(["git", *argv], cwd=str(where), env=env, capture_output=True, text=True, encoding="utf-8", check=check)
+        return subprocess.run(["git", *argv], cwd=str(where), env=env, capture_output=True, encoding="utf-8", check=check)
 
     head = ask(source_root, "rev-parse", "--verify", "--quiet", "HEAD^{commit}", check=False)
     if head.returncode:

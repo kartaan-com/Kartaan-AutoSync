@@ -164,7 +164,7 @@ def history_given(tree, source, env):
     try:
         pc.give_the_history(tree, source, env)
         return True
-    except (subprocess.CalledProcessError, OSError):
+    except Exception:
         return False
 
 
@@ -180,11 +180,15 @@ _gave = history_given(_bare_copy, _not_git, {**_env, "GIT_CEILING_DIRECTORIES": 
 check("a folder that is not a git folder gives no history, and nothing is raised",
       _gave and not (_bare_copy / ".git" / "objects" / "info" / "alternates").exists())
 shutil.rmtree(_not_git)
+_broken = where / "a-copy-git-will-not-take"
+(_broken / ".git" / "objects" / "info").mkdir(parents=True)
+check("A GIT STEP THAT FAILS IN THE COPY IS RAISED, never passed over",
+      not history_given(_broken, where, {**_env, "GIT_CEILING_DIRECTORIES": str(where)}))
 # Through the whole wrapper: the copy the prover makes (every worker's and the first run's) really has it.
 _made = subprocess.run(
     [sys.executable, "-c",
      "import subprocess, proving; p = proving.set_up(proving.the_erps_prover()); t = p._make_tree(proving.HERE, 'kartaan-prove-checks-'); "
-     "print(subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=t, env=p.away_from_the_real_repository(), capture_output=True, text=True).stdout.strip()); p.scrub(t)"],
+     "print(subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=str(t), env=p.away_from_the_real_repository(), capture_output=True, text=True).stdout.strip()); p.scrub(t)"],
     capture_output=True, text=True, cwd=str(Path(__file__).resolve().parent),
     env={**{k: v for k, v in _env.items() if k != "PROVING_CODE"}, "KARTAAN": str(pc.HERE / "vendor" / "kartaan-erp")}).stdout.strip()
 check("the copy the prover makes through this wrapper has the real HEAD",
@@ -255,7 +259,7 @@ check("the prover always runs without saved results, once, whatever it was asked
 check("and the wrapper's run really hands the prover those arguments",
       "sys.argv[1:] = always_fresh(sys.argv[1:])" in (Path(__file__).resolve().parent / "proving.py").read_text(encoding="utf-8"))
 
-EXPECTED = 14 + 4 + 4 + 2 + 1 + 3 + 4 + (2 if _erp else 0)
+EXPECTED = 14 + 4 + 5 + 2 + 1 + 3 + 4 + (2 if _erp else 0)
 if ran != EXPECTED:
     print(f"FAIL  checks went missing -- {ran} ran, {EXPECTED} expected")
     failures.append("count")
