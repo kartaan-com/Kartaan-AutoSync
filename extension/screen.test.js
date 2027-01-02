@@ -2274,12 +2274,12 @@ check('AJ8: with nothing waiting the clock line on the screen says nothing about
   check('AD1: pressing it while off asks for On', asked.length === 1 && asked[0] === true);
 
   showHowItStands(parts, { ...stands, ai: { on: true, connected: false, note: '', asks: [] } });
-  check('AD1: on, the switch says On and that the helper is awaited', parts.aiSwitch.textContent === 'AI may run AutoSync: On' && parts.aiState.textContent === 'waiting for the helper' && parts.aiOn === true);
+  check('AD1: on, the switch says On and that the helper is awaited', parts.aiSwitch.textContent === 'AI may run AutoSync: On' && parts.aiState.textContent === 'waiting for Kartaan Bridge' && parts.aiOn === true);
   parts.aiSwitch.click();
   check('AD1: pressing it while on asks for Off', asked.length === 2 && asked[1] === false);
 
   showHowItStands(parts, { ...stands, ai: { on: true, connected: true, note: 'a note', asks: [{ panel_line: 'first line' }, { panel_line: 'second line' }] } });
-  check('AD1: connected, it says so', parts.aiState.textContent === 'helper connected');
+  check('AD1: connected, it says so', parts.aiState.textContent === 'Kartaan Bridge connected');
   check('AD1: the note is shown as it is', parts.aiNote.textContent === 'a note');
   check('AD1: each ask is shown on a line of its own, in order', parts.aiAsks.textContent === 'first line\nsecond line');
 

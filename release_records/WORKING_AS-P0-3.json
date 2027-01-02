@@ -1,0 +1,32 @@
+{
+  "code": "AS-P0-3",
+  "try": 1,
+  "when": "2027-01-02 about 16:30-18:40 IST",
+  "where": "this Dell, a Chrome test profile (Profile 17), made-up report files only (D2311)",
+  "autosync_commit": "not yet committed: base 28fbd7a plus the uncommitted changes in extension/bridge.js, drive.js, worker.js",
+  "bridge_commit": "027627a (database service from bridge\\dist; test Bridge program built from the same source)",
+  "test_copy": "D:\\Kartaan\\work\\as-p0-a\\autosync-try\\extension, version 0.1.63.6, with test-only edits: Drive folder Kartaan-madeup; Bridge name com.kartaan.bridge_try; only files dated 2000-01-0x listed; freshly fetched files not handed over; no run can start; madeup.html writes the three files",
+  "driven_by": "him, by hand; screenshots passed on by Kartaan Control",
+  "checks": [
+    {
+      "what": "The old report files in Drive are copied to this computer and the one line says so",
+      "result": "PASS",
+      "seen": "Panel, switch On, helper connected: \"Copied 3 old files, 0 already there, 0 could not be read.\""
+    },
+    {
+      "what": "A file already kept is not written again",
+      "result": "PASS",
+      "seen": "Second run after off, on: \"Copied 0 old files, 3 already there, 0 could not be read.\""
+    },
+    {
+      "what": "The AI switch stays on through a reload of the extension (D1749)",
+      "result": "PASS",
+      "seen": "He switched on, reloaded AutoSync, and the panel showed On and connected."
+    }
+  ],
+  "not_checked": [
+    "The kept files' bytes against the Drive files (the folder is closed to his user)",
+    "A file that cannot be read, and a helper that does not answer: unit tests only",
+    "The Drive copies being unchanged: the code only reads (no write call), not looked at in Drive"
+  ]
+}

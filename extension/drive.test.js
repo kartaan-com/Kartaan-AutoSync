@@ -835,6 +835,8 @@ check('the same day written again replaces its row, never adds a second (R20 pro
   const names = await whatIsHeldFor(browser.chrome, drive.ask, { reportId: 'me_catalog', inside: 'kartaan', layout: LAYOUT });
   check('the names in the report\'s own folder are handed back, and no other folder\'s',
     JSON.stringify([...names].sort()) === JSON.stringify(['meesho_me_catalog_2026-10-13.csv', 'meesho_me_catalog_2026-10-20.csv']));
+  const whole = await whatIsHeldFor(browser.chrome, drive.ask, { reportId: 'me_catalog', inside: 'kartaan', layout: LAYOUT, whole: true });
+  check('asked for the whole of them, each comes with the id it is read by', whole.length === 2 && whole.every((one) => one.id && one.name));
   const empty = aDrive({ holds: [] });
   const none = await whatIsHeldFor(browser.chrome, empty.ask, { reportId: 'me_catalog', inside: 'kartaan', layout: LAYOUT });
   check('a report with no folder yet holds nothing, and asking did not make the folder', none.length === 0 && empty.made.length === 0);
@@ -887,7 +889,7 @@ check('the same day written again replaces its row, never adds a second (R20 pro
 }
 
 
-const EXPECTED = 88 + 4 + 2 + 3 + 3 + 5 + 1;
+const EXPECTED = 88 + 4 + 2 + 3 + 3 + 5 + 1 + 1;
 if (ran !== EXPECTED) {
   console.log(`FAIL  checks went missing -- ${ran} ran, ${EXPECTED} expected`);
   failures++;

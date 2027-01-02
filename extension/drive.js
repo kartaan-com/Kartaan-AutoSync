@@ -462,7 +462,7 @@ export async function folderAt(chrome, ask, layout, path, inside) {
 /** **WHICH FILE NAMES A REPORT'S OWN FOLDER ALREADY HOLDS (N018), without making the folder.** Asked by the walk that takes every closed settlement statement it does not already have: it has to know
  *  what is there before it presses anything. Each folder on the report's path is only LOOKED FOR -- one that is not there yet means nothing is held, and asking about it never makes it -- and a path with
  *  two folders of one name is refused as `oneFolder` refuses it, because which one is meant cannot be known. Names only. */
-export async function whatIsHeldFor(chrome, ask, { reportId, inside, layout }) {
+export async function whatIsHeldFor(chrome, ask, { reportId, inside, layout, whole = false }) {
   let here = inside;
   for (const name of thePathFor(layout, reportId)) {
     if (!here) return [];
@@ -478,7 +478,8 @@ export async function whatIsHeldFor(chrome, ask, { reportId, inside, layout }) {
     here = found.length ? found[0].id : null;
   }
   if (!here) return [];
-  return (await whatIsAlreadyThere(chrome, ask, here)).map((one) => one.name);
+  const held = await whatIsAlreadyThere(chrome, ask, here);
+  return whole ? held : held.map((one) => one.name);
 }
 
 /** What is already in a folder, so that a second copy of one day can be

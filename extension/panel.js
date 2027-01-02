@@ -91,7 +91,7 @@ const parts = buildThePanel(document.body, {
     const said = await ask({ do: 'ai-switch', on });
     if (on && asked && !(await asked)) {
       await ask({ do: 'ai-switch', on: false });
-      saySomething(parts, 'Chrome did not allow the AI helper, so the switch stays off.');
+      saySomething(parts, 'Chrome did not allow Kartaan Bridge, so the switch stays off.');
     } else if (on) {
       await ask({ do: 'ai-switch', on: true }); // again, now that Chrome has said yes: opens the helper at once
       saySomething(parts, 'Your AI may now run AutoSync.');

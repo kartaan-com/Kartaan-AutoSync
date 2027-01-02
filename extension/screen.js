@@ -1960,7 +1960,7 @@ export function buildThePanel(into, doing) {
   put(aiRow, parts.aiSwitch, parts.aiState);
   put(parts.ai, aiRow);
   put(parts.ai, make('p', `${OURS}note`,
-    'With this on, your AI app (needs the Kartaan AI helper installed) can read how your reports stand and ask AutoSync to fetch reports for '
+    'With this on, your AI app (your MCP client; needs Kartaan Bridge, the MCP server, installed) can read how your reports stand and ask AutoSync to fetch reports for '
     + 'dates it names. It cannot do anything else, and every ask waits until you have left the computer alone for 3 minutes.'));
   parts.aiNote = make('p', `${OURS}note`, '');
   parts.aiAsks = make('div', `${OURS}note`, '');
@@ -2331,7 +2331,7 @@ export function showHowItStands(parts, stands) {
     parts.aiOn = Boolean(ai.on);
     parts.aiSwitch.textContent = `AI may run AutoSync: ${ai.on ? 'On' : 'Off'}`;
     parts.aiButtonState.textContent = ai.on ? 'On' : 'Off';
-    parts.aiState.textContent = ai.on ? (ai.connected ? 'helper connected' : 'waiting for the helper') : '';
+    parts.aiState.textContent = ai.on ? (ai.connected ? 'Kartaan Bridge connected' : 'waiting for Kartaan Bridge') : '';
     parts.aiNote.textContent = ai.note || '';
     parts.aiAsks.textContent = (ai.asks || []).map((one) => one.panel_line).join('\n');
   }

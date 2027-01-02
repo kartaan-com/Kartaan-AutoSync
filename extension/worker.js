@@ -26,7 +26,7 @@ import {
   WALK_IN_HIS_OWN_WINDOW, closeOurOwn, goTo, routeInThePage, takeTheFile, watchForDownloads,
 } from './doors.js';
 import {
-  aDriveToken, aWayOfAsking, addARowTo, landTheFile, recordWhatLanded, theKartaanFolder, theKartaanFolderIfThere, whatIsHeldFor,
+  FILES, aDriveToken, aWayOfAsking, addARowTo, landTheFile, recordWhatLanded, theKartaanFolder, theKartaanFolderIfThere, whatIsHeldFor,
 } from './drive.js';
 import { theSpreadsheetInside } from './unzip.js';
 import { tellFinishedAndAlert } from './kartaan.js';
@@ -386,6 +386,29 @@ const heldOnesForStatus = async ({ reportId }) => {
   return names;
 };
 
+/** Every report file already in the seller's Drive folders, and how to read one. Looks and reads only; a folder that cannot be looked at
+ *  stops the whole list, so nothing is called copied that was never seen. */
+const theOldReportFiles = async () => {
+  const ask = aWayOfAsking(chrome, { fetch: (...args) => fetch(...args) });
+  const layout = await theLayout();
+  const inside = await theKartaanFolderIfThere(chrome, ask, layout);
+  const files = new Map();
+  for (const reportId of inside ? Object.keys(layout.folders) : []) {
+    // eslint-disable-next-line no-await-in-loop
+    for (const one of await whatIsHeldFor(chrome, ask, { reportId, inside, layout, whole: true })) {
+      if (one.size !== undefined) files.set(one.id, one); // a folder has no size
+    }
+  }
+  return {
+    files: [...files.values()],
+    read: async ({ id }) => {
+      const reply = await ask({ address: `${FILES}/${id}?alt=media` });
+      if (!reply.ok) throw new Error(`Drive said ${reply.status}`);
+      return new Uint8Array(await reply.arrayBuffer());
+    },
+  };
+};
+
 /* **THE RECIPE BOOK, READ OUT OF THE EXTENSION'S OWN FILE.** The page half
  * already reads it exactly this way. It is read again on every wake rather than
  * held, because Chrome shuts this worker down after thirty seconds of quiet and
@@ -504,6 +527,7 @@ const theBridgeParts = {
   theBook,
   panelAnswer: answerThePanelsAsk,
   whatIsHeld: heldOnesForStatus,
+  oldFiles: () => theOldReportFiles(),
   openThePort: () => thePort.open(),
   closeThePort: () => thePort.close(),
   isConnected: () => thePort.isOpen(),

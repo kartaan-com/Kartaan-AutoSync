@@ -10,7 +10,8 @@
  * on a portal, change a setting, connect a Drive or stop a run.
  *
  * **THE SAME PORT CARRIES EACH REPORT FILE TO THIS COMPUTER (D2370).** Once a file is in Drive, it is handed to the helper, which puts it in the
- * locked Kartaan folder (`saveToThePc`). So copies are made while the switch is on; no AI call can ask for one.
+ * locked Kartaan folder (`saveToThePc`). So copies are made while the switch is on; no AI call can ask for one. The report files Drive held
+ * before are copied once each time the switch is turned on (`copyTheOldFiles`); Drive's copy is only read.
  *
  * **AN ASK GOES THROUGH THE SAME DOOR AS THE RUN NOW BUTTON** (`answerThePanelsQuestion` with `run-now`), so every rule that button has is
  * kept: Kartaan's yes or no, the Drive being connected, the Meesho panel name, one platform after another. Before it is kept at all, the
@@ -51,6 +52,7 @@ export const AI_ASKS = 'kartaan-autosync-ai-asks';
 export const AI_NOTE = 'kartaan-autosync-ai-note';
 export const AI_ALARM = 'kartaan-autosync-ai-ask-wait';
 export const AI_SPENT = 'kartaan-autosync-ai-spent-today';
+export const AI_OLD_COPIED = 'kartaan-autosync-old-files-copied';
 /** **THE AI'S OWN CEILING FOR A DAY, so it can never starve the seller's timed sync of Flipkart's twenty.** It may ask for the day's twenty
  *  less the ones kept for his own runs, and for this many asks. Counted when an ask is kept. */
 export const AI_MOST_FLIPKART_A_DAY = A_DAYS_ALLOWANCE - KEPT_FOR_HIS_OWN_RUNS;
@@ -128,6 +130,58 @@ export async function saveToThePc(chrome, parts, thePort, fileName, body, replac
   } catch (wrong) {
     await note(chrome, `${fileName} is in your Drive but not on this computer: ${String((wrong && wrong.message) || wrong)}`).catch(() => {});
   }
+}
+let copying = null;
+/** **THE OLD REPORT FILES, FROM DRIVE TO THIS COMPUTER (P0-3).** Once per turn of the switch, and like an ask never while a run is going or
+ *  the seller is at the computer. Each file goes through the same hand-over as a fresh one; Kartaan Bridge says when it already holds it. A Bridge
+ *  that does not answer ends the copy at once; anything that stops Drive being listed is tried again on the next waking. */
+export function copyTheOldFiles(chrome, parts, thePort) {
+  copying = copying || copyInner(chrome, parts, thePort).finally(() => { copying = null; });
+  return copying;
+}
+/* Asked before every file, and again after it is read, so the copy stops the moment the switch goes off, a run starts or the seller sits down. */
+async function mayCopyNow(chrome) {
+  if (!(await aiIsOn(chrome))) return false;
+  const night = await theNight(chrome);
+  return !(night && !night.finishedAt) && !(await seatedAtTheComputer(chrome));
+}
+async function copyInner(chrome, parts, thePort) {
+  /* A Bridge that let a file go unanswered is not asked again until a new port opens, so nothing is fetched from Drive only to be refused. */
+  if (!parts.oldFiles || thePort.isDeaf() || (await chrome.storage.local.get(AI_OLD_COPIED))[AI_OLD_COPIED] || !(await mayCopyNow(chrome))) return;
+  let old;
+  try {
+    old = await parts.oldFiles();
+  } catch (wrong) {
+    await note(chrome, `Old files are not copied yet: ${String((wrong && wrong.message) || wrong)}`);
+    return;
+  }
+  let copied = 0;
+  let there = 0;
+  const not = [];
+  for (const file of old.files) {
+    if (!(await mayCopyNow(chrome))) return;
+    let said;
+    try {
+      if (Number(file.size) > MOST_TO_SAVE) throw new Error('too big to hand over');
+      const body = await old.read(file);
+      if (!(await mayCopyNow(chrome))) return;
+      if (!thePort.isOpen()) thePort.open();
+      said = await thePort.save(file.name, body);
+    } catch (wrong) {
+      not.push(file.name);
+      continue;
+    }
+    if (said.noHelper) {
+      /* Not marked as done, so the whole copy is tried again on the next waking; files already kept come back as already there. */
+      await note(chrome, `Old files were not all copied: ${said.error} They are copied once Kartaan Bridge answers again.`);
+      return;
+    }
+    if (!said.ok) not.push(file.name);
+    else if (said.already) there += 1;
+    else copied += 1;
+  }
+  await note(chrome, `Copied ${copied} old files, ${there} already there, ${not.length} could not be read${not.length ? ` (${not.join(', ')})` : ''}.`);
+  await chrome.storage.local.set({ [AI_OLD_COPIED]: true });
 }
 export const aiState = (chrome, parts) => inTurn(() => stateInner(chrome, parts));
 export const setTheSwitch = (chrome, parts, on) => inTurn(() => switchInner(chrome, parts, on));
@@ -324,7 +378,7 @@ async function reload(chrome, parts) {
   if (asks.some((a) => a.state === 'running')) return { ok: false, error: 'Not reloaded: an ask from your AI is running. Wait until autosync_result says it is finished, then ask again.' };
   const said = await parts.panelAnswer({ do: 'reload-the-extension' });
   if (said && said.wrong) return { ok: false, error: `Not reloaded: ${said.wrong}` };
-  return { ok: true, result: { message: 'AutoSync is loading its own files again now. The helper reconnects within a minute; read autosync_status to see it is back.' } };
+  return { ok: true, result: { message: 'AutoSync is loading its own files again now. Kartaan Bridge reconnects within a minute; read autosync_status to see it is back.' } };
 }
 
 /** The one door the native port uses. Tool names are the bridge's; anything else is refused. */
@@ -491,6 +545,7 @@ async function stateInner(chrome, parts) {
 async function switchInner(chrome, parts, on) {
   if (on) {
     await chrome.storage.local.set({ [AI_SWITCH]: true });
+    await chrome.storage.local.remove(AI_OLD_COPIED);
     await note(chrome, '');
     await ensureTheAlarm(chrome);
     parts.openThePort();
@@ -525,7 +580,7 @@ export function makeThePort(chrome, parts) {
     try {
       p = chrome.runtime.connectNative(HOST);
     } catch (wrong) {
-      note(chrome, `Chrome would not open the helper: ${String((wrong && wrong.message) || wrong).slice(0, 150)}`);
+      note(chrome, `Chrome would not open Kartaan Bridge: ${String((wrong && wrong.message) || wrong).slice(0, 150)}`);
       return;
     }
     port = p;
@@ -549,14 +604,14 @@ export function makeThePort(chrome, parts) {
     p.onDisconnect.addListener(async () => {
       if (port !== p) return;
       port = null;
-      for (const answered of [...saving.values()]) answered({ ok: false, error: 'the helper closed before it answered.' });
+      for (const answered of [...saving.values()]) answered({ ok: false, noHelper: true, error: 'Kartaan Bridge closed before it answered.' });
       const said = String((chrome.runtime.lastError && chrome.runtime.lastError.message) || '');
       if (/not found|forbidden|not allowed/i.test(said)) {
         /* No helper on this computer, or it does not list this extension: the switch cannot work, so it says so and goes off. */
         await setTheSwitch(chrome, { ...parts, openThePort: open, closeThePort: close }, false);
-        await note(chrome, 'The Kartaan AI helper is not set up on this computer. Install it first (Kartaan-AI-helper.exe); if you just installed it, close Chrome completely and open it again. Then turn this on again.');
+        await note(chrome, 'Kartaan Bridge (the MCP server) is not set up on this computer. Install Kartaan Bridge first; if you just installed it, close Chrome completely and open it again. Then turn this on again.');
       } else {
-        await note(chrome, `The AI helper closed (${said.slice(0, 120) || 'no reason given'}). It is opened again within a minute while the switch is on.`);
+        await note(chrome, `Kartaan Bridge (the MCP server) closed (${said.slice(0, 120) || 'no reason given'}). It is opened again within a minute while the switch is on.`);
       }
     });
   };
@@ -571,17 +626,17 @@ export function makeThePort(chrome, parts) {
     let text = '';
     for (let at = 0; at < body.length; at += 32768) text += String.fromCharCode(...body.subarray(at, at + 32768));
     return new Promise((done) => {
-      if (!port) { done({ ok: false, error: 'the helper could not be opened.' }); return; }
-      if (silent === port) { done({ ok: false, error: 'the helper did not answer. Is Kartaan Bridge up to date?' }); return; }
+      if (!port) { done({ ok: false, noHelper: true, error: 'Kartaan Bridge could not be opened.' }); return; }
+      if (silent === port) { done({ ok: false, noHelper: true, error: 'Kartaan Bridge did not answer. Is it up to date?' }); return; }
       const id = crypto.randomUUID();
-      const answered = (msg) => { clearTimeout(timer); saving.delete(id); done({ ok: msg.ok === true, error: String(msg.error || 'no reason given') }); };
+      const answered = (msg) => { clearTimeout(timer); saving.delete(id); done({ ok: msg.ok === true, already: msg.already === true, noHelper: msg.noHelper === true, error: String(msg.error || 'no reason given') }); };
       const asked = port;
-      const timer = setTimeout(() => { silent = asked; answered({ ok: false, error: 'the helper did not answer. Is Kartaan Bridge up to date?' }); }, SAVE_WAIT_MS);
+      const timer = setTimeout(() => { silent = asked; answered({ ok: false, noHelper: true, error: 'Kartaan Bridge did not answer. Is it up to date?' }); }, SAVE_WAIT_MS);
       saving.set(id, answered);
       try { port.postMessage({ file: id, name: fileName, sha256, data: btoa(text), ...(replace && { replace }) }); } catch (wrong) { answered({ ok: false, error: String(wrong.message || wrong) }); }
     });
   };
-  return { open, close, save, isOpen: () => Boolean(port) };
+  return { open, close, save, isOpen: () => Boolean(port), isDeaf: () => Boolean(port) && silent === port };
 }
 
 /** On every waking and every minute: open the port if the switch is on and it is closed, and move the asks on. */
@@ -592,4 +647,5 @@ export async function keepWatching(chrome, parts, thePort) {
   await ensureTheAlarm(chrome);
   if (!thePort.isOpen()) thePort.open();
   await processTheAsks(chrome, parts);
+  await copyTheOldFiles(chrome, parts, thePort);
 }

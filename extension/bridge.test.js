@@ -11,7 +11,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { deepStrictEqual } from 'node:assert';
 import { installFakeChrome } from '../test/fake-chrome.js';
 import {
-  AI_ALARM, AI_ASKS, AI_NOTE, AI_SPENT, AI_SWITCH, BRIDGE_TOOLS, GIVE_UP_AFTER_MS, HOST, MOST_WAITING, NEEDS_THE_SWITCH, aiState, answerTheBridge,
+  AI_ALARM, AI_ASKS, AI_NOTE, AI_OLD_COPIED, AI_SPENT, AI_SWITCH, copyTheOldFiles,BRIDGE_TOOLS, GIVE_UP_AFTER_MS, HOST, MOST_WAITING, NEEDS_THE_SWITCH, aiState, answerTheBridge,
   keepWatching, MOST_TO_SAVE, makeThePort, noteAFile, processTheAsks, saveToThePc, setTheSwitch, slimAsk, whyThisAskIsRefused,
 } from './bridge.js';
 import { createHash } from 'node:crypto';
@@ -385,7 +385,7 @@ const refuses = async (name, args, words, setup = null) => {
   await Promise.all(listeners.gone.map((f) => f()));
   r.chrome.runtime.lastError = undefined;
   check('no helper on the computer: the switch goes off and says why in plain words', (await r.chrome.storage.local.get(AI_SWITCH))[AI_SWITCH] === false
-    && /helper is not set up/i.test((await aiState(r.chrome, r.parts)).note));
+    && /Kartaan Bridge \(the MCP server\) is not set up/i.test((await aiState(r.chrome, r.parts)).note));
 }
 
 {
@@ -954,7 +954,7 @@ const refuses = async (name, args, words, setup = null) => {
   try { thePort.open(); } catch (wrong) { threw = true; }
   await settle();
   check('BR1: when Chrome will not open the helper, it does not fall over, stays shut, and says why', threw === false && !thePort.isOpen()
-    && (await aiState(r.chrome, r.parts)).note === 'Chrome would not open the helper: nope');
+    && (await aiState(r.chrome, r.parts)).note === 'Chrome would not open Kartaan Bridge: nope');
   broken = false;
 
   await switchedOn(r);
@@ -972,10 +972,10 @@ const refuses = async (name, args, words, setup = null) => {
   await Promise.all(listeners.gone.map((f) => f()));
   r.chrome.runtime.lastError = undefined;
   check('BR1: a helper that closes is noted in words, the port is shut, and the switch stays on', !thePort.isOpen() && (await r.chrome.storage.local.get(AI_SWITCH))[AI_SWITCH] === true
-    && (await aiState(r.chrome, r.parts)).note === 'The AI helper closed (It went quiet.). It is opened again within a minute while the switch is on.');
+    && (await aiState(r.chrome, r.parts)).note === 'Kartaan Bridge (the MCP server) closed (It went quiet.). It is opened again within a minute while the switch is on.');
   thePort.open();
   await Promise.all(listeners.gone.map((f) => f()));
-  check('BR1: with no reason given it says so', (await aiState(r.chrome, r.parts)).note === 'The AI helper closed (no reason given). It is opened again within a minute while the switch is on.');
+  check('BR1: with no reason given it says so', (await aiState(r.chrome, r.parts)).note === 'Kartaan Bridge (the MCP server) closed (no reason given). It is opened again within a minute while the switch is on.');
   thePort.open();
   r.chrome.runtime.lastError = { message: 'z'.repeat(200) };
   await Promise.all(listeners.gone.map((f) => f()));
@@ -991,7 +991,7 @@ const refuses = async (name, args, words, setup = null) => {
   await Promise.all(listeners.msg.map((f) => f({ id: 9, tool: 'autosync_run', args: FK })));
   await settle();
   check('BR1: a tool call carries its own arguments', sent.length === 1 && sent[0].id === 9 && sent[0].ok === true && sent[0].result.state === 'waiting');
-  await r.chrome.storage.local.set({ [AI_NOTE]: 'The AI helper closed (old). It is opened again within a minute while the switch is on.' });
+  await r.chrome.storage.local.set({ [AI_NOTE]: 'Kartaan Bridge (the MCP server) closed (old). It is opened again within a minute while the switch is on.' });
   await Promise.all(listeners.msg.map((f) => f({ id: 11, tool: 'autosync_status', args: {} })));
   await settle();
   check('R160: once the helper answers, the old "helper closed" line is gone', (await aiState(r.chrome, r.parts)).note === '');
@@ -1053,7 +1053,7 @@ const refuses = async (name, args, words, setup = null) => {
   await postedAt(3);
   await gone();
   await three;
-  check('a helper that closes first is said too, as closed', /2026-10-15\.csv is in your Drive but not on this computer: the helper closed before it answered\./.test((await aiState(r.chrome, r.parts)).note));
+  check('a helper that closes first is said too, as closed', /2026-10-15\.csv is in your Drive but not on this computer: Kartaan Bridge closed before it answered\./.test((await aiState(r.chrome, r.parts)).note));
   const saidFor = async (name, port) => {
     const was = r.chrome.runtime.connectNative;
     r.chrome.runtime.connectNative = port;
@@ -1061,7 +1061,7 @@ const refuses = async (name, args, words, setup = null) => {
     r.chrome.runtime.connectNative = was;
     return (await aiState(r.chrome, r.parts)).note;
   };
-  check('a helper that cannot be opened is said', /2026-10-21\.csv is in your Drive but not on this computer: the helper could not be opened\./.test(
+  check('a helper that cannot be opened is said', /2026-10-21\.csv is in your Drive but not on this computer: Kartaan Bridge could not be opened\./.test(
     await saidFor('x_y_2026-10-21.csv', () => { throw new Error('nope'); })));
   check('a file the port will not take is said with why', /2026-10-22\.csv is in your Drive but not on this computer: boom$/.test(
     await saidFor('x_y_2026-10-22.csv', () => ({ onMessage: { addListener: () => {} }, onDisconnect: { addListener: () => {} }, postMessage: () => { throw new Error('boom'); }, disconnect: () => {} }))));
@@ -1075,12 +1075,14 @@ const refuses = async (name, args, words, setup = null) => {
   globalThis.setTimeout = (f) => wait(f, 0);
   try {
     await saveToThePc(r.chrome, r.parts, thePort, 'x_y_2026-10-18.csv', body);
-    check('a file the helper never answers is said', /2026-10-18\.csv is in your Drive but not on this computer: the helper did not answer/.test((await aiState(r.chrome, r.parts)).note));
+    check('a file the helper never answers is said', /2026-10-18\.csv is in your Drive but not on this computer: Kartaan Bridge did not answer/.test((await aiState(r.chrome, r.parts)).note));
     const after = posted.length;
     await saveToThePc(r.chrome, r.parts, thePort, 'x_y_2026-10-19.csv', body);
     check('a helper that let a file go unanswered is not made to keep every later file waiting', posted.length === after
-      && /2026-10-19\.csv is in your Drive but not on this computer: the helper did not answer/.test((await aiState(r.chrome, r.parts)).note));
+      && /2026-10-19\.csv is in your Drive but not on this computer: Kartaan Bridge did not answer/.test((await aiState(r.chrome, r.parts)).note));
+    check('and the port says it is deaf, so the old-files copy waits', thePort.isDeaf() === true);
     msg({ file: posted[after - 1].file, ok: true });
+    check('a late answer makes it not deaf again', thePort.isDeaf() === false);
     const four = saveToThePc(r.chrome, r.parts, thePort, 'x_y_2026-10-20.csv', body);
     await postedAt(after + 1);
     check('a late answer from that helper lets the next file go again', posted.length === after + 1);
@@ -1100,6 +1102,105 @@ const refuses = async (name, args, words, setup = null) => {
   const worker = readFileSync(new URL('worker.js', new URL('.', import.meta.url)), 'utf8');
   check('both ways a file reaches the Drive also hand it to the computer, after the Drive', /await landTheFile\([\s\S]{0,700}await saveToThePc\(/.test(worker) && /await addARowTo\([\s\S]{0,300}await saveToThePc\([^\n]*added\.body, true\)/.test(worker));
   check('when Drive keeps its bigger file the smaller one is not handed over', /saveToThePc\([^\n]*landed\.keptTheBigger \? null :/.test(worker));
+  check('the old files the worker hands over are read from Drive and never written to it', /oldFiles: \(\) => theOldReportFiles\(\)/.test(worker)
+    && !/how:/.test(worker.slice(worker.indexOf('const theOldReportFiles'), worker.indexOf('/* **THE RECIPE BOOK'))));
+}
+
+{
+  // The old report files, from Drive to this computer (P0-3).
+  const said = { 'a.csv': { ok: true }, 'b.csv': { ok: true, already: true }, 'c.csv': { ok: false, error: 'refused' } };
+  const files = ['a.csv', 'b.csv', 'c.csv', 'd.csv', 'e.csv'].map((name) => ({ id: name, name, size: name === 'e.csv' ? String(MOST_TO_SAVE + 1) : '3' }));
+  const line = async (r) => (await r.chrome.storage.local.get(AI_NOTE))[AI_NOTE];
+  const done = async (r) => (await r.chrome.storage.local.get(AI_OLD_COPIED))[AI_OLD_COPIED] === true;
+  const start = async ({ list = files, answer = (name) => said[name], onRead = () => {} } = {}) => {
+    const r = rig();
+    const sent = [];
+    const read = [];
+    let lists = 0;
+    let open = false;
+    const thePort = { deaf: false, isDeaf() { return this.deaf; }, isOpen: () => open, open: () => { open = true; }, save: async (name) => { sent.push(name); return answer(name); } };
+    r.parts.oldFiles = async () => {
+      lists += 1;
+      return { files: list, read: async (f) => { read.push(f.name); await onRead(r, f); if (f.name === 'd.csv') throw new Error('Drive said 404'); return new Uint8Array([1]); } };
+    };
+    await setTheSwitch(r.chrome, r.parts, true);
+    return { r, sent, read, thePort, lists: () => lists, copy: () => copyTheOldFiles(r.chrome, r.parts, thePort) };
+  };
+
+  const one = await start();
+  await Promise.all([one.copy(), one.copy()]);
+  check('each old file is handed over once, even when asked twice at once', one.lists() === 1 && JSON.stringify(one.sent) === JSON.stringify(['a.csv', 'b.csv', 'c.csv']));
+  check('a file too big to hand over is not even read', !one.read.includes('e.csv'));
+  check('the one line counts the copied, the already there and the ones that could not be read, by name',
+    (await line(one.r)) === 'Copied 1 old files, 1 already there, 3 could not be read (c.csv, d.csv, e.csv).');
+  await one.copy();
+  check('done once, it is not done again', one.lists() === 1 && (await done(one.r)));
+  await setTheSwitch(one.r.chrome, one.r.parts, true);
+  await one.copy();
+  check('turning the switch on again looks again', one.lists() === 2);
+
+  const none = await start({ list: [] });
+  await none.copy();
+  check('with nothing old in Drive it says so', (await line(none.r)) === 'Copied 0 old files, 0 already there, 0 could not be read.');
+
+  const busy = await start();
+  busy.r.chrome.idle.queryState = async () => 'active';
+  await busy.copy();
+  check('never while the seller is at the computer', busy.lists() === 0 && !(await done(busy.r)));
+
+  const running = await start();
+  await running.r.chrome.storage.local.set({ [THE_NIGHT]: { startedAt: NOW, finishedAt: 0, doing: 'x', left: [], done: [] } });
+  await running.copy();
+  check('never while a run is going', running.lists() === 0);
+
+  const off = await start();
+  await setTheSwitch(off.r.chrome, off.r.parts, false);
+  await off.copy();
+  check('never with the switch off', off.lists() === 0);
+
+  const stopped = await start({ onRead: async (r, f) => { if (f.name === 'a.csv') await setTheSwitch(r.chrome, r.parts, false); } });
+  await stopped.copy();
+  check('the switch going off stops it at the next file, and it is not marked done', stopped.read.length === 1 && !(await done(stopped.r)));
+  check('the switch going off while a file is read does not open the port again', stopped.sent.length === 0 && !stopped.thePort.isOpen());
+
+  const satDown = await start({ onRead: async (r, f) => { if (f.name === 'a.csv') r.chrome.idle.queryState = async () => 'active'; } });
+  await satDown.copy();
+  check('the seller sitting down mid-copy stops it before the file is handed over, not marked done', satDown.sent.length === 0 && !(await done(satDown.r)));
+
+  const runStarts = await start({ onRead: async (r, f) => { if (f.name === 'b.csv') await r.chrome.storage.local.set({ [THE_NIGHT]: { startedAt: NOW, finishedAt: 0, doing: 'x', left: [], done: [] } }); } });
+  await runStarts.copy();
+  check('a run starting mid-copy stops it at once, not marked done', JSON.stringify(runStarts.sent) === JSON.stringify(['a.csv']) && !(await done(runStarts.r)));
+
+  const noDrive = await start();
+  noDrive.r.parts.oldFiles = async () => { throw new Error('Drive is not connected'); };
+  await noDrive.copy();
+  check('a Drive that cannot be listed is said and tried again later', (await line(noDrive.r)) === 'Old files are not copied yet: Drive is not connected' && !(await done(noDrive.r)));
+
+  const deaf = await start({ answer: () => ({ ok: false, noHelper: true, error: 'the helper did not answer.' }) });
+  await deaf.copy();
+  check('a helper that does not answer ends the copy at once, and says so', deaf.sent.length === 1 && (await line(deaf.r)) === 'Old files were not all copied: the helper did not answer. They are copied once Kartaan Bridge answers again.');
+  check('and it is not marked done, so a later waking tries again', !(await done(deaf.r)));
+  deaf.thePort.deaf = true;
+  await deaf.copy();
+  check('while the port is deaf nothing is fetched from Drive again', deaf.lists() === 1 && deaf.sent.length === 1);
+  deaf.thePort.deaf = false;
+  await deaf.copy();
+  check('once a new port answers, it does try again', deaf.lists() === 2 && deaf.sent.length === 2);
+
+  const waking = await start();
+  await keepWatching(waking.r.chrome, waking.r.parts, waking.thePort);
+  check('the one-minute waking does the copy', waking.lists() === 1);
+
+  const r = rig();
+  const posted = [];
+  let msg;
+  r.chrome.runtime.connectNative = () => ({ onMessage: { addListener: (f) => { msg = f; } }, onDisconnect: { addListener: () => {} }, postMessage: (m) => posted.push(m), disconnect: () => {} });
+  const thePort = makeThePort(r.chrome, r.parts);
+  thePort.open();
+  const saved = thePort.save('x_y_2026-10-14.csv', new Uint8Array([1]));
+  for (let i = 0; i < 2000 && !posted.length; i++) await new Promise((go) => setImmediate(go)); // eslint-disable-line no-await-in-loop
+  msg({ file: posted[0].file, ok: true, already: true });
+  check('the helper saying it already holds a file is passed on', (await saved).already === true);
 }
 
 console.log(`\n${ran - failures} of ${ran} passed`);
