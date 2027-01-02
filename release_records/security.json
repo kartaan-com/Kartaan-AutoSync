@@ -1,15 +1,20 @@
 {
   "record": "security",
-  "commit": "5b80a90",
-  "code_commit": "246abcd",
-  "run_at": "2027-01-01",
+  "commit": "2add8a8",
+  "code_commit": "2add8a8",
+  "run_at": "2027-01-02",
   "product": "Kartaan-AutoSync",
-  "what_this_is": "R1404 (D2372), v0.1.63: Amazon by the browser walk only; the Amazon API door, its keys and the AS7b day-skip removed.",
-  "tool": "cso skill, --diff, by a fresh Claude Opus sub-agent on the staged change (40 files); phase 14 report-writing left out (read-only)",
-  "invoked_as": "Agent tool, model opus: Skill cso, args --diff, over git diff --cached in D:/Kartaan/work/R1404/build",
-  "ran_by": "a fresh Claude Opus sub-agent that wrote none of the code, started by the R1404 second reader (claude-opus-5-5)",
-  "found": "PASS, 0 findings at 8/10 or above. Changed lines only. No Amazon key is read, passed to a step, kept or logged (the three names stay declared required:false for old callers, read by nothing); the new amazon_history warning step uses the input only in if: and echoes fixed text, so no injection; the leftover start.py fetch refuses (LookupError), recorded as a failure by runner.py; manifest.json changes only the version, no new permission or address; no secret or seller data newly logged. Informational: sellers set up the old way still hold Amazon secrets in GitHub (told to Control for him); an old local-storage entry kartaan-autosync-pipeline-verified is left unread. The later prover-copy sync 2eac34e (an ERP test-file name list, vendor/ only) was read by the R1404 second reader: nothing held, sent or logged changes. cso --diff e4d30ea..00c9d24 by a fresh Opus sub-agent, 1 Jan 2027: PASS, no CRITICAL, HIGH or MEDIUM; the merge rule cannot let unreviewed code onto main, no injection, no secret, permissions and triggers unchanged, the seller-copy guard untouched. Later commits change a comment and one test-fixture line only.",
-  "findings": [],
+  "what_this_is": "AS-P0-3 (D2304 Phase 0, P0-3): the old report files in Drive are copied once to this computer through Kartaan Bridge; panel says Kartaan Bridge, not helper.",
+  "tool": "cso-style security read by a fresh Claude Opus sub-agent over the staged AutoSync change and Kartaan Bridge ca450ef+027627a; re-checked after the review fixes by the reviewer (no new path reads or sends anything)",
+  "invoked_as": "Agent tool, model opus, from session C AutoSync Drive files | AS-P0-3",
+  "ran_by": "a fresh Claude Opus sub-agent that wrote none of the code",
+  "found": "CLEAN: 0 critical, high or medium. Drive token only in the request header, never logged, noted or sent; file names held to the Bridge's fixed ReportFile pattern (no path escape, no reserved names); size checked before the read and again by the Bridge; only the seller's own Kartaan folders under drive.file, read only; no MCP tool can start the copy or clear its mark; no secret in the diff.",
+  "findings": [
+    "LOW: the actual length of a read file is not checked again (Drive gives the size)",
+    "LOW: old files are sent without replace, so a shorter newer Drive copy leaves the bigger local one",
+    "LOW: failed file names in the note are not length-limited and an MCP client can read them (a renamed Drive file could carry text aimed at the AI)",
+    "LOW, fixed: the try record named a real business profile; now says a Chrome test profile"
+  ],
   "survivors": [],
-  "commit_note": "Product lines read, run and proved on 9e6c466 (code 97bb0a7 + prover copy 2eac34e). Since 9e6c466 only the main-branch check and its test files changed (.github/workflows/pm_check.yml, tools/gate_run.py, tools/gate_run_checks.py; final code commit 246abcd): a GitHub button merge now passes only when it adds and drops nothing beyond its reviewed branch (D2409, his words via Control: fix the real cause). No product or extension line changes. 5b80a90 changes only the working and asks records."
+  "commit_note": "Code commit 2add8a8 (on base 28fbd7a). Later commits change only release_records."
 }

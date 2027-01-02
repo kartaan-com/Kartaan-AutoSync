@@ -1,187 +1,58 @@
 {
   "record": "review",
-  "what_this_is": "R1404 (D2372), v0.1.63: Amazon by the browser walk only; the API door, its keys and the AS7b skip removed.",
-  "builder": "AS-P0-A (Sonnet 5.6) the AS-P0-A lines, their review fixes by the AS-P0-A reviewer (Opus 5.5); R1404 AutoSync builder (claude-sonnet-5-6)",
+  "what_this_is": "AS-P0-3 (D2304 Phase 0, P0-3): the old report files in Drive are copied once to this computer through Kartaan Bridge; panel says Kartaan Bridge, not helper.",
+  "builder": "AS-P0-3 builder 4 (claude-sonnet-5-6) the copy; builder 5 (claude-opus-5-5) the review fixes and the Kartaan Bridge wording",
   "changes": [
     {
-      "what": "the pipeline's Amazon API fetch is gone: the API door, its past-days button and their checks are removed; start.py fetches from no platform",
+      "what": "the old report files in Drive are listed (names, ids, sizes), read and handed to Kartaan Bridge once per turn of the switch; stops when the switch goes off, a run starts or the seller sits down; a silent Bridge is waited for",
       "files": [
-        "autosync/amazon.py",
-        "autosync/amazon_door.py",
-        "autosync/history.py",
-        "autosync/amazon_checks.py",
-        "autosync/amazon_door_checks.py",
-        "autosync/history_checks.py",
-        "autosync/start.py",
-        "autosync/transport.py",
-        "autosync/transport_checks.py",
-        "autosync/browser_door.py",
-        "autosync/browser_door_checks.py",
-        "autosync/nightly.py",
-        "autosync/runner.py",
-        "autosync/drive_door.py",
-        "autosync/nightly_checks.py",
-        "autosync/manifest_checks.py",
-        "tools/work.json",
-        "tools/proven_survivors.json"
-      ],
-      "belongs_to": {
-        "BRIEF_R1404-AUTOSYNC-AMAZON-WALK.md": [
-          "YES 1",
-          "BUILD 2"
-        ]
-      }
-    },
-    {
-      "what": "Amazon orders, returns and suppressed listings are written as walked in the browser; suppressed listings shows as not fetched yet until its walk (0.1.64, split by Control)",
-      "files": [
-        "autosync/reports.py",
-        "autosync/reports_checks.py",
-        "autosync/recipes.py",
-        "autosync/recipes_checks.py",
-        "extension/recipes.json",
-        "extension/screen.js",
-        "extension/screen.test.js",
-        "tools/export_recipes.py",
-        "tools/export_recipes_checks.py"
-      ],
-      "belongs_to": {
-        "BRIEF_R1404-AUTOSYNC-AMAZON-WALK.md": [
-          "YES 1",
-          "BUILD 2"
-        ]
-      }
-    },
-    {
-      "what": "a repository with no Amazon keys counts as set up: the workflow reads no Amazon key; the names stay declared as optional so sellers' callers from before are not refused",
-      "files": [
-        ".github/workflows/autosync.yml",
-        "pipeline-template/.github/workflows/autosync.yml"
-      ],
-      "belongs_to": {
-        "BRIEF_R1404-AUTOSYNC-AMAZON-WALK.md": [
-          "YES 1",
-          "BUILD 2"
-        ]
-      }
-    },
-    {
-      "what": "no day of Amazon orders or returns is skipped because the pipeline brought it: the skip and the record it read are gone",
-      "files": [
-        "extension/nightly.js",
+        "extension/bridge.js",
+        "extension/bridge.test.js",
         "extension/worker.js",
         "extension/drive.js",
-        "extension/record.js",
-        "extension/nightly.test.js",
-        "extension/drive.test.js",
-        "extension/record.test.js"
+        "extension/drive.test.js"
       ],
       "belongs_to": {
-        "BRIEF_R1404-AUTOSYNC-AMAZON-WALK.md": [
+        "BRIEF_AS-P0-3-DRIVE-FILES.md": [
+          "YES 1",
           "YES 2",
+          "BUILD 2"
+        ]
+      }
+    },
+    {
+      "what": "the one line: Copied N old files, M already there, K could not be read (names); Kartaan Bridge answers already there for a file it holds",
+      "files": [
+        "extension/bridge.js",
+        "extension/bridge.test.js"
+      ],
+      "belongs_to": {
+        "BRIEF_AS-P0-3-DRIVE-FILES.md": [
           "BUILD 3"
         ]
       }
     },
     {
-      "what": "checks that the walk's own column headers read into an Amazon sale and an Amazon return",
-      "files": [
-        "autosync/a81_checks.py"
-      ],
-      "belongs_to": {
-        "BRIEF_R1404-AUTOSYNC-AMAZON-WALK.md": [
-          "BUILD 5"
-        ]
-      }
-    },
-    {
-      "what": "version number 0.1.63",
-      "files": [
-        "extension/manifest.json",
-        "extension/bridge.js"
-      ],
-      "needed_by": {
-        "BRIEF_R1404-AUTOSYNC-AMAZON-WALK.md": [
-          "BUILD 1"
-        ]
-      },
-      "reason": "a release needs its own version"
-    },
-    {
-      "what": "the 0.1.62 notice file, carried in from the base (6dd9008 Announce 0.1.62), not this round's change",
-      "files": [
-        "version.json"
-      ],
-      "needed_by": {
-        "BRIEF_R1404-AUTOSYNC-AMAZON-WALK.md": [
-          "BUILD 1"
-        ]
-      },
-      "reason": "the brief names base 6dd9008, live v0.1.62 plus its announce"
-    },
-    {
-      "what": "AutoSync's copy of the ERP prover brought in step with the ERP's 31 Dec file (one ERP test-map line) and its hash",
-      "files": [
-        "vendor/kartaan-erp/tools/prove_checks.py",
-        "vendor/kartaan-erp/PROVER-SHA256.txt"
-      ],
-      "needed_by": {
-        "BRIEF_R1404-AUTOSYNC-AMAZON-WALK.md": [
-          "BUILD 5"
-        ]
-      },
-      "reason": "proving_checks.py failed against a current ERP clone, so the commit gate refused every commit of the round and its tests could not run green"
-    },
-    {
-      "what": "main check: a GitHub button merge passes only when it adds and drops nothing beyond its reviewed branch; the PR 4, 11, 35 and 36 merges leave the by-name list; three test questions and two put-back faults added",
-      "files": [
-        ".github/workflows/pm_check.yml",
-        "tools/gate_run.py",
-        "tools/gate_run_checks.py"
-      ],
-      "needed_by": {
-        "BRIEF_R1404-AUTOSYNC-AMAZON-WALK.md": [
-          "BUILD 1"
-        ]
-      },
-      "reason": "D2409 and his words via Kartaan Control 1 Jan 2027: main went red on three button merges whose files were exactly their reviewed branches; fix the real cause, name no more merges. Read by two fresh sub-agents (Opus and Sonnet), no fault left."
-    },
-    {
-      "what": "AS-P0-A: each report file, after it is in Drive, is handed to the Bridge over the one port with its checksum, while the AI switch is on; a copy that was not kept is said under the switch",
+      "what": "the panel and its notes say Kartaan Bridge (the MCP server) where they said helper or AI helper",
       "files": [
         "extension/bridge.js",
-        "extension/worker.js",
-        "extension/drive.js",
-        "extension/bridge.test.js"
+        "extension/bridge.test.js",
+        "extension/screen.js",
+        "extension/screen.test.js",
+        "extension/panel.js"
       ],
-      "belongs_to": {
-        "BRIEF_AS-P0-A-AUTOSYNC-PC-FOLDER.md": [
-          "YES 2",
-          "BUILD 2"
-        ]
-      }
-    },
-    {
-      "what": "AS-P0-A review fixes: a copy to the computer that breaks never fails the Drive landing; a file too big for the helper is not sent; a helper that lets a file go unanswered is not made to keep later files waiting; each said under the switch",
-      "files": [
-        "extension/bridge.js",
-        "extension/bridge.test.js"
-      ],
-      "belongs_to": {
-        "BRIEF_AS-P0-A-AUTOSYNC-PC-FOLDER.md": [
-          "YES 2",
-          "BUILD 2"
-        ]
-      }
+      "row": "R672",
+      "ruling": "D1435",
+      "his_words": "\"whatever lets you drive the extensions ... is called Carton Bridge ... Instead of saying helper and this and that, keep this standard term\""
     }
   ],
-  "reader": "R1404 second reader (claude-opus-5-5), fresh session, wrote none of the code; read every changed line 1 Jan 2027; changes list checked: the six rows cover every changed file and no extra was found inside a file",
-  "commit": "5b80a90",
-  "run_at": "2027-01-01",
-  "tool": "line-by-line read of git diff --cached, against the brief R1404 and D2372",
-  "invoked_as": "Claude Code session C AutoSync Amazon walk, Opus 5.5",
-  "ran_by": "R1404 second reader (claude-opus-5-5)",
-  "found": "PASS for the code: no wrong behaviour found. Kept with reason at the spot: drive_door.a_door, Report.snapshot, the runner API path (Flipkart Seller API pending, D100). One wording item: proven_survivors reports.py entry still names snapshot=True on az_suppressed. The prover-copy sync 2eac34e (one ERP test-map line in vendor/, plus its hash) was read by the same reader: no AutoSync behaviour changes.",
-  "code_commit": "246abcd",
-  "commit_note": "Product lines read, run and proved on 9e6c466 (code 97bb0a7 + prover copy 2eac34e). Since 9e6c466 only the main-branch check and its test files changed (.github/workflows/pm_check.yml, tools/gate_run.py, tools/gate_run_checks.py; final code commit 246abcd): a GitHub button merge now passes only when it adds and drops nothing beyond its reviewed branch (D2409, his words via Control: fix the real cause). No product or extension line changes. 5b80a90 changes only the working and asks records."
+  "reader": "fresh Opus 5.5 reviewer subagent (claude-opus-5-5), started by builder 5, wrote none of the code; read every changed line and the Bridge commits ca450ef and 027627a; changes list checked: the three rows cover every changed file",
+  "commit": "2add8a8",
+  "code_commit": "2add8a8",
+  "run_at": "2027-01-02",
+  "tool": "line-by-line read of git diff 28fbd7a, tests run (bridge 243/243, drive 107/107, screen 574/0)",
+  "invoked_as": "Agent tool, model opus, from session C AutoSync Drive files | AS-P0-3",
+  "ran_by": "fresh Opus 5.5 reviewer subagent",
+  "found": "Read 1 FAIL, three faults fixed: a silent Bridge marked the copy done for good; the switch going off mid-read reopened the port; the run and idle checks ran only once before the loop. Read 2: a deaf Bridge caused a Drive download every minute; fixed with isDeaf(). Read 3 PASS. Known low, kept: a Bridge refusal counts as could not be read; the line can be replaced by the next note; Google-format files with no size are skipped uncounted; a restart mid-copy undercounts copied; ~200 MB peak for one 40 MB file. No business or trade word; no dead code.",
+  "commit_note": "Code commit 2add8a8 (on base 28fbd7a). Later commits change only release_records."
 }
