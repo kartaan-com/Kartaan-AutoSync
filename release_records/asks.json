@@ -2,16 +2,22 @@
   "record": "asks",
   "product": "Kartaan AutoSync",
   "round": "R1404-G, check tool fix (no new version)",
-  "commit": "2027b2f",
+  "commit": "390d32f",
   "run_at": "2027-01-02",
   "ran_by": "R1404-G builder (claude-sonnet-5-6)",
   "asks": [
     {
       "ask": "AutoSync's gate checks read the real folder history inside the proving copy, so proving can break each check line on purpose and see it caught",
-      "covers": {"BRIEF_R1404-G-AUTOSYNC-CHECK-TOOL.md": ["YES 1"]},
-      "platforms": ["windows"],
+      "covers": {
+        "BRIEF_R1404-G-AUTOSYNC-CHECK-TOOL.md": [
+          "YES 1"
+        ]
+      },
+      "platforms": [
+        "windows"
+      ],
       "status": "works",
-      "seen_how": "2 Jan 2027, this Windows computer, code 2027b2f: in a copy made by the prover's own copy maker every check file passes, gate_run_checks.py 55 of 55 (1685 s) where all 55 were red before. A full proving run breaking the lines has not been run yet: Control starts it. Not tried on GitHub's Linux machines."
+      "seen_how": "2 Jan 2027, code 390d32f: the commit gate passed 57 Python and 18 JavaScript check files on this Windows computer. GitHub proving run 53263042889 (Linux, code bae5a30) ran the checks inside the prover's copies: 310 changes tried, 200 of 214 run were caught, 7 not noticed and 7 crashed the check file; 390d32f adds checks or a written reason for each. The proving run on 390d32f has not been run yet."
     }
   ]
 }

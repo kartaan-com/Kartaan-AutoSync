@@ -48,15 +48,32 @@
           "BUILD 3"
         ]
       }
+    },
+    {
+      "what": "after GitHub proving run 53263042889: checks for the changes it did not notice or noticed only by a crash, one argument that did nothing removed (text=True), and two written reasons for changes no check can notice",
+      "files": [
+        "tools/gate_run_checks.py",
+        "tools/header_list_checks.py",
+        "tools/proving.py",
+        "tools/proving_checks.py",
+        "tools/proven_survivors.json"
+      ],
+      "belongs_to": {
+        "BRIEF_R1404-G-AUTOSYNC-CHECK-TOOL.md": [
+          "YES 1",
+          "BUILD 2",
+          "BUILD 3"
+        ]
+      }
     }
   ],
-  "reader": "R1404-G second reader and security reader (claude-opus-5-6), a fresh sub-agent that wrote none of the code; changes list checked: the four rows cover the four changed files, nothing missing, no extra found inside a file",
+  "reader": "R1404-G second reader and security reader (claude-opus-5-6), a fresh sub-agent that wrote none of the code; changes list checked: the four rows cover the four changed files, nothing missing, no extra found inside a file; the survivor fix (390d32f): R1404-G survivor-fix reviewer and security reader (claude-opus-5-6), a fresh sub-agent that wrote none of the code",
   "run_at": "2027-01-02",
   "product": "Kartaan-AutoSync",
   "tool": "line-by-line read of the uncommitted git diff against the brief, the what-if list and the vendored ERP prover, plus runs in scratch copies",
   "invoked_as": "Agent tool, over git diff on branch r1404-g",
   "ran_by": "R1404-G second reader and security reader (claude-opus-5-6), a fresh sub-agent that wrote none of the code",
-  "found": "PASS on the second read. The first read did NOT pass (1 HIGH, 1 LOW, 1 INFO); all three are fixed and closed. Second read, fixes only: proving_checks.py 34 of 34, plain in a copy and with git's pointers handed down from this worktree (the real refs, config, HEAD and index unchanged); each of these taken out alone prints FAIL: read-tree, add -A, update-ref, alternates, the early return, the call in the wrapper, the wrapper's assignment. Still by reading only: gate_run_checks.py in the copy was not run by this reader (the builder's full copy-check run covers it). First read: Read: the diff, prove_checks.py's copy, stage and baseline code, gate_run.py's clone, gate_checks.py's git reads. Seen: proving_checks.py 33 of 33, plain and with GIT_DIR, GIT_INDEX_FILE and GIT_WORK_TREE handed down from this worktree; the real repository's refs, config, HEAD and index the same before and after; a commit, gc --prune=now and prune in a copy left the real store's 1130 files in place; history readable through four levels of shared clones plus gate_run's own clone; a folder with no commit gets none. Each of the three new checks can go red (not wired, not assigned, no update-ref: FAIL printed; no early return: falls over). False catch: harmless staged edits to gate.py, gate_run.py, proving.py and reports.py turned nothing red in the_look_checks and proving_checks, and only the hook-mode check of finding 1 in gate_checks; gate_run_checks under a harmless edit was judged by reading only (it takes the history from HEAD and the workflow from disk, and compares neither with the other). The reports.py reason is true: reports_checks passes, runner_checks stops at its first stand-in. Both reworded gate_run_checks sentences are true. No dead code. Deleting only --no-deref turns nothing red; HEAD ends at the same commit either way.",
+  "found": "PASS on the second read. The first read did NOT pass (1 HIGH, 1 LOW, 1 INFO); all three are fixed and closed. Second read, fixes only: proving_checks.py 34 of 34, plain in a copy and with git's pointers handed down from this worktree (the real refs, config, HEAD and index unchanged); each of these taken out alone prints FAIL: read-tree, add -A, update-ref, alternates, the early return, the call in the wrapper, the wrapper's assignment. Still by reading only: gate_run_checks.py in the copy was not run by this reader (the builder's full copy-check run covers it). First read: Read: the diff, prove_checks.py's copy, stage and baseline code, gate_run.py's clone, gate_checks.py's git reads. Seen: proving_checks.py 33 of 33, plain and with GIT_DIR, GIT_INDEX_FILE and GIT_WORK_TREE handed down from this worktree; the real repository's refs, config, HEAD and index the same before and after; a commit, gc --prune=now and prune in a copy left the real store's 1130 files in place; history readable through four levels of shared clones plus gate_run's own clone; a folder with no commit gets none. Each of the three new checks can go red (not wired, not assigned, no update-ref: FAIL printed; no early return: falls over). False catch: harmless staged edits to gate.py, gate_run.py, proving.py and reports.py turned nothing red in the_look_checks and proving_checks, and only the hook-mode check of finding 1 in gate_checks; gate_run_checks under a harmless edit was judged by reading only (it takes the history from HEAD and the workflow from disk, and compares neither with the other). The reports.py reason is true: reports_checks passes, runner_checks stops at its first stand-in. Both reworded gate_run_checks sentences are true. No dead code. Deleting only --no-deref turns nothing red; HEAD ends at the same commit either way. SURVIVOR FIX, read by a second fresh reader: PASS, no high or medium finding. Each proving.py and header_list.py break turns a named check red in a scratch copy; removing the hook setting on the probe commits stops the probe history being built (Windows and Ubuntu); both new accepted reasons tried and true; the HOME swap is restored and writes only in the temporary folder. Low, left open: the hook setting on the older plain merge line is not proved (the pretend machine has only a pre-commit hook), and the new 'a git step that fails is raised' check would also pass on an unrelated error. Low, fixed after the read: the hooks path is quoted.",
   "findings": [
     {
       "id": 1,
@@ -96,6 +113,6 @@
     }
   ],
   "survivors": [],
-  "commit": "2027b2f",
-  "code_commit": "2027b2f"
+  "commit": "390d32f",
+  "code_commit": "390d32f"
 }

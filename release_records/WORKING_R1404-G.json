@@ -1,12 +1,13 @@
 {
   "code": "R1404-G",
-  "commit": "11ceba1",
-  "code_commit": "2027b2f",
-  "commit_note": "11ceba1 changes only the review and security records on top of 2027b2f.",
+  "commit": "390d32f",
+  "code_commit": "390d32f",
   "result": "PASS",
-  "platforms": {"windows": "PASS"},
+  "platforms": {
+    "windows": "PASS"
+  },
   "run_at": "2027-01-02",
   "by": "R1404-G builder, this Windows computer",
-  "what": "The prover's own copy maker (tools/proving.py set_up, _make_tree) made a copy of the branch, and every autosync and tools check file and extension test was run in it: all pass, gate_checks.py included, and gate_run_checks.py 55 of 55 (1685 s). Before the fix gate_run_checks.py was red on all 55 in the same kind of copy. The code run is the code committed as 2027b2f.",
-  "not_tried": "No deliberate-change proving run yet. Not tried on GitHub's Linux machines."
+  "what": "2 Jan 2027, code 390d32f: the commit gate passed 57 Python and 18 JavaScript check files on this Windows computer. GitHub proving run 53263042889 (Linux, code bae5a30) ran the checks inside the prover's copies: 310 changes tried, 200 of 214 run were caught, 7 not noticed and 7 crashed the check file; 390d32f adds checks or a written reason for each. The proving run on 390d32f has not been run yet.",
+  "not_tried": "The deliberate-change proving run on 390d32f."
 }
