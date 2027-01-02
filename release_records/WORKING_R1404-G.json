@@ -1,0 +1,12 @@
+{
+  "code": "R1404-G",
+  "commit": "11ceba1",
+  "code_commit": "2027b2f",
+  "commit_note": "11ceba1 changes only the review and security records on top of 2027b2f.",
+  "result": "PASS",
+  "platforms": {"windows": "PASS"},
+  "run_at": "2027-01-02",
+  "by": "R1404-G builder, this Windows computer",
+  "what": "The prover's own copy maker (tools/proving.py set_up, _make_tree) made a copy of the branch, and every autosync and tools check file and extension test was run in it: all pass, gate_checks.py included, and gate_run_checks.py 55 of 55 (1685 s). Before the fix gate_run_checks.py was red on all 55 in the same kind of copy. The code run is the code committed as 2027b2f.",
+  "not_tried": "No deliberate-change proving run yet. Not tried on GitHub's Linux machines."
+}
